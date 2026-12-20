@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.sp
 import com.phoneuse.BuildConfig
 import com.phoneuse.agent.AnswerLength
 import com.phoneuse.agent.Personalization
+import com.phoneuse.app.AppGraph
 import com.phoneuse.app.ControlSpeed
+import com.phoneuse.risk.RiskCategory
 import com.phoneuse.app.FontSize
 import com.phoneuse.app.QuietHours
 import com.phoneuse.app.SettingsStore
@@ -64,30 +66,52 @@ internal fun PersonalPage(settings: SettingsStore, memory: MemorySettings, onBac
     }, onDismiss = { aboutDialog = false })
 }
 
-/** "폰 조작": what always asks, what asks unless turned off, the side button and the speed. */
+/** "폰 조작": confirmation preferences, the side button and the speed. */
 @Composable
 internal fun PhoneControlPage(settings: SettingsStore, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
-    val confirmSend by settings.confirmSend.collectAsState(true)
+    val autoApproved by settings.autoApproved.collectAsState(emptySet())
+    val running by AppGraph.runner.running.collectAsState()
+    val confirmLive by settings.confirmLiveSteps.collectAsState(true)
+    val confirmSkydive by settings.confirmSkydive.collectAsState(true)
     val assistAction by settings.assistAction.collectAsState(SettingsStore.DEFAULT_ASSIST_ACTION)
     val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
     var choice by remember { mutableStateOf<Choice?>(null) }
     SettingsPage(tr("Phone control", "폰 조작"), onBack, modifier) {
-        Section(tr("Always protected", "항상 보호"))
+        Section(tr("Ask before acting", "실행 전 확인"))
+        Note(tr(
+            "Turning a switch off lets the agent act without asking, including in routines and after reading outside content. Changes apply to new runs.",
+            "끄면 루틴이나 외부 내용을 읽은 뒤에도 묻지 않고 실행해요. 다음 작업부터 적용돼요.",
+        ))
         Group {
-            // Money, security and deletion are the user's always-confirm scope.
-            LockRow(PuIcons.Card, tr("Confirm before payments and transfers", "결제 · 송금 전 확인"), first = true, anchor = "control.locks")
-            LockRow(PuIcons.Lock, tr("You enter passwords yourself", "비밀번호 입력은 직접"))
-            LockRow(PuIcons.Trash, tr("Confirm before deleting", "삭제 전 확인"))
+            for (category in RiskCategory.entries) {
+                val (icon, label) = when (category) {
+                    RiskCategory.MONEY -> PuIcons.Card to tr("Payments and transfers", "결제 및 송금")
+                    RiskCategory.SECURITY -> PuIcons.Lock to tr("Accounts, permissions and security", "계정, 권한 및 보안")
+                    RiskCategory.DELETE -> PuIcons.Trash to tr("Deletion, including permanent deletion", "삭제 및 영구 삭제")
+                    RiskCategory.SEND -> PuIcons.Plane to tr("Messages, posts, comments and calls", "메시지, 게시물, 댓글 및 통화")
+                    RiskCategory.CHANGE -> PuIcons.Gear to tr("Settings and saved data", "설정 및 저장된 데이터")
+                }
+                SwitchRow(
+                    icon, label, null, category !in autoApproved, first = category == RiskCategory.entries.first(),
+                    enabled = !running, anchor = "control.confirm.${category.name}",
+                ) { ask -> scope.launch { settings.setConfirmation(category, ask) } }
+            }
         }
-        Section(tr("Asks first", "먼저 물어보기"))
+        Section(tr("Live sessions", "실시간 세션"))
         Group {
             SwitchRow(
-                PuIcons.Plane, tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. A call, alarm or timer you asked for yourself, or a text you dictated word for word, goes ahead without asking. Off: still confirms in tasks that read SMS or outside content", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화·알람·타이머와 내용까지 그대로 불러 준 문자는 묻지 않고 진행해요. 꺼도 문자(SMS)나 외부 내용을 읽은 작업에서는 확인해요"),
-                confirmSend, first = true, anchor = "control.confirmSend",
-            ) { v -> scope.launch { settings.setConfirmSend(v) } }
+                PuIcons.Gear, tr("Review each Gemini Live step", "Gemini Live 단계별 확인"),
+                tr("In control mode, action categories above still apply.", "조작 모드에서는 위 작업별 확인 설정도 적용돼요."),
+                confirmLive, first = true, enabled = !running, anchor = "control.live",
+            ) { ask -> scope.launch { settings.setConfirmLiveSteps(ask) } }
+            SwitchRow(
+                PuIcons.Plane, tr("Review Skydive requests", "Skydive 요청 확인"),
+                tr("Skydive requests have no action category. Off approves all of them.", "Skydive는 작업을 구분하지 않아요. 끄면 모든 요청을 승인해요."),
+                confirmSkydive, enabled = !running, anchor = "control.skydive",
+            ) { ask -> scope.launch { settings.setConfirmSkydive(ask) } }
         }
+        Note(tr("Passwords and Android permission dialogs still require you.", "비밀번호 입력 및 Android 권한 승인은 직접 해야 해요."))
         Section(tr("Control", "조작"))
         Group {
             NavRow(PuIcons.Bolt, tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED }, first = true, anchor = "control.speed")

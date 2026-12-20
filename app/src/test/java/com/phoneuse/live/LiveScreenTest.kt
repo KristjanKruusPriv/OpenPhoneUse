@@ -106,6 +106,18 @@ class LiveScreenTest {
         assertFalse(device.calls.any { it.startsWith("tap") })
     }
 
+    @Test fun automaticStepsStillRequireAFreshFrameAndRespectCategories() = runTest {
+        val automatic = LiveScreen(device, panel, { true }, { false }, reviewSteps = false)
+        automatic.frame {}
+        assertTrue(automatic.perform(tap).startsWith("Dispatched"))
+        assertNull(panel.proposal.value)
+        assertTrue(automatic.perform(tap).startsWith("Screen"))
+        automatic.frame {}
+        val pay = tap.copy(args = buildJsonObject { put("x", 500); put("y", 500); put("risk", "money") })
+        assertTrue(automatic.perform(pay).startsWith("Blocked"))
+        assertEquals(1, device.calls.count { it.startsWith("tap") })
+    }
+
     @Test fun ordinaryApprovalCannotOverrideRisk() = runTest {
         device.snapshots[0] = snapshot.copy(roots = listOf(button.copy(text = "결제하기")))
         screen.frame {}

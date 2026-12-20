@@ -88,9 +88,12 @@ class LiveService : Service() {
                 settings.providerKey(AuthMode.GEMINI).first { it != key }
                 job?.cancel()
             }
-            val screen = LiveScreen(access.controller, panel, ::available) {
-                withContext(Dispatchers.Main.immediate) { overlay.isInDock(it.x, it.y) }
-            }
+            val screen = LiveScreen(
+                access.controller, panel, ::available,
+                covered = { withContext(Dispatchers.Main.immediate) { overlay.isInDock(it.x, it.y) } },
+                reviewSteps = settings.confirmLiveSteps.first(),
+                autoApproved = settings.autoApproved.first(),
+            )
             val audio = LiveAudio()
             withContext(Dispatchers.Default) {
                 connectLive(AppGraph.http, key, panel.control, object : LivePeer {

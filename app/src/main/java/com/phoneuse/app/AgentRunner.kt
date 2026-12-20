@@ -545,8 +545,7 @@ class AgentRunner(
                     connectors = connectorTools,
                     routines = routineAccess(),
                     historyTainted = historyTainted,
-                    // The switch never widens a routine run: nobody wrote this request just now.
-                    confirmSend = settings.confirmSend.first() || source == Source.ROUTINE,
+                    autoApproved = settings.autoApproved.first(),
                     screenshots = images,
                     fixedSend = routine?.fixedSend,
                     appContext = context,

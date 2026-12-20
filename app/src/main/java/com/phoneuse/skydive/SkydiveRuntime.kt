@@ -277,7 +277,7 @@ internal object SkydiveRuntime : LiveSession, SkydiveBubble.Actions {
         val check = if (checking) OfflineCheck(service.applicationContext) else null
         val signaler = check ?: SkydiveSignaling(SubscriptionAccess(account), EFFORT, replies = SkydiveSignaling.Replies.OVERLAY, recall = SkydiveMemory::block)
         val hasMicrophone = hasMicrophone(service) && SkydiveService.ready.value
-        val session = AccessibilitySkydiveSession(service, rtc, signaler, shown, OverlayUserGate(shown), backgroundSince, hasMicrophone, talkFirst)
+        val session = AccessibilitySkydiveSession(service, rtc, signaler, shown, OverlayUserGate(shown), backgroundSince, hasMicrophone, talkFirst, AppGraph.settings.confirmSkydive.first())
         talkFirst = false
         val current = SkydiveAgent(session, warn = { Log.w("Skydive", it) })
         live = session

@@ -239,13 +239,6 @@ internal fun SwitchRow(
     }
 }
 
-/** A protection that cannot be switched off. */
-@Composable
-internal fun LockRow(icon: ImageVector, title: String, first: Boolean = false, anchor: String? = null) {
-    RowDivider(first)
-    SettingRow(icon, title, anchor = anchor) { Tag(tr("Always", "항상"), pu.success, pu.successSoft) }
-}
-
 /** A small coloured label: "기본", "연결됨", "항상". */
 @Composable
 internal fun Tag(text: String, fg: Color, bg: Color, modifier: Modifier = Modifier) {

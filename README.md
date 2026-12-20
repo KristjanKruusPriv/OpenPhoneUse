@@ -62,8 +62,9 @@ Asked to order flowers for Mom, it opens the shop, stops to ask before paying, t
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-running-en-dark.webp"><img src="docs/media/readme/app-running-en-light.webp" alt="The agent working in Chrome, with the Stop button on screen" width="264"></picture>
 </p>
 
-- **It asks before it pays.** When it recognises a payment or a security change, it always asks, and you cannot turn that off. It can miss one, for example a button with no readable name, so watch it in shopping and banking apps.
-- **It asks before it deletes or sends.** The exceptions are one recoverable item you asked it to delete, and a message where you gave both the recipient and the exact words. You can turn off the question about sending, but it still asks after reading text from outside, such as a web page.
+- **Confirmation settings in this fork.** Open **Settings → Phone control → Ask before acting**. Each switch starts on. Turn off a category to allow those actions without confirmation in new tasks and routines, even after reading outside content. These choices cover payments, security changes, deletion, sending (including public posts and calls), and changes to saved data. They apply across apps. An agent can misclassify actions or follow misleading content, so leave unneeded permissions off and review sensitive actions yourself.
+- **Local memory.** For an authenticated local HTTPS connector, open **Settings → Connectors → Manage** and enable **Allow append_run without confirmation on this server**. This only covers a saved-state change with a single report argument. Other actions keep their normal checks. Changing the token clears this approval.
+- **Live sessions.** Phone control also has separate switches for Gemini Live step review and Skydive confirmation requests. Gemini Live guide mode cannot act. Skydive requests are uncategorized, so disabling their review approves every Skydive request.
 - **You can stop it.** Stop stays on screen while it works.
 - **You type the passwords.** It hands the phone to you and waits.
 
@@ -162,7 +163,7 @@ The app is free. The AI is paid to the provider you choose: a ChatGPT sign-in us
 Almost every app, including games and maps. It does not operate apps that block screen capture, such as some banking, ticketing and payment apps. It tells you to do that part yourself.
 
 ### Is it safe to let AI control my phone?
-It is an AI acting on your real phone, and it can make mistakes. It asks before the payments and security changes it recognises, never types your passwords, and stops when you press Stop. It can miss a risky step, so watch it in accounts that matter.
+It is an AI acting on your real phone, and it can make mistakes. By default it asks before the payments and security changes it recognises, never types your passwords, and stops when you press Stop. It can miss a risky step, so watch it in accounts that matter.
 
 ### Is OpenPhoneUse on iPhone or the Google Play Store?
 Neither. OpenPhoneUse is for Android 11 and newer, and you install it from GitHub.

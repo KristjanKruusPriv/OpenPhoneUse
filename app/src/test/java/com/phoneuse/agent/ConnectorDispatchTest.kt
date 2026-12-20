@@ -50,6 +50,18 @@ class ConnectorDispatchTest {
         assertEquals(Confidence.GUESS, store.observe().first().single().confidence)
     }
 
+    @Test fun explicitCategoryChoiceAppliesToUntrustedRoutineConnectorCalls() = runTest {
+        val gate = FakeUserGate().apply { confirmResult = false }
+        val ex = ToolExecutor(
+            FakeDeviceController(listOf(ScreenSnapshot("com.app", 1080, 2400, emptyList()))), gate,
+            connectors = FakeConnectors(), trustUserAuthorized = false,
+            historyTainted = true, autoApproved = setOf(RiskCategory.SEND),
+        )
+        ex.markThirdParty()
+        ex.execute(InputItem.FunctionCall("id", "mcp__notion__search", "{}"), null)
+        assertTrue(gate.confirms.isEmpty())
+    }
+
     @Test fun sendConfirmOffNeverWidensARoutineRun() = runTest {
         // A routine with a saved message (fixedSend) and the switch off: a mail to someone else still shows the card.
         val gate = FakeUserGate().apply { confirmResult = false }

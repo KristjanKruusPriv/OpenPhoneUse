@@ -373,7 +373,7 @@ fun RoutineBuilderScreen(
                         onClear = if (d.notifPackage.isNotEmpty()) ({ d = d.copy(notifPackage = "") }) else null,
                     )
                     Field(d.notifKeyword, { d = d.copy(notifKeyword = it) }, tr("Contains (e.g. parcel)", "들어 있는 말 (예: 택배)"), Modifier.fillMaxWidth())
-                    Text(tr("Notification text is written by someone else, so this routine always confirms before sending a message.", "알림 내용은 다른 사람이 쓴 글이라, 이 루틴은 메시지를 보낼 때 항상 확인해요."), fontSize = 13.5.sp, lineHeight = 19.sp, color = c.textSub)
+                    Text(tr("Notification text cannot authorize sending. Check your Phone control settings.", "알림 내용으로는 보내기를 승인할 수 없어요. 폰 조작 설정을 확인하세요."), fontSize = 13.5.sp, lineHeight = 19.sp, color = c.textSub)
                 }
                 TriggerKind.DEVICE -> Section {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -435,16 +435,16 @@ fun RoutineBuilderScreen(
                     if (d.steps.isNotEmpty()) Steps(d.steps)
                     ToggleRow(tr("Needs phone control (opens and operates other apps)", "폰 조작 필요 (다른 앱을 열어 조작)"), d.needsDevice) { d = d.copy(needsDevice = it) }
                     if (d.needsDevice) Text(tr("If the phone is locked, it doesn't run and sends a 'Run after unlocking' notification instead.", "폰이 잠겨 있으면 실행하지 않고 '잠금 해제 후 실행' 알림을 보내요."), fontSize = 13.5.sp, lineHeight = 19.sp, color = c.textSub)
-                    ToggleRow(tr("Send without confirming", "확인 없이 보내기"), d.sendWithoutConfirm) { d = d.copy(sendWithoutConfirm = it) }
+                    ToggleRow(tr("Preapprove a fixed message", "정해진 메시지 미리 승인"), d.sendWithoutConfirm) { d = d.copy(sendWithoutConfirm = it) }
                     if (d.sendWithoutConfirm) {
                         Field(d.sendTo, { d = d.copy(sendTo = it) }, tr("Recipient (exactly as shown on screen)", "받는 사람 (화면에 보이는 이름 그대로)"), Modifier.fillMaxWidth())
                         Field(d.sendBody, { d = d.copy(sendBody = it) }, tr("Message (only when it is exactly this text)", "보낼 내용 (이 글 그대로일 때만)"), Modifier.fillMaxWidth().heightIn(min = 56.dp), singleLine = false)
                     }
                     Text(
                         if (d.sendWithoutConfirm) {
-                            tr("Sends without a confirmation card only to this recipient with exactly this text. Other people or text, runs started by a notification or event, SMS (send_sms), and payments or security still need confirmation.", "이 받는 사람에게 이 내용 그대로 보낼 때만 확인 카드 없이 보내요. 다른 사람·다른 내용, 알림이나 일정으로 시작한 실행, 문자(send_sms), 결제·보안은 그래도 확인해요.")
+                            tr("This exception applies only to the exact recipient and message. Phone control settings apply to other actions.", "이 예외는 지정한 받는 사람과 메시지에만 적용돼요. 다른 작업에는 폰 조작 설정이 적용돼요.")
                         } else {
-                            tr("Shows a confirmation card before sending a message.", "메시지를 보내기 전에 확인 카드를 보여줘요.")
+                            tr("Uses the message confirmation setting in Phone control.", "폰 조작의 메시지 확인 설정을 사용해요.")
                         },
                         fontSize = 13.5.sp, lineHeight = 19.sp,
                         color = c.textSub,

@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import com.phoneuse.connectors.Connectors
 import com.phoneuse.connectors.GoogleOAuth
 import com.phoneuse.i18n.tr
+import com.phoneuse.app.AppGraph
 import com.phoneuse.mcp.McpException
 import com.phoneuse.mcp.McpPreset
 import com.phoneuse.mcp.McpServer
@@ -248,7 +249,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                tr("The more you connect, the more it answers directly without operating the screen. Sending and deleting are always confirmed, even when connected.", "연결할수록 화면을 조작하지 않고 바로 답해요. 보내기·삭제는 연결해도 항상 확인받아요."),
+                tr("The more you connect, the more it answers directly without operating the screen. Phone control settings also apply to connected tools.", "연결할수록 화면을 조작하지 않고 바로 답해요. 연결한 도구에도 폰 조작 설정이 적용돼요."),
                 Modifier.padding(horizontal = 8.dp),
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
@@ -321,7 +322,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 )
             }
             Text(
-                tr("Use an MCP server's tools right in chat. If the server asks you to sign in, a browser opens. Tools that send, delete or pay are confirmed every time.", "MCP 서버의 도구를 대화에서 바로 써요. 서버가 로그인을 요구하면 브라우저가 열려요. 보내기·삭제·결제 도구는 쓸 때마다 확인받아요."),
+                tr("Use an MCP server's tools right in chat. If the server asks you to sign in, a browser opens.", "MCP 서버의 도구를 대화에서 바로 써요. 서버가 로그인을 요구하면 브라우저가 열려요."),
                 Modifier.padding(horizontal = 4.dp),
                 fontSize = 13.5.sp,
                 lineHeight = 20.sp,
@@ -373,6 +374,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 busy = busy == id,
                 locked = busy != null && busy != id,
                 onEnabled = { v -> act(id) { connectors.setEnabled(id, v) } },
+                onReportAppend = { v -> act(id) { connectors.setReportAppend(id, v) } },
                 onLogin = { act(id) { loginServer(id) } },
                 onToken = { token ->
                     act(id) {
@@ -527,7 +529,7 @@ private fun GoogleDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (connected) {
                     Text(tr("Connected", "연결됨") + (email?.let { " · $it" } ?: ""), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.success)
-                    Text(tr("Uses Gmail reading and drafts, and Drive search. Sending mail is always confirmed.", "Gmail 읽기·초안, 드라이브 검색을 써요. 메일 보내기는 항상 확인받아요."), fontSize = 14.sp, lineHeight = 20.sp, color = c.textSub)
+                    Text(tr("Uses Gmail reading and drafts, and Drive search.", "Gmail 읽기·초안, 드라이브 검색을 써요."), fontSize = 14.sp, lineHeight = 20.sp, color = c.textSub)
                 }
                 Text(
                     GoogleOAuth.GUIDE,
@@ -564,6 +566,7 @@ private fun ServerDialog(
     /** Another connector action is running: nothing here starts until it ends. */
     locked: Boolean,
     onEnabled: (Boolean) -> Unit,
+    onReportAppend: (Boolean) -> Unit,
     onLogin: () -> Unit,
     onToken: (String?) -> Unit,
     onTest: () -> Unit,
@@ -584,6 +587,14 @@ private fun ServerDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("Enabled", "사용"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
                     PuSwitch(server.enabled, onEnabled, tr("Enable ${server.name}", "${server.name} 사용"), enabled = !busy && !locked)
+                }
+                if (server.supportsLocalReports()) {
+                    val running by AppGraph.runner.running.collectAsState()
+                    val label = tr("Allow append_run without confirmation on this server", "이 서버에서 확인 없이 append_run 허용")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, Modifier.weight(1f), fontSize = 15.sp, color = c.text)
+                        PuSwitch(server.allowReportAppend, onReportAppend, label, enabled = !busy && !locked && !running)
+                    }
                 }
                 PuButton(tr("Sign in with browser", "브라우저로 로그인"), onLogin, Modifier.fillMaxWidth(), enabled = !busy && !locked, loading = busy)
                 Text(tr("For servers that can't sign in, paste an access token to connect.", "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요."), fontSize = 14.sp, lineHeight = 20.sp, color = c.textSub)

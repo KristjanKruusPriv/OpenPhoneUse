@@ -74,8 +74,13 @@ object SettingsIndex {
         SettingEntry("accounts", SettingsDest.PERMISSIONS, "Connected accounts and keys", "연결된 계정과 키", listOf("token", "토큰", "api key", "sign out", "로그아웃", "disconnect", "연결 해제")),
         SettingEntry("accounts.revokeAll", SettingsDest.PERMISSIONS, "Remove all sign-ins and keys", "모든 로그인과 키 해제", listOf("revoke all", "모두 해제")),
         // Phone control
-        SettingEntry("control.confirmSend", SettingsDest.PHONE_CONTROL, "Confirm before sending messages", "메시지 보내기 전 확인", listOf("approve", "승인", "confirm", "확인")),
-        SettingEntry("control.locks", SettingsDest.PHONE_CONTROL, "Always-on protections", "항상 켜진 보호", listOf("payment", "결제", "password", "비밀번호", "delete", "삭제")),
+        SettingEntry("control.confirm.MONEY", SettingsDest.PHONE_CONTROL, "Confirm payments and transfers", "결제 및 송금 확인", listOf("money", "approve")),
+        SettingEntry("control.confirm.SECURITY", SettingsDest.PHONE_CONTROL, "Confirm account and security changes", "계정 및 보안 확인", listOf("password", "비밀번호", "permission")),
+        SettingEntry("control.confirm.DELETE", SettingsDest.PHONE_CONTROL, "Confirm deletion", "삭제 확인", listOf("delete", "trash")),
+        SettingEntry("control.confirm.SEND", SettingsDest.PHONE_CONTROL, "Confirm before sending messages", "메시지 보내기 전 확인", listOf("approve", "승인", "post", "comment", "call")),
+        SettingEntry("control.confirm.CHANGE", SettingsDest.PHONE_CONTROL, "Confirm settings and saved data changes", "설정 및 저장된 데이터 변경 확인", listOf("MCP", "memory")),
+        SettingEntry("control.live", SettingsDest.PHONE_CONTROL, "Review each Gemini Live step", "Gemini Live 단계별 확인", listOf("confirm")),
+        SettingEntry("control.skydive", SettingsDest.PHONE_CONTROL, "Review Skydive requests", "Skydive 요청 확인", listOf("confirm")),
         SettingEntry("control.speed", SettingsDest.PHONE_CONTROL, "Control speed", "조작 속도", listOf("slow", "fast", "천천히", "빠르게")),
         SettingEntry("control.assist", SettingsDest.PHONE_CONTROL, "Press and hold side button", "측면 버튼 길게 누르기", listOf("side key", "assistant", "어시스턴트")),
         // Notifications

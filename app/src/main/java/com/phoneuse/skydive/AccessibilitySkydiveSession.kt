@@ -67,6 +67,7 @@ internal class AccessibilitySkydiveSession(
     /** The microphone can be used; whether it is on is [voice]. */
     val hasMicrophone: Boolean,
     talk: Boolean,
+    private val confirmRequests: Boolean,
 ) : SkydiveSession {
     private val controller = service.controller
     private val keyguard = checkNotNull(service.getSystemService(KeyguardManager::class.java))
@@ -305,7 +306,7 @@ internal class AccessibilitySkydiveSession(
     }
 
     override suspend fun confirm(title: String, detail: String?): Boolean =
-        ask(RiskCategory.CHANGE, listOfNotNull(title, detail).joinToString("\n"))
+        !confirmRequests || ask(RiskCategory.CHANGE, listOfNotNull(title, detail).joinToString("\n"))
 
     private suspend fun ask(category: RiskCategory, summary: String): Boolean =
         withContext(Dispatchers.Main.immediate) {

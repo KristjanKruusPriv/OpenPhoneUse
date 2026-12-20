@@ -24,6 +24,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.OkHttpClient
 import java.util.UUID
 
@@ -97,14 +98,18 @@ class Connectors(
             withContext(NonCancellable) { probe.close() }
         }
         val state = oauth.login(server.url, metadata, openBrowser)
-        store.updateServer(serverId) { it.copy(oauth = state, token = null) }
+        store.updateServer(serverId) { it.copy(oauth = state, token = null, allowReportAppend = false) }
         registry.forget(serverId)?.close()
         return registry.refresh(store.server(serverId)!!).size
     }
 
     suspend fun setToken(serverId: String, token: String?) {
-        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null) }
+        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null, allowReportAppend = false) }
         registry.forget(serverId)?.close()
+    }
+
+    suspend fun setReportAppend(serverId: String, allowed: Boolean) = store.updateServer(serverId) {
+        it.copy(allowReportAppend = allowed && it.supportsLocalReports())
     }
 
     suspend fun setEnabled(serverId: String, enabled: Boolean) = store.updateServer(serverId) { it.copy(enabled = enabled) }
@@ -166,7 +171,16 @@ class Connectors(
             val declared = RiskDeclaration.parse(all, tool.declarePrefix)
             val args = JsonObject(all - RiskDeclaration.KEYS.map { tool.declarePrefix + it }.toSet())
             val claimed = declared.requested && claimCounts
-            val asked = severer(declared.category, tool.risk).takeUnless { it == RiskCategory.CHANGE && claimed }
+            // Independently filter both risks so a disabled category cannot hide an enabled one.
+            val risk = severer(
+                declared.category?.takeUnless(gate::autoApproves),
+                tool.risk?.takeUnless(gate::autoApproves),
+            )
+            // ExposedTool retains cached server metadata. Check the current grant, including revocations.
+            val asked = risk.takeUnless {
+                it == RiskCategory.CHANGE && (claimed ||
+                    store.server(tool.server.id)?.allowsAppend(tool.tool.name, args) == true)
+            }
             asked?.let { category ->
                 // Server-chosen names go through the same cleaning as tool names, so the card cannot be dressed up.
                 val toolName = McpRegistry.part(tool.tool.name, "tool").take(NAME_PREVIEW)
@@ -218,4 +232,10 @@ class Connectors(
             return u.isHttps && u.host.isNotEmpty() && u.username.isEmpty() && u.password.isEmpty()
         }
     }
+}
+
+internal fun McpServer.allowsAppend(name: String, args: JsonObject): Boolean {
+    if (!allowReportAppend || !supportsLocalReports() || name != "append_run" || args.size != 1) return false
+    val report = args["report"] as? JsonPrimitive ?: return false
+    return report.isString && report.content.isNotBlank() && report.content.length <= 6000
 }
