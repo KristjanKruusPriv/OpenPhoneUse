@@ -40,6 +40,8 @@ import java.net.URISyntaxException
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicBoolean
 
+internal const val DEFAULT_STEP_LIMIT = 150
+
 sealed interface AgentEvent {
     data object Thinking : AgentEvent
     data class Acting(val description: String, val stepId: Int? = null, val diagnostic: String? = null) : AgentEvent
@@ -144,7 +146,7 @@ class AgentLoop(
     private val model: ModelClient,
     private val executor: ToolExecutor,
     private val steering: SteeringQueue,
-    private val maxSteps: Int = 150,
+    private val maxSteps: Int = DEFAULT_STEP_LIMIT,
     private val instructions: String = AgentPrompt.INSTRUCTIONS,
     private val appTips: (suspend (packageName: String) -> String?)? = null,
     /** Receives each step's [StepTimings] (logged to logcat by the app); null = not measured. */

@@ -81,6 +81,7 @@ object SettingsIndex {
         SettingEntry("control.confirm.CHANGE", SettingsDest.PHONE_CONTROL, "Confirm settings and saved data changes", "설정 및 저장된 데이터 변경 확인", listOf("MCP", "memory")),
         SettingEntry("control.live", SettingsDest.PHONE_CONTROL, "Review each Gemini Live step", "Gemini Live 단계별 확인", listOf("confirm")),
         SettingEntry("control.skydive", SettingsDest.PHONE_CONTROL, "Review Skydive requests", "Skydive 요청 확인", listOf("confirm")),
+        SettingEntry("control.steps", SettingsDest.PHONE_CONTROL, "Step limit", "단계 한도", listOf("max steps", "routine", "최대 단계", "루틴")),
         SettingEntry("control.speed", SettingsDest.PHONE_CONTROL, "Control speed", "조작 속도", listOf("slow", "fast", "천천히", "빠르게")),
         SettingEntry("control.assist", SettingsDest.PHONE_CONTROL, "Press and hold side button", "측면 버튼 길게 누르기", listOf("side key", "assistant", "어시스턴트")),
         // Notifications

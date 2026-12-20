@@ -20,11 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.phoneuse.BuildConfig
 import com.phoneuse.agent.AnswerLength
+import com.phoneuse.agent.DEFAULT_STEP_LIMIT
 import com.phoneuse.agent.Personalization
 import com.phoneuse.app.AppGraph
 import com.phoneuse.app.ControlSpeed
@@ -76,6 +78,8 @@ internal fun PhoneControlPage(settings: SettingsStore, onBack: () -> Unit, modif
     val confirmSkydive by settings.confirmSkydive.collectAsState(true)
     val assistAction by settings.assistAction.collectAsState(SettingsStore.DEFAULT_ASSIST_ACTION)
     val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
+    val stepLimit by settings.stepLimit.collectAsState(DEFAULT_STEP_LIMIT)
+    var editingLimit by rememberSaveable { mutableStateOf(false) }
     var choice by remember { mutableStateOf<Choice?>(null) }
     SettingsPage(tr("Phone control", "폰 조작"), onBack, modifier) {
         Section(tr("Ask before acting", "실행 전 확인"))
@@ -115,7 +119,24 @@ internal fun PhoneControlPage(settings: SettingsStore, onBack: () -> Unit, modif
         Section(tr("Control", "조작"))
         Group {
             NavRow(PuIcons.Bolt, tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED }, first = true, anchor = "control.speed")
+            NavRow(PuIcons.Gear, tr("Step limit", "단계 한도"), stepLimit.toString(), onClick = { editingLimit = true }, anchor = "control.steps")
             NavRow(PuIcons.Phone, tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST }, anchor = "control.assist")
+        }
+    }
+    if (editingLimit) {
+        var text by rememberSaveable { mutableStateOf(stepLimit.toString()) }
+        val limit = text.toIntOrNull()?.takeIf { it in SettingsStore.STEP_LIMIT_RANGE }
+        val title = tr("Step limit", "단계 한도")
+        val range = SettingsStore.STEP_LIMIT_RANGE
+        PuDialog(title, { editingLimit = false }, tr("Save", "저장"), {
+            if (limit != null) scope.launch { settings.setStepLimit(limit) }
+            editingLimit = false
+        }, confirmEnabled = limit != null) {
+            BodyText(tr(
+                "Maximum model steps per new task or routine (${range.first}–${range.last}). Default $DEFAULT_STEP_LIMIT. Higher limits can use more of your plan.",
+                "새 작업이나 루틴 한 번당 최대 모델 단계 수(${range.first}~${range.last})예요. 기본값은 ${DEFAULT_STEP_LIMIT}이며, 높일수록 사용량이 늘어날 수 있어요.",
+            ), Modifier.padding(bottom = 12.dp), pu.textSub)
+            FieldBox(text, { text = it }, DEFAULT_STEP_LIMIT.toString(), title, keyboard = KeyboardType.Number, fill = pu.sunken)
         }
     }
     when (choice) {

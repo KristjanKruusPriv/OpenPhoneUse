@@ -34,6 +34,20 @@ class ConfirmationSettingsTest {
     private val prefs = MemoryPrefs()
     private val settings = SettingsStore(prefs, box)
 
+    @Test fun stepLimitDefaultsTo150AndPersistsOnlyValidValues() = runBlocking {
+        assertEquals(150, settings.stepLimit.first())
+        for (limit in listOf(1, 275, 1000)) {
+            settings.setStepLimit(limit)
+            assertEquals(limit, SettingsStore(prefs, box).stepLimit.first())
+        }
+        for (limit in listOf(0, -1, 1001)) {
+            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { settings.setStepLimit(limit) }
+            }
+        }
+        assertEquals(1000, settings.stepLimit.first())
+    }
+
     @Test fun optOutIsExplicitAndSurvivesReopening() = runBlocking {
         prefs.edit { it[booleanPreferencesKey("confirm_send")] = false }
         assertEquals(emptySet<RiskCategory>(), settings.autoApproved.first())

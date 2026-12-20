@@ -557,6 +557,7 @@ class AgentRunner(
                     st.runExecutor = it
                 },
                 updates.queue,
+                maxSteps = settings.stepLimit.first(),
                 instructions = instructions,
                 onTimings = { Log.i(TAG, "timing ${it.format()}") },
                 helperModel = helperModel,

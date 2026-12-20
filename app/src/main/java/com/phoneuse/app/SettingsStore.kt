@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.phoneuse.agent.AnswerLength
+import com.phoneuse.agent.DEFAULT_STEP_LIMIT
 import com.phoneuse.agent.Personalization
 import com.phoneuse.risk.RiskCategory
 import com.phoneuse.security.KeystoreSecretBox
@@ -183,6 +184,9 @@ class SettingsStore internal constructor(
     val confirmSkydive = store.data.map { it[CONFIRM_SKYDIVE] ?: true }
 
     val assistAction: Flow<AssistAction> = store.data.map { prefs -> enumOf(prefs[ASSIST_ACTION], DEFAULT_ASSIST_ACTION) }
+    val stepLimit: Flow<Int> = store.data.map { prefs ->
+        prefs[STEP_LIMIT]?.takeIf { it in STEP_LIMIT_RANGE } ?: DEFAULT_STEP_LIMIT
+    }
     val controlSpeed: Flow<ControlSpeed> = store.data.map { prefs -> enumOf(prefs[CONTROL_SPEED], ControlSpeed.NORMAL) }
 
     val quietHours: Flow<QuietHours> = store.data.map { prefs ->
@@ -374,6 +378,11 @@ class SettingsStore internal constructor(
         store.edit { it[ASSIST_ACTION] = v.name }
     }
 
+    suspend fun setStepLimit(limit: Int) {
+        require(limit in STEP_LIMIT_RANGE)
+        store.edit { it[STEP_LIMIT] = limit }
+    }
+
     suspend fun setControlSpeed(v: ControlSpeed) {
         store.edit { it[CONTROL_SPEED] = v.name }
     }
@@ -423,6 +432,8 @@ class SettingsStore internal constructor(
     }
 
     companion object {
+        val STEP_LIMIT_RANGE = 1..1000
+        private val STEP_LIMIT = intPreferencesKey("agent_step_limit")
         const val DEFAULT_MODEL = "gpt-6.3-astra"
         const val DEFAULT_FAST_MODE = true
         /** "Ideas for this screen" until the user picks "Talk right away", which may open the microphone by itself. */
