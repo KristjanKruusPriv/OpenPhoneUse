@@ -79,6 +79,15 @@
         android:networkSecurityConfig="@xml/network_security_config">
 
         <activity
+            android:name=".routine.RoutineProgressActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:taskAffinity="${applicationId}.progress"
+            android:theme="@style/Theme.PhoneUse" />
+
+        <activity
             android:name=".ui.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale"
             android:exported="true"

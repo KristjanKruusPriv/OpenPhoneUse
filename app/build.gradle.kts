@@ -22,6 +22,7 @@ android {
         targetSdk = 36
         versionCode = 14
         versionName = "1.0.0-beta.1"
+        buildConfigField("boolean", "COMPACT_DEV", "false")
     }
 
     // The release key stays outside the repository: in ~/.openphoneuse/keystore.properties on the maintainer's
@@ -49,6 +50,7 @@ android {
             // Installs beside the released app.
             applicationIdSuffix = ".skydive"
             if (compactDev) {
+                buildConfigField("boolean", "COMPACT_DEV", "true")
                 isDebuggable = false
                 isMinifyEnabled = true
                 isShrinkResources = true

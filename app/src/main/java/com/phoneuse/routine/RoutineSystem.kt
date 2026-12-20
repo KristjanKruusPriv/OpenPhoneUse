@@ -12,6 +12,7 @@ import android.graphics.drawable.Icon
 import android.location.LocationManager
 import android.os.Build
 import android.util.Log
+import com.phoneuse.BuildConfig
 import com.phoneuse.R
 import com.phoneuse.app.AppGraph
 import com.phoneuse.app.QuietHours
@@ -418,7 +419,18 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
         val run = RoutineRun.of(r, event) { reply -> record(r, reply ?: tr("No result", "결과 없음")) }
         val text = RoutinePrompt.build(r, a.prompt, event, fixedSend = run.fixedSend)
         // Lost a race with a run the user just started: wait for it like any busy runner.
-        if (!AppGraph.runner.send(conversation, text, Source.ROUTINE, routine = run)) defer(r, event)
+        if (!AppGraph.runner.send(conversation, text, Source.ROUTINE, routine = run)) {
+            defer(r, event)
+        } else if (BuildConfig.COMPACT_DEV && a.needsDevice &&
+            app.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        ) {
+            val service = PhoneUseAccessibilityService.instance ?: return
+            try {
+                service.startActivity(Intent(service, RoutineProgressActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: SecurityException) {
+                Log.w("PhoneUse", "Routine progress window unavailable", e)
+            }
+        }
     }
 
     /** Skipped while the plan is paused after a usage limit. Told once: a routine that keeps firing doesn't keep notifying. */
