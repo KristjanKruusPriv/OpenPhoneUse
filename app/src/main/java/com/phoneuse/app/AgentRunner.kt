@@ -489,17 +489,23 @@ class AgentRunner(
                 guarded("saving a user update") { chats.addMessage(id, MessageRole.USER, change) }
             }
             // Tools of connected services; a connector that fails is skipped, never the whole run.
+            var missingTools = routine?.requiredTools.orEmpty()
             val connectorTools = try {
-                connectors?.forRun(if (routine?.startTermux == true) ::termuxReady else null)
+                connectors?.forRun(if (routine?.startTermux == true) ::termuxReady else null, routine?.requiredTools.orEmpty())
+            } catch (e: Connectors.MissingTools) {
+                missingTools = e.names
+                null
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "connectors unavailable: ${e.javaClass.simpleName}")
                 null
             }
-            if (routine?.startTermux == true && connectorTools == null) {
+            if ((routine?.startTermux == true || !routine?.requiredTools.isNullOrEmpty()) && connectorTools == null) {
                 finishing = true
-                val reason = "Phone memory unavailable. Routine stopped before taking any actions."
+                val reason = tr("Required MCP tools unavailable. Routine stopped before taking any actions.",
+                    "필수 MCP 도구를 사용할 수 없어 작업 전에 루틴을 중지했어요.") +
+                    " " + missingTools.joinToString { "`$it`" }
                 st.reply = reason
                 overlay.update(AgentEvent.Failed(reason))
                 return

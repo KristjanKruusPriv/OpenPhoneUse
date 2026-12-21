@@ -23,6 +23,7 @@ data class RoutineRun(
     val fixedSend: FixedSend? = null,
     val stages: List<String> = emptyList(),
     val startTermux: Boolean = false,
+    val requiredTools: Set<String> = emptySet(),
 ) {
     companion object {
         /**
@@ -39,6 +40,19 @@ data class RoutineRun(
 
 /** The user message of a routine's agent run. */
 object RoutinePrompt {
+    // Only the saved stages declare dependencies. Never scan a notification or model output.
+    fun requiredTools(stages: List<String>): Set<String> {
+        val text = stages.joinToString("\n")
+        val names = Regex("""\bmcp__[\w-]+__[\w-]+""").findAll(text).map { it.value }.toMutableSet()
+        if (stages.firstOrNull()?.startsWith("Termux: ") == true) {
+            names += "mcp__localhost__latest_run"
+            for (tool in listOf("search_runs", "check_contact", "append_run")) {
+                if (Regex("""\b$tool\b""").containsMatchIn(text)) names += "mcp__localhost__$tool"
+            }
+        }
+        return names
+    }
+
     /** Only explicit saved prompts can supply stages. Never split interpolated notification or calendar data. */
     fun stages(prompt: String): List<String> {
         if (!prompt.startsWith("[stages] ")) return emptyList()

@@ -24,6 +24,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -181,7 +182,14 @@ class AgentLoop(
      * cache, never changes.
      */
     private val plans = if (enablePlans) ModelPlans(executor, steering) else null
-    private val runInstructions = if (plans == null) instructions else instructions + ModelPlans.GUIDANCE +
+    private val stagedInstructions = if (routineStages.isEmpty()) "" else """
+
+        For each routine stage, start its finish summary with [CONFIRMED], [SKIPPED] or [UNCERTAIN].
+        Name the task, confirmed counts, skips and any unverified outcomes. Use [CONFIRMED] only for a fully verified result.
+        Retry navigation from a fresh screen when needed. For a public action, verify the result read-only.
+        Never replay an uncertain send, like, follow or other change. A tap alone does not confirm success.
+    """.trimIndent()
+    private val runInstructions = instructions + stagedInstructions + if (plans == null) "" else ModelPlans.GUIDANCE +
         "\nPhone UI locale: ${java.util.Locale.getDefault().toLanguageTag()}. Match launcher names and labels in this locale. Reply in the user's language."
     private val tools = plans?.specs.orEmpty() + executor.specs
         .map { if (plans != null) ActionReceipt.offer(it) else it }
@@ -209,13 +217,14 @@ class AgentLoop(
         attached: Boolean = images.isNotEmpty(),
         note: String? = null,
     ): Flow<AgentEvent> = flow {
+        val report = StageReport(routineStages.size + 1)
         val failure = try {
             executor.steering = steering
             if (attached) executor.markThirdParty()
             // The user's own words, which a send's user_authorized is checked against once the run read other text.
             // A message with attachments may carry file text the user did not write, so it does not count.
             if (!attached) executor.userSaid(message)
-            loop(history, message, observeFirst, images, note, attached)
+            loop(history, message, observeFirst, images, note, attached, report)
             return@flow
         } catch (e: CancellationException) {
             throw e
@@ -231,7 +240,7 @@ class AgentLoop(
             model.endRun()
             lookupModel?.endRun()
         }
-        emit(failure)
+        emit(failure.copy(message = report.interrupted(failure.message)))
     }
 
     private class Fail(override val message: String, val code: String? = null) : Exception(message)
@@ -243,6 +252,7 @@ class AgentLoop(
         images: List<InputItem.UserImage>,
         note: String?,
         attached: Boolean,
+        report: StageReport,
     ) {
         val input = ArrayList<InputItem>(history)
         val progress = StepProgress { emit(it) }
@@ -484,13 +494,14 @@ class AgentLoop(
                 val text = turn.text ?: throw Fail(tr("Error: the model's reply was empty. Please try again", "오류: 모델 답이 비어 있어요. 다시 시도해 주세요"))
                 // The user wrote while this answer was being written: it goes on with the new instruction.
                 advance = remaining.isNotEmpty()
+                if (advance) report.add(text)
                 if (advance || !steering.closeIfEmpty()) {
                     input += turn.reasoning
                     emit(AgentEvent.Log(text))
                     input += InputItem.AssistantText(text)
                     continue
                 }
-                emit(AgentEvent.Finished(text))
+                emit(AgentEvent.Finished(report.finish(text)))
                 return
             }
             // The model's own reasoning goes back in, so the next step remembers its plan and what it tried.
@@ -590,7 +601,8 @@ class AgentLoop(
                 // A partial result ends this stage. Only an explicit finish may advance to an independent task.
                 advance = result.finishedSummary != null && call.name == "finish" && remaining.isNotEmpty()
                 val overridden = result.finishedSummary != null && !advance && !steering.closeIfEmpty()
-                val output = if (overridden) NOT_FINISHED else transfers.record(call, result)
+                val output = if (overridden) NOT_FINISHED else transfers.record(call, result) +
+                    if (routineStages.isEmpty()) "" else recoveryHint(call.name, result.fact)
                 input += call
                 val from = screenBefore.takeIf { call.name in LOOP_GUARDED }
                 addOutput(InputItem.FunctionOutput(call.callId, annotate(output, step, journalAction, result.screen, from)), result.screen)
@@ -610,6 +622,24 @@ class AgentLoop(
                     if (pkg != null && pkg !in NO_TIP_PACKAGES && stepText != null) actions.getOrPut(pkg) { ArrayList() } += stepText
                 }
                 addTips(input, result.screen, tipped)
+                // A dispatched change can take time to appear. Observe once without replaying it.
+                if (routineStages.isNotEmpty() && result.fact is ActionFact.Dispatched &&
+                    call.name in RiskDeclaration.JUDGED_TOOLS && executor.canDescribeScreen(result) && !steering.pending()
+                ) {
+                    val args = Json.parseToJsonElement(call.argumentsJson) as? JsonObject
+                    val risk = (args?.get(RiskDeclaration.RISK) as? JsonPrimitive)?.content
+                    if (risk == "send" || risk == "change" ||
+                        (call.name == "tap" && result.output.startsWith("OK (no visible change)"))) {
+                        delay(600)
+                        if (!steering.pending() && executor.canDescribeScreen(result)) {
+                            val read = executor.observe()
+                            observations.refresh(if (executor.canDescribeScreen(read)) read.screen else null)
+                            read.screen?.let { current = it }
+                            addOutput(InputItem.UserText("Read-only verification after dispatch. Check for evidence before counting.\n" + read.output), read.screen)
+                            read.screenshot?.let { addImage(input, it) }
+                        }
+                    }
+                }
                 if (appTips != null && result.finishedSummary != null && result.finishedOk && !overridden && !advance) {
                     // The app with the most actions; the later one on a tie.
                     val path = executor.trail?.result(current?.let { executor.numberField(it)?.first })?.takeIf { it.pkg !in NO_TIP_PACKAGES && current?.packageName == it.pkg }
@@ -621,6 +651,7 @@ class AgentLoop(
                         }
                 }
                 if (result.finishedSummary != null) {
+                    if (advance) report.add(result.finishedSummary, result.finishedOk)
                     if (overridden || advance) {
                         ended = true
                         continue
@@ -629,7 +660,7 @@ class AgentLoop(
                     // The model's stay_in_app is not taken on its word: a game it finished or a form it filled is
                     // not something the user stays to watch, so after working in an app only live media or a call keeps it.
                     val stayHonoured = result.stayInApp && (!worked || executor.playingOrInCall())
-                    emit(AgentEvent.Finished(result.finishedSummary, stayHonoured))
+                    emit(AgentEvent.Finished(report.finish(result.finishedSummary, result.finishedOk), stayHonoured))
                     return
                 }
             }

@@ -56,12 +56,12 @@ class McpRegistry(
     suspend fun client(server: McpServer): McpClient = entry(server).client
 
     /** All enabled servers' tools, listed in parallel; failures are reported to [onError] and skipped. */
-    suspend fun tools(servers: List<McpServer>, onError: (McpServer, Exception) -> Unit = { _, _ -> }): List<ExposedTool> =
+    suspend fun tools(servers: List<McpServer>, fresh: Boolean = false, onError: (McpServer, Exception) -> Unit = { _, _ -> }): List<ExposedTool> =
         coroutineScope {
             servers.filter { it.enabled }.map { server ->
                 async {
                     try {
-                        withTimeoutOrNull(timeoutMs) { toolsOf(server) } ?: run {
+                        withTimeoutOrNull(timeoutMs) { if (fresh) refresh(server) else toolsOf(server) } ?: run {
                             onError(server, McpException(tr("Timed out", "시간 초과")))
                             emptyList()
                         }

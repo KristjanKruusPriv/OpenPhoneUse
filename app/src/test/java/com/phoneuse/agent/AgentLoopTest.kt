@@ -567,9 +567,62 @@ class AgentLoopTest {
 
     @Test fun stagesRequireExplicitCompletePrompt() {
         val prompt = com.phoneuse.routine.RoutinePrompt
+        assertEquals(setOf("mcp__localhost__latest_run", "mcp__localhost__check_contact",
+            "mcp__localhost__search_runs", "mcp__localhost__append_run"),
+            prompt.requiredTools(listOf("Termux: check_contact and search_runs", "append_run")))
+        assertEquals(setOf("mcp__srv__search"), prompt.requiredTools(listOf("use mcp__srv__search", "report")))
         assertEquals(emptyList<String>(), prompt.stages("one || two"))
         assertEquals(emptyList<String>(), prompt.stages("[stages] one ||  || three"))
         assertEquals(listOf("one", "two"), prompt.stages("[stages] one || two"))
+    }
+
+    @Test fun stagedReportPreservesMixedResultsAndDoesNotAssumeSuccess() = runTest {
+        val model = FakeModelClient(listOf(turn(text = "[CONFIRMED] One like"),
+            turn(call("finish", """{"summary":"[SKIPPED] No match","success":false}""")), turn(text = "No proof")))
+        val loop = AgentLoop(model, ToolExecutor(FakeDeviceController(listOf(snap)), FakeUserGate()),
+            SteeringQueue(), routineStages = listOf("two", "three"))
+        val events = loop.run(emptyList(), "one", observeFirst = false).toList()
+        val report = (events.last() as AgentEvent.Finished).summary
+        assertTrue(report, report.contains("1. [CONFIRMED] One like"))
+        assertTrue(report, report.contains("2. [SKIPPED] No match"))
+        assertTrue(report, report.contains("3. [UNCERTAIN] No proof"))
+    }
+
+    @Test fun onlyAnUndispatchedTargetGetsNavigationRecovery() {
+        assertTrue(recoveryHint("tap", ActionFact.TargetChanged).contains("not dispatched"))
+        assertTrue(recoveryHint("tap", ActionFact.TargetMissing).contains("not dispatched"))
+        assertEquals("", recoveryHint("tap", ActionFact.Declined))
+        assertTrue(recoveryHint("batch", ActionFact.Batch(1, 2, ActionFact.TargetChanged, true)).contains("read-only"))
+    }
+
+    @Test fun recoveryGuidanceNeverReplaysTheTap() = runTest {
+        val model = FakeModelClient(listOf(tap(), finish(), finish()))
+        val dev = FakeDeviceController(listOf(snap))
+        val loop = AgentLoop(model, ToolExecutor(dev, FakeUserGate()), SteeringQueue(), routineStages = listOf("two"))
+        loop.run(emptyList(), "one", observeFirst = true).toList()
+        assertTrue(model.prompts.first().contains("Retry navigation"))
+        assertTrue(model.inputs[1].filterIsInstance<InputItem.FunctionOutput>().any { it.output.contains("read-only") })
+        assertEquals(1, dev.calls.count { it.startsWith("tap") || it.startsWith("click") })
+    }
+
+    @Test fun dispatchedSendGetsOneFreshReadWithoutResubmission() = runTest {
+        val send = turn(call("tap", """{"index":1,"risk":"send","user_authorized":true}"""))
+        val model = FakeModelClient(listOf(send, finish(), finish()))
+        val dev = FakeDeviceController(listOf(snap))
+        val loop = AgentLoop(model, ToolExecutor(dev, FakeUserGate()), SteeringQueue(), routineStages = listOf("two"))
+        loop.run(emptyList(), "one", observeFirst = true).toList()
+        val reads = model.inputs[1].filterIsInstance<InputItem.UserText>()
+        assertEquals(1, reads.count { it.text.startsWith("Read-only verification") })
+        assertEquals(1, dev.calls.count { it.startsWith("tap") || it.startsWith("click") })
+    }
+
+    @Test fun explicitFailureCannotBeMarkedConfirmed() = runTest {
+        val failed = turn(call("finish", """{"summary":"[CONFIRMED] unsupported","success":false}"""))
+        val model = FakeModelClient(listOf(failed, finish()))
+        val loop = AgentLoop(model, ToolExecutor(FakeDeviceController(listOf(snap)), FakeUserGate()),
+            SteeringQueue(), routineStages = listOf("two"))
+        val result = loop.run(emptyList(), "one", observeFirst = false).toList().last() as AgentEvent.Finished
+        assertTrue(result.summary.contains("1. [UNCERTAIN] unsupported"))
     }
 
     @Test fun partialStageStillReachesIndependentReport() = runTest {
@@ -589,6 +642,7 @@ class AgentLoopTest {
         val events = loop.run(emptyList(), "one", observeFirst = false).toList()
         assertEquals(1, model.calls)
         assertTrue(events.last() is AgentEvent.Failed)
+        assertTrue((events.last() as AgentEvent.Failed).message.contains("1. [UNCERTAIN]"))
     }
 
     @Test fun routineStagesAdvanceOnceWithinOneBudget() = runTest {

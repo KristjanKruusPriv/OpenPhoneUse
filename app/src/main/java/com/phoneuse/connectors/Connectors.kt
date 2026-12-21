@@ -45,14 +45,21 @@ class Connectors(
     private val googleTools = GoogleTools(googleApi)
     val registry = McpRegistry(clientFor = { server -> McpClient(http, server.url, token = { tokenFor(server.id) }) })
 
-    /** This run's connector tools, or null when none is connected. Servers that do not answer are skipped. */
-    suspend fun forRun(termuxReady: (suspend () -> Boolean)? = null): ConnectorTools? {
+    class MissingTools(val names: Set<String>) : Exception()
+
+    /** Optional servers may be skipped. Required tools must be present in a fresh listing. */
+    suspend fun forRun(termuxReady: (suspend () -> Boolean)? = null, requiredTools: Set<String> = emptySet()): ConnectorTools? {
         store.load()
         val servers = store.servers.value.filter { it.enabled }
         val googleOn = store.google.value?.connected == true
         if (servers.isEmpty() && !googleOn) return null
         if (termuxReady != null && (servers.none { it.isPhoneMemory() } || !termuxReady())) return null
-        val mcp = registry.tools(servers) { server, e -> log("MCP ${server.name}: ${e.message}") }
+        val mcp = registry.tools(servers, fresh = requiredTools.isNotEmpty()) { server, e -> log("MCP ${server.name}: ${e.message}") }
+        val missing = requiredTools.filterNotTo(mutableSetOf()) { name ->
+            mcp.any { it.exposedName == name &&
+                (termuxReady == null || !name.startsWith("mcp__localhost__") || it.server.isPhoneMemory()) }
+        }
+        if (missing.isNotEmpty()) throw MissingTools(missing)
         if (termuxReady != null && mcp.none { it.server.isPhoneMemory() && it.tool.name == "latest_run" }) return null
         if (mcp.isEmpty() && !googleOn) return null
         return RunTools(mcp, if (googleOn) googleTools else null, termuxReady)

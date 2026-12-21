@@ -100,6 +100,18 @@ class ConnectorsTest {
         assertFalse(store().server(local.id)!!.allowReportAppend)
     }
 
+    @Test fun preflightRefreshesRequiredToolsWithoutCallingThem() = runBlocking {
+        val connectors = connectorsWith(mcp())
+        assertNotNull(connectors.forRun())
+        assertNotNull(connectors.forRun(requiredTools = setOf("mcp__srv__search")))
+        assertEquals(2, methods.count { it == "tools/list" })
+        val error = runCatching {
+            connectors.forRun(requiredTools = setOf("mcp__srv__search", "mcp__srv__missing"))
+        }.exceptionOrNull()
+        assertEquals(setOf("mcp__srv__missing"), (error as Connectors.MissingTools).names)
+        assertEquals(0, methods.count { it == "tools/call" })
+    }
+
     @Test fun termuxPreflightOnlyForAuthenticatedLocalReports() = runBlocking {
         var probes = 0
         val local = McpServer("id", "localhost", "https://localhost.example.user.localcert.dev:8743/mcp", token = "test")

@@ -4,6 +4,12 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Split an Ask routine into stages with `[stages] Open the calendar || Check tomorrow's weather`. Stages share the step limit. The saved reply lists model-reported outcomes for each stage. Untagged results are marked uncertain.
+- A tool named in full in a saved stage, such as `mcp__notes__search`, must be available before the routine starts. For the phone memory bridge, start the first stage with `Termux: ` to check the local service and its named tools.
+- During staged routines, Dev distinguishes stale navigation targets from dispatched changes. It takes an extra read-only screen observation after declared sends and changes, and after taps without a visible effect.
+
 - Added optional confirmation controls for agent actions and routines, Gemini Live steps, Skydive requests, and individual local MCP servers that use `append_run`. Review stays on by default.
 
 ## [1.0.0-beta.1] - 2026-12-20

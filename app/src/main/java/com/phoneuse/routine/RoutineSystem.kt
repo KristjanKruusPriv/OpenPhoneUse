@@ -420,7 +420,10 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
         val stages = if (!run.thirdParty && run.fixedSend == null) RoutinePrompt.stages(a.prompt) else emptyList()
         val text = RoutinePrompt.build(r, stages.firstOrNull() ?: a.prompt, event, fixedSend = run.fixedSend)
         // Lost a race with a run the user just started: wait for it like any busy runner.
-        val staged = run.copy(stages = stages.drop(1), startTermux = stages.firstOrNull()?.startsWith("Termux: ") == true)
+        val staged = run.copy(
+            stages = stages.drop(1), startTermux = stages.firstOrNull()?.startsWith("Termux: ") == true,
+            requiredTools = RoutinePrompt.requiredTools(stages),
+        )
         if (!AppGraph.runner.send(conversation, text, Source.ROUTINE, routine = staged)) {
             defer(r, event)
         } else if (BuildConfig.COMPACT_DEV && a.needsDevice &&
