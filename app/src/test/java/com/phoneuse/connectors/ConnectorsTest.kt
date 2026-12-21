@@ -100,6 +100,19 @@ class ConnectorsTest {
         assertFalse(store().server(local.id)!!.allowReportAppend)
     }
 
+    @Test fun termuxPreflightOnlyForAuthenticatedLocalReports() = runBlocking {
+        var probes = 0
+        val local = McpServer("id", "localhost", "https://localhost.example.user.localcert.dev:8743/mcp", token = "test")
+        val unavailable: suspend () -> Boolean = { probes++; false }
+        assertNull(connectorsWith(local).forRun(unavailable))
+        assertEquals(1, probes)
+        assertNull(connectorsWith(mcp()).forRun(unavailable))
+        val tools = connectorsWith(mcp()).forRun()!!
+        tools.call("mcp__srv__search", args("""{"risk":"none"}"""), FakeUserGate())
+        assertEquals(1, probes)
+        assertEquals(1, methods.count { it == "tools/call" })
+    }
+
     @Test fun disablingDeleteDoesNotSilenceAnIndependentSendRisk() = runBlocking {
         val tools = connectorsWith(mcp()).forRun()!!
         val gate = FakeUserGate().apply { confirmResult = false }

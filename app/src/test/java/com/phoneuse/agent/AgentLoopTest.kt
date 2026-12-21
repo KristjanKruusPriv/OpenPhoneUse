@@ -565,6 +565,53 @@ class AgentLoopTest {
         assertEquals(AgentEvent.Failed("접근성 서비스가 꺼졌어요"), events.last())
     }
 
+    @Test fun stagesRequireExplicitCompletePrompt() {
+        val prompt = com.phoneuse.routine.RoutinePrompt
+        assertEquals(emptyList<String>(), prompt.stages("one || two"))
+        assertEquals(emptyList<String>(), prompt.stages("[stages] one ||  || three"))
+        assertEquals(listOf("one", "two"), prompt.stages("[stages] one || two"))
+    }
+
+    @Test fun partialStageStillReachesIndependentReport() = runTest {
+        val partial = turn(call("finish", """{"summary":"blocked","success":false}"""))
+        val model = FakeModelClient(listOf(partial, finish()))
+        val loop = AgentLoop(model, ToolExecutor(FakeDeviceController(listOf(snap)), FakeUserGate()),
+            SteeringQueue(), routineStages = listOf("report"))
+        loop.run(emptyList(), "one", observeFirst = false).toList()
+        assertEquals(2, model.calls)
+        assertEquals("report", model.inputs.last().filterIsInstance<InputItem.UserText>().last().text)
+    }
+
+    @Test fun stagesCannotResetStepLimit() = runTest {
+        val model = FakeModelClient(listOf(finish(), finish()))
+        val loop = AgentLoop(model, ToolExecutor(FakeDeviceController(listOf(snap)), FakeUserGate()),
+            SteeringQueue(), maxSteps = 1, routineStages = listOf("two"))
+        val events = loop.run(emptyList(), "one", observeFirst = false).toList()
+        assertEquals(1, model.calls)
+        assertTrue(events.last() is AgentEvent.Failed)
+    }
+
+    @Test fun routineStagesAdvanceOnceWithinOneBudget() = runTest {
+        val model = FakeModelClient(listOf(finish(), turn(text = "second"), finish()))
+        val loop = AgentLoop(model, ToolExecutor(FakeDeviceController(listOf(snap)), FakeUserGate()),
+            SteeringQueue(), maxSteps = 3, routineStages = listOf("two", "report"))
+        val events = loop.run(emptyList(), "one", observeFirst = false).toList()
+        assertEquals(3, model.calls)
+        assertEquals(listOf("one", "two", "report"), model.inputs.map { it.filterIsInstance<InputItem.UserText>().last().text })
+        assertEquals(1, events.filterIsInstance<AgentEvent.Finished>().size)
+    }
+
+    @Test fun steeringCancelsRemainingRoutineStages() = runTest {
+        val queue = SteeringQueue()
+        val model = FakeModelClient(listOf(finish(), finish()), onCall = { if (it == 1) queue.post("stop now") })
+        val loop = AgentLoop(model, ToolExecutor(FakeDeviceController(listOf(snap)), FakeUserGate()),
+            queue, routineStages = listOf("do not run"))
+        val events = loop.run(emptyList(), "one", observeFirst = false).toList()
+        assertTrue(events.last() is AgentEvent.Finished)
+        assertEquals(2, model.calls)
+        assertFalse(model.inputs.last().filterIsInstance<InputItem.UserText>().any { it.text == "do not run" })
+    }
+
     @Test fun stepLimit() = runTest {
         val model = FakeModelClient(List(10) { tap() })
         val events = rig(model, maxSteps = 3).loop.run(emptyList(), "t", observeFirst = true).toList()

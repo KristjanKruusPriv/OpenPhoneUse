@@ -2,6 +2,7 @@ package com.phoneuse.app
 
 import com.phoneuse.i18n.tr
 import android.content.Context
+import android.content.Intent
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -366,6 +367,36 @@ class AgentRunner(
         }
     }
 
+    private val termuxLock = kotlinx.coroutines.sync.Mutex()
+
+    // Termux starts the loopback server from its shell profile. Never replay an MCP call.
+    private suspend fun termuxReady(): Boolean = withContext(Dispatchers.IO) {
+        termuxLock.lock()
+        try {
+            fun listening() = try {
+                java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 8743), 500) }
+                true
+            } catch (_: java.io.IOException) { false }
+            if (listening()) return@withContext true
+            val service = PhoneUseAccessibilityService.instance ?: return@withContext false
+            val previous = service.rootInActiveWindow?.packageName?.toString()
+            val resume = previous?.takeUnless { it == "com.termux" || it == context.packageName }
+                ?.let { context.packageManager.getLaunchIntentForPackage(it) }
+            service.startActivity(Intent(Intent.ACTION_MAIN).setClassName("com.termux", "com.termux.app.TermuxActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val ready = kotlinx.coroutines.withTimeoutOrNull(60_000L) {
+                while (!listening()) delay(1000)
+                true
+            } ?: false
+            if (resume != null && service.rootInActiveWindow?.packageName?.toString() == "com.termux") {
+                service.startActivity(resume.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            ready
+        } finally {
+            termuxLock.unlock()
+        }
+    }
+
     private suspend fun runBody(
         st: RunState,
         conversationId: Long?,
@@ -459,12 +490,19 @@ class AgentRunner(
             }
             // Tools of connected services; a connector that fails is skipped, never the whole run.
             val connectorTools = try {
-                connectors?.forRun()
+                connectors?.forRun(if (routine?.startTermux == true) ::termuxReady else null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "connectors unavailable: ${e.javaClass.simpleName}")
                 null
+            }
+            if (routine?.startTermux == true && connectorTools == null) {
+                finishing = true
+                val reason = "Phone memory unavailable. Routine stopped before taking any actions."
+                st.reply = reason
+                overlay.update(AgentEvent.Failed(reason))
+                return
             }
             val options = ModelOptions(
                 // Routines run on the chosen model too: a scheduled run has nobody to rescue it from a weaker one.
@@ -558,6 +596,7 @@ class AgentRunner(
                 },
                 updates.queue,
                 maxSteps = settings.stepLimit.first(),
+                routineStages = routine?.stages.orEmpty(),
                 instructions = instructions,
                 onTimings = { Log.i(TAG, "timing ${it.format()}") },
                 helperModel = helperModel,

@@ -417,9 +417,11 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
         val conversation = existing ?: chats.createConversation(tr("Routine · ${r.title}", "루틴 · ${r.title}").take(TITLE_CHARS))
         if (r.id != 0L && existing == null) store.update(r.id) { it.copy(conversationId = conversation) }
         val run = RoutineRun.of(r, event) { reply -> record(r, reply ?: tr("No result", "결과 없음")) }
-        val text = RoutinePrompt.build(r, a.prompt, event, fixedSend = run.fixedSend)
+        val stages = if (!run.thirdParty && run.fixedSend == null) RoutinePrompt.stages(a.prompt) else emptyList()
+        val text = RoutinePrompt.build(r, stages.firstOrNull() ?: a.prompt, event, fixedSend = run.fixedSend)
         // Lost a race with a run the user just started: wait for it like any busy runner.
-        if (!AppGraph.runner.send(conversation, text, Source.ROUTINE, routine = run)) {
+        val staged = run.copy(stages = stages.drop(1), startTermux = stages.firstOrNull()?.startsWith("Termux: ") == true)
+        if (!AppGraph.runner.send(conversation, text, Source.ROUTINE, routine = staged)) {
             defer(r, event)
         } else if (BuildConfig.COMPACT_DEV && a.needsDevice &&
             app.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)

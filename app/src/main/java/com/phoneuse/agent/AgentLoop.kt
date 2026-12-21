@@ -170,6 +170,7 @@ class AgentLoop(
     enablePlans: Boolean = false,
     private val lookupModel: ModelClient? = null,
     private val prefetchLaunch: Boolean = true,
+    private val routineStages: List<String> = emptyList(),
 ) {
     private val helper = helperModel?.let { Helper(it, executor) }
 
@@ -363,8 +364,13 @@ class AgentLoop(
         // The screen of the last step may still change (see Speculation); the next model call watches it.
         var watch: ScreenWatch? = null
         var overflowRetried = false
+        val remaining = ArrayDeque(routineStages)
+        var advance = false
         while (true) {
             val steered = addSteering(input)
+            if (steered) remaining.clear()
+            if (advance && !steered) input += InputItem.UserText(remaining.removeFirst())
+            advance = false
             if (steered) {
                 transfers.instructionChanged()
                 planner = null
@@ -477,7 +483,8 @@ class AgentLoop(
                 // An empty reply is a fault (a response we failed to read), never a silent success.
                 val text = turn.text ?: throw Fail(tr("Error: the model's reply was empty. Please try again", "오류: 모델 답이 비어 있어요. 다시 시도해 주세요"))
                 // The user wrote while this answer was being written: it goes on with the new instruction.
-                if (!steering.closeIfEmpty()) {
+                advance = remaining.isNotEmpty()
+                if (advance || !steering.closeIfEmpty()) {
                     input += turn.reasoning
                     emit(AgentEvent.Log(text))
                     input += InputItem.AssistantText(text)
@@ -580,7 +587,9 @@ class AgentLoop(
                     TRACE.info("step=$step call=${call.name} args=${call.argumentsJson.take(300)} -> ${result.output.take(1500).replace('\n', '|')}")
                 }
                 // The user wrote while the run was finishing: it goes on with the new instruction instead.
-                val overridden = result.finishedSummary != null && !steering.closeIfEmpty()
+                // A partial result ends this stage. Only an explicit finish may advance to an independent task.
+                advance = result.finishedSummary != null && call.name == "finish" && remaining.isNotEmpty()
+                val overridden = result.finishedSummary != null && !advance && !steering.closeIfEmpty()
                 val output = if (overridden) NOT_FINISHED else transfers.record(call, result)
                 input += call
                 val from = screenBefore.takeIf { call.name in LOOP_GUARDED }
@@ -601,7 +610,7 @@ class AgentLoop(
                     if (pkg != null && pkg !in NO_TIP_PACKAGES && stepText != null) actions.getOrPut(pkg) { ArrayList() } += stepText
                 }
                 addTips(input, result.screen, tipped)
-                if (appTips != null && result.finishedSummary != null && result.finishedOk && !overridden) {
+                if (appTips != null && result.finishedSummary != null && result.finishedOk && !overridden && !advance) {
                     // The app with the most actions; the later one on a tie.
                     val path = executor.trail?.result(current?.let { executor.numberField(it)?.first })?.takeIf { it.pkg !in NO_TIP_PACKAGES && current?.packageName == it.pkg }
                     if (path != null) {
@@ -612,7 +621,7 @@ class AgentLoop(
                         }
                 }
                 if (result.finishedSummary != null) {
-                    if (overridden) {
+                    if (overridden || advance) {
                         ended = true
                         continue
                     }

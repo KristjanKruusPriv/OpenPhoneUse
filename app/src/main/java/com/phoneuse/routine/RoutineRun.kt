@@ -21,6 +21,8 @@ data class RoutineRun(
     val onDone: (String?) -> Unit = {},
     /** With [trustSend]: the only recipient and text that skip the card; every other send confirms. */
     val fixedSend: FixedSend? = null,
+    val stages: List<String> = emptyList(),
+    val startTermux: Boolean = false,
 ) {
     companion object {
         /**
@@ -37,6 +39,13 @@ data class RoutineRun(
 
 /** The user message of a routine's agent run. */
 object RoutinePrompt {
+    /** Only explicit saved prompts can supply stages. Never split interpolated notification or calendar data. */
+    fun stages(prompt: String): List<String> {
+        if (!prompt.startsWith("[stages] ")) return emptyList()
+        return prompt.removePrefix("[stages] ").split(" || ").map { it.trim() }
+            .takeIf { it.size > 1 && it.none(String::isBlank) }.orEmpty()
+    }
+
     private const val MAX_QUOTE = 300
 
     fun build(routine: Routine, prompt: String, event: RoutineEvent, zone: ZoneId = ZoneId.systemDefault(), fixedSend: FixedSend? = null): String = buildString {

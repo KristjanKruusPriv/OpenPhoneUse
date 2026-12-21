@@ -88,7 +88,9 @@ object TreeCompressor {
     const val LIST_CONTINUES = "list continues below (more-below): scroll to see the rest"
 
     private class Entry(val node: UiNode, val fullLabel: String) {
-        val label = truncate(fullLabel)
+        val label = if (node.focused && node.editable && !node.password &&
+            node.viewId?.startsWith("com.zhiliaoapp.musically:id/") == true && fullLabel.length <= 300
+        ) fullLabel else truncate(fullLabel)
     }
 
     fun compress(s: ScreenSnapshot, maxElements: Int = 300): CompressedScreen {
@@ -165,6 +167,8 @@ object TreeCompressor {
     /** On screen = not under a window above, bounds non-empty and intersecting (0,0,displayWidth,displayHeight). */
     private fun visible(n: UiNode, s: ScreenSnapshot): Boolean {
         if (n.covered) return false
+        // TikTok leaves the inactive copy of its comment editor inside the screen bounds.
+        if (s.packageName == "com.zhiliaoapp.musically" && !n.visibleToUser) return false
         val b = n.bounds
         if (b.isEmpty) return false
         return b.left < s.displayWidth && b.right > 0 && b.top < s.displayHeight && b.bottom > 0
