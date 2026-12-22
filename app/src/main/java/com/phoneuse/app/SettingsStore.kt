@@ -8,11 +8,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.phoneuse.agent.AnswerLength
 import com.phoneuse.agent.Personalization
-import com.phoneuse.risk.RiskCategory
 import com.phoneuse.security.KeystoreSecretBox
 import com.phoneuse.security.SecretBox
 import kotlinx.coroutines.Dispatchers
@@ -173,14 +171,11 @@ class SettingsStore internal constructor(
     /** Settings "대화 기록 보관": days to keep a conversation after its last message; 0 = forever (the default). */
     val retentionDays: Flow<Int> = store.data.map { prefs -> prefs[RETENTION]?.takeIf { it in RETENTION_OPTIONS } ?: 0 }
 
-    // Never interpret the old, narrower confirm_send preference as consent for unattended runs.
-    val autoApproved: Flow<Set<RiskCategory>> = store.data.map { prefs ->
-        val names = prefs[AUTO_APPROVED].orEmpty()
-        RiskCategory.entries.filterTo(mutableSetOf()) { it.name in names }
-    }
-
-    val confirmLiveSteps = store.data.map { it[CONFIRM_LIVE] ?: true }
-    val confirmSkydive = store.data.map { it[CONFIRM_SKYDIVE] ?: true }
+    /**
+     * Settings "메시지 보내기 전 확인": SEND (messages, mail, posts) and CHANGE (alarm, wallpaper) ask first; on by
+     * default. MONEY, SECURITY and DELETE always ask, and send_sms always asks, whatever this says.
+     */
+    val confirmSend: Flow<Boolean> = store.data.map { it[CONFIRM_SEND] ?: true }
 
     val assistAction: Flow<AssistAction> = store.data.map { prefs -> enumOf(prefs[ASSIST_ACTION], DEFAULT_ASSIST_ACTION) }
     val controlSpeed: Flow<ControlSpeed> = store.data.map { prefs -> enumOf(prefs[CONTROL_SPEED], ControlSpeed.NORMAL) }
@@ -355,19 +350,8 @@ class SettingsStore internal constructor(
         store.edit { it[RETENTION] = v }
     }
 
-    suspend fun setConfirmation(category: RiskCategory, ask: Boolean) {
-        store.edit { prefs ->
-            val names = prefs[AUTO_APPROVED].orEmpty()
-            prefs[AUTO_APPROVED] = if (ask) names - category.name else names + category.name
-        }
-    }
-
-    suspend fun setConfirmLiveSteps(ask: Boolean) {
-        store.edit { it[CONFIRM_LIVE] = ask }
-    }
-
-    suspend fun setConfirmSkydive(ask: Boolean) {
-        store.edit { it[CONFIRM_SKYDIVE] = ask }
+    suspend fun setConfirmSend(v: Boolean) {
+        store.edit { it[CONFIRM_SEND] = v }
     }
 
     suspend fun setAssistAction(v: AssistAction) {
@@ -487,9 +471,7 @@ class SettingsStore internal constructor(
         const val DAY_MINUTES = 24 * 60
 
         private val RETENTION = intPreferencesKey("retention_days")
-        private val CONFIRM_LIVE = booleanPreferencesKey("confirm_live_steps")
-        private val CONFIRM_SKYDIVE = booleanPreferencesKey("confirm_skydive")
-        private val AUTO_APPROVED = stringSetPreferencesKey("auto_approved_categories")
+        private val CONFIRM_SEND = booleanPreferencesKey("confirm_send")
         private val ASSIST_ACTION = stringPreferencesKey("assist_action")
         private val CONTROL_SPEED = stringPreferencesKey("control_speed")
         private val QUIET_ON = booleanPreferencesKey("quiet_on")

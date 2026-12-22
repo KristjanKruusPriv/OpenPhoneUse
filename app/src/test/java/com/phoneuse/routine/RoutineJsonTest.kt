@@ -131,9 +131,10 @@ class RoutineJsonTest {
     @Test
     fun modelCannotSkipSendConfirmation() {
         val r = ok(
-            """{"title":"t","trigger":{"type":"time","hour":7,"minute":0},$ask,"send_without_confirm":true,"id":9,"enabled":false,"conversation_id":3}""",
+            """{"title":"t","trigger":{"type":"time","hour":7,"minute":0},$ask,"send_without_confirm":true,"allow_clean_send":true,"id":9,"enabled":false,"conversation_id":3}""",
         )
         assertFalse(r.sendWithoutConfirm)
+        assertFalse(r.allowCleanSend)
         assertEquals(0L, r.id)
         assertTrue(r.enabled)
         assertEquals(null, r.conversationId)

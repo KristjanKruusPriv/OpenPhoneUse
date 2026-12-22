@@ -96,6 +96,7 @@ data class Routine(
     val cooldownFrom: Long? = null,
     val lastResult: String? = null,
     val conversationId: Long? = null,
+    val allowCleanSend: Boolean = false,
     val sendWithoutConfirm: Boolean = false,
     /** With [sendWithoutConfirm]: the one recipient and text that may go out without the card. */
     val sendTo: String? = null,

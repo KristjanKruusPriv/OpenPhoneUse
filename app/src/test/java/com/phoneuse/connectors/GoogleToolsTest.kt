@@ -111,6 +111,12 @@ class GoogleToolsTest {
         assertTrue(mime.contains(Base64.getMimeEncoder().encodeToString("3시에 봬요".toByteArray())))
     }
 
+    @Test fun onlyOptedInRoutinesOfferTheSendClaim() {
+        fun send(allowed: Boolean) = tools.specs(allowed).single { it.name == "gmail_send" }
+        assertTrue("user_authorized" !in send(false).parameters["properties"]!!.jsonObject)
+        assertTrue("user_authorized" in send(true).parameters["properties"]!!.jsonObject)
+    }
+
     @Test fun gmailSendConfirmsThenSendsTheDraft() = runBlocking {
         server.enqueue(json("""{"id":"d2"}"""))
         server.enqueue(json("""{"id":"m2","labelIds":["SENT"]}"""))

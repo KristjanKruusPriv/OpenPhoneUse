@@ -339,21 +339,6 @@ class ToolExecutorTest {
         assertTrue(r.output.startsWith("OK"))
     }
 
-    @Test fun routineCanPublishGeneratedCommentsWithoutApprovingOtherCategories() = runTest {
-        val screen = snap("Post", "Delete")
-        val device = FakeDeviceController(listOf(screen))
-        val gate = FakeUserGate().apply { confirmResult = false }
-        val executor = ToolExecutor(
-            device, gate, trustUserAuthorized = false, autoApproved = setOf(RiskCategory.SEND),
-        ).also { it.markThirdParty() }
-        val send = call("tap", """{"index":1,"risk":"send","user_authorized":false}""")
-        assertTrue(executor.execute(send, screenOf(screen)).output.startsWith("OK"))
-        assertTrue(device.calls.any { it.startsWith("tap") })
-        val delete = call("tap", """{"index":2,"risk":"delete"}""")
-        assertEquals("CANCELLED by user", executor.execute(delete, screenOf(screen)).output)
-        assertEquals(listOf(RiskCategory.DELETE), gate.confirms.map { it.first })
-    }
-
     @Test fun sendConfirmCanBeDisabledButMoneyAndDeleteCannot() = runTest {
         val screen = snap("보내기", "결제하기", "삭제", "로그인")
         val dev = FakeDeviceController(listOf(screen))

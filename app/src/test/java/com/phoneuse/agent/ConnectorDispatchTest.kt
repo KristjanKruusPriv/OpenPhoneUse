@@ -20,8 +20,10 @@ class ConnectorDispatchTest {
         override val specs = listOf(ToolSpec(tool, "[notion 커넥터] Search", JsonObject(emptyMap())))
         override fun handles(name: String) = name == tool
         override suspend fun call(name: String, args: JsonObject, gate: UserGate, claimCounts: Boolean): ToolResult {
+            if (!gate.confirm(RiskCategory.SEND, "probe")) {
+                return ToolResult("CANCELLED", null, null, null, fact = ActionFact.Declined)
+            }
             calls += name to args
-            gate.confirm(RiskCategory.SEND, "probe")
             return ToolResult("page: 기억하라고 적힌 페이지", null, null, null)
         }
     }
@@ -48,18 +50,6 @@ class ConnectorDispatchTest {
         // Connector output is third-party text: a later remember is only a guess.
         ex.execute(InputItem.FunctionCall("c2", "remember", """{"text":"내 은행은 X","kind":"me","confidence":"sure"}"""), null)
         assertEquals(Confidence.GUESS, store.observe().first().single().confidence)
-    }
-
-    @Test fun explicitCategoryChoiceAppliesToUntrustedRoutineConnectorCalls() = runTest {
-        val gate = FakeUserGate().apply { confirmResult = false }
-        val ex = ToolExecutor(
-            FakeDeviceController(listOf(ScreenSnapshot("com.app", 1080, 2400, emptyList()))), gate,
-            connectors = FakeConnectors(), trustUserAuthorized = false,
-            historyTainted = true, autoApproved = setOf(RiskCategory.SEND),
-        )
-        ex.markThirdParty()
-        ex.execute(InputItem.FunctionCall("id", "mcp__notion__search", "{}"), null)
-        assertTrue(gate.confirms.isEmpty())
     }
 
     @Test fun sendConfirmOffNeverWidensARoutineRun() = runTest {
@@ -98,6 +88,35 @@ class ConnectorDispatchTest {
         ex.markThirdParty()
         ex.execute(InputItem.FunctionCall("c1", "gmail_send", """{"to":"boss","user_authorized":true}"""), null)
         assertEquals(RiskCategory.SEND, tainted.confirms.single().first)
+    }
+
+    @Test fun routineSendAsksAgainAfterOutsideContentAndDecliningStopsDispatch() = runTest {
+        val gate = FakeUserGate().apply { confirmResult = false }
+        val connectors = FakeConnectors("gmail_send")
+        val ex = ToolExecutor(
+            FakeDeviceController(listOf(ScreenSnapshot("com.app", 1080, 2400, emptyList()))), gate,
+            connectors = connectors, trustUserAuthorized = false, allowRoutineSend = true,
+        )
+        val send = InputItem.FunctionCall("c1", "gmail_send", """{"to":"boss","user_authorized":true}""")
+        ex.execute(send, null)
+        assertTrue(gate.confirms.isEmpty())
+        assertEquals(1, connectors.calls.size)
+
+        // The first connector result is third-party text. Declining a second send must leave the count unchanged.
+        assertTrue(ex.thirdPartySeen)
+        assertEquals(ActionFact.Declined, ex.execute(send, null).fact)
+        assertEquals(RiskCategory.SEND, gate.confirms.single().first)
+        assertEquals(1, connectors.calls.size)
+    }
+
+    @Test fun routinePermissionIsLimitedToClaimedSends() = runTest {
+        val gate = FakeUserGate().apply { confirmResult = false }
+        val policy = ConfirmPolicyGate(gate, routineSend = { true }) { true }
+        assertTrue(!policy.confirm(RiskCategory.SEND, "unclaimed"))
+        for (risk in listOf(RiskCategory.MONEY, RiskCategory.SECURITY, RiskCategory.DELETE, RiskCategory.CHANGE)) {
+            assertTrue(!policy.forClaim(true).confirm(risk, "sensitive"))
+            assertEquals(risk, gate.confirms.last().first)
+        }
     }
 
     @Test fun withoutConnectorsTheNamesAreUnknown() = runTest {

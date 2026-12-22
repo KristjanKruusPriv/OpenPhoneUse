@@ -4,7 +4,9 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
-- Added optional confirmation controls for agent actions and routines, Gemini Live steps, Skydive requests, and individual local MCP servers that use `append_run`. Review stays on by default.
+### Added
+
+- Individual routines can skip confirmation for specified connector messages before reading any outside content.
 
 ## [1.0.0-beta.1] - 2026-12-20
 

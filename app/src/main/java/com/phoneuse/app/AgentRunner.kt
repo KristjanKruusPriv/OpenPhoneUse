@@ -458,8 +458,9 @@ class AgentRunner(
                 guarded("saving a user update") { chats.addMessage(id, MessageRole.USER, change) }
             }
             // Tools of connected services; a connector that fails is skipped, never the whole run.
+            val allowRoutineSend = source == Source.ROUTINE && routine?.allowCleanSend == true
             val connectorTools = try {
-                connectors?.forRun()
+                connectors?.forRun(allowRoutineSend)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -545,9 +546,11 @@ class AgentRunner(
                     connectors = connectorTools,
                     routines = routineAccess(),
                     historyTainted = historyTainted,
-                    autoApproved = settings.autoApproved.first(),
+                    // The switch never widens a routine run: nobody wrote this request just now.
+                    confirmSend = settings.confirmSend.first() || source == Source.ROUTINE,
                     screenshots = images,
                     fixedSend = routine?.fixedSend,
+                    allowRoutineSend = allowRoutineSend,
                     appContext = context,
                     vision = vision,
                 ).also {

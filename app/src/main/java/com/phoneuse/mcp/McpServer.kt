@@ -2,7 +2,6 @@ package com.phoneuse.mcp
 
 import com.phoneuse.i18n.tr
 import kotlinx.serialization.Serializable
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * A connected MCP server. [name] is the short name in tool names (`mcp__<name>__<tool>`). [token] is a pasted
@@ -18,16 +17,7 @@ data class McpServer(
     val preset: String? = null,
     val token: String? = null,
     val oauth: McpOAuthState? = null,
-    val allowReportAppend: Boolean = false,
 ) {
-    fun supportsLocalReports(): Boolean {
-        val endpoint = url.toHttpUrlOrNull() ?: return false
-        val host = endpoint.host
-        return enabled && !token.isNullOrBlank() && endpoint.isHttps &&
-            (host in setOf("localhost", "127.0.0.1", "::1") ||
-                (host.startsWith("localhost.") && host.endsWith(".user.localcert.dev")))
-    }
-
     override fun toString() = "McpServer(id=$id, name=$name, url=$url, enabled=$enabled, auth=${if (token != null || oauth != null) "<set>" else "none"})"
 }
 

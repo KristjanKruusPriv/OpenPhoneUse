@@ -92,11 +92,11 @@ private class WithheldScreen(val screen: CompressedScreen) : Exception("screen c
 
 /**
  * [trustUserAuthorized] false (a run started from a card button, whose text the user did not write) makes
- * SEND ask even when the model sets user_authorized, unless the user disabled that category.
+ * every SEND ask for confirmation even when the model sets user_authorized.
  */
 class ToolExecutor(
     private val device: DeviceController,
-    gate: UserGate,
+    private val gate: UserGate,
     files: FileTools? = null,
     private val trustUserAuthorized: Boolean = true,
     memory: MemoryAccess? = null,
@@ -123,18 +123,24 @@ class ToolExecutor(
     private val historyTainted: Boolean = false,
     /** A routine run's saved message: user_authorized then skips SEND only for exactly it (see [FixedSend]). */
     val fixedSend: FixedSend? = null,
+    allowRoutineSend: Boolean = false,
     /** The app context, for modules that read the phone themselves (see [ToolDeps.context]); null in unit tests. */
     appContext: android.content.Context? = null,
     /** How this run's model takes screenshots and names points on them. */
     private val vision: VisionProfile = VisionProfile.UNSCALED,
     internal val visionOnly: Boolean = false,
-    autoApproved: Set<RiskCategory> = emptySet(),
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
-    // Apply the user's choices to direct tools too. Questions and manual handoffs always delegate.
-    private val actionGate = gate.withAutoApproval(autoApproved)
-    private val confirming: UserGate = ConfirmPolicyGate(actionGate) {
+    /**
+     * The gate for every confirmation the setting may skip; send_sms keeps [gate] (it always asks). Decided at each
+     * confirmation: a card is skipped only while the switch is off, the user wrote the request, the history is clean
+     * and this run has not read third-party text so far (a screen, a notification, a mail). A routine run ignores the
+     * switch and uses only its own saved permissions.
+     */
+    private val confirming: UserGate = ConfirmPolicyGate(gate, routineSend = {
+        allowRoutineSend && !thirdPartySeen && !helperCall && fixedSend == null
+    }) {
         confirmSend || !trustUserAuthorized || historyTainted || runThirdParty || fixedSend != null
     }
     /** Third-party text entered this run itself (history aside). */
@@ -207,7 +213,7 @@ class ToolExecutor(
     /** This run's tool modules, from [ToolRegistry] unless a test passes its own list. */
     private val modules: List<ToolModule> = registry(
         ToolDeps(
-            device, actionGate, confirming, files, memory, phone, messaging, routines, connectors,
+            device, gate, confirming, files, memory, phone, messaging, routines, connectors,
             runTainted = { runThirdParty }, historyTainted = historyTainted, screen = ScreenModule(), context = appContext,
             userFixedSend = ::userFixedSend, userAsked = ::userAsked, userNamed = ::userNamed,
             userGaveContact = ::userGaveContact, claimCounts = { claimCounts() && !historyTainted },
@@ -945,9 +951,7 @@ class ToolExecutor(
         checkScreen(seen, now)
         val checks = confirmations(now)
         if (checks.isNotEmpty()) {
-            // An opted-out contact must not silence another category in the same gesture.
-            val strongest = checks.filterNot { actionGate.autoApproves(it.category) }.minByOrNull { it.category }
-                ?: checks.first()
+            val strongest = checks.minBy { it.category }
             val summary = (listOfNotNull(strongest.effect) + checks.map { it.control }.distinct()).joinToString("\n")
             if (!confirming.confirm(strongest.category, summary)) return null
             // A confirmation can remain on screen while the app or controls under the two fingers change.

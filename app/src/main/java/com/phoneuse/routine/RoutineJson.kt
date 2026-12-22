@@ -83,6 +83,7 @@ object RoutineJson {
             cooldownFrom = (o.long("cooldown_from") ?: o.long("last_run_at"))?.takeIf { it > 0 },
             lastResult = o.str("last_result"),
             conversationId = o.long("conversation_id"),
+            allowCleanSend = o.bool("allow_clean_send") ?: false,
             sendWithoutConfirm = o.bool("send_without_confirm") ?: false,
             sendTo = o.str("send_to")?.take(MAX_TEXT),
             sendBody = o.str("send_body")?.take(Routine.MAX_PROMPT),
@@ -216,6 +217,7 @@ object RoutineJson {
         put("cooldown_from", r.cooldownFrom ?: 0L)
         r.lastResult?.let { put("last_result", it) }
         r.conversationId?.let { put("conversation_id", it) }
+        if (r.allowCleanSend) put("allow_clean_send", true)
         put("send_without_confirm", r.sendWithoutConfirm)
         r.sendTo?.let { put("send_to", it) }
         r.sendBody?.let { put("send_body", it) }

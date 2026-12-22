@@ -21,6 +21,7 @@ data class RoutineRun(
     val onDone: (String?) -> Unit = {},
     /** With [trustSend]: the only recipient and text that skip the card; every other send confirms. */
     val fixedSend: FixedSend? = null,
+    val allowCleanSend: Boolean = false,
 ) {
     companion object {
         /**
@@ -30,7 +31,10 @@ data class RoutineRun(
         fun of(routine: Routine, event: RoutineEvent, onDone: (String?) -> Unit = {}): RoutineRun {
             val third = event is RoutineEvent.NotificationPosted || event is RoutineEvent.EventSoon
             val fixed = routine.fixedSend?.takeIf { !third }
-            return RoutineRun(routine.id, routine.title, trustSend = fixed != null, thirdParty = third, onDone = onDone, fixedSend = fixed)
+            return RoutineRun(
+                routine.id, routine.title, trustSend = fixed != null, thirdParty = third, onDone = onDone,
+                fixedSend = fixed, allowCleanSend = routine.allowCleanSend && !routine.sendWithoutConfirm && !third,
+            )
         }
     }
 }

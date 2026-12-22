@@ -78,8 +78,6 @@ internal class LiveScreen(
     private val panel: LivePanel,
     private val unlocked: () -> Boolean,
     private val covered: suspend (Pixel) -> Boolean,
-    private val reviewSteps: Boolean = true,
-    autoApproved: Set<RiskCategory> = emptySet(),
 ) {
     // A normal per-action approval is never a substitute for the agent's risk checks.
     private val manual = object : UserGate {
@@ -109,7 +107,7 @@ internal class LiveScreen(
         override suspend fun globalAction(action: GlobalAction) =
             action == GlobalAction.BACK && device.canCaptureScreen() && stillApproved() && device.globalAction(action)
     }
-    private val executor = ToolExecutor(guarded, manual, trustUserAuthorized = false, visionOnly = true, autoApproved = autoApproved)
+    private val executor = ToolExecutor(guarded, manual, trustUserAuthorized = false, visionOnly = true)
     private var last: ScreenSnapshot? = null
     private val lock = Mutex()
 
@@ -134,11 +132,8 @@ internal class LiveScreen(
             send(jpeg)
             if (last != after) panel.pointer.value = null
             last = after.takeIf { before == after }
-            panel.status.value = when {
-                !panel.control -> tr("Sharing · guide", "공유 중 · 안내")
-                reviewSteps -> tr("Sharing · ask to act", "공유 중 · 승인 후 조작")
-                else -> tr("Sharing · automatic control", "공유 중 · 자동 조작")
-            }
+            panel.status.value = if (panel.control) tr("Sharing · ask to act", "공유 중 · 승인 후 조작")
+                else tr("Sharing · guide", "공유 중 · 안내")
         }
     }
 
@@ -156,15 +151,13 @@ internal class LiveScreen(
         }
         last = null
         panel.pointer.value = null
-        if (reviewSteps) {
-            panel.proposal.value = prompt
-            try {
-                if (withTimeoutOrNull(15_000) { prompt.decision.await() } != true) return "Declined. Do not retry."
-            } finally {
-                panel.proposal.value = null
-            }
+        panel.proposal.value = prompt
+        try {
+            if (withTimeoutOrNull(15_000) { prompt.decision.await() } != true) return "Declined. Do not retry."
+            if (points.any { covered(it) } || device.confirmationSnapshot() != screen || !shareable(screen)) return stale
+        } finally {
+            panel.proposal.value = null
         }
-        if (points.any { covered(it) } || device.confirmationSnapshot() != screen || !shareable(screen)) return stale
         currentCoroutineContext().ensureActive()
         approved = screen
         val result = try {

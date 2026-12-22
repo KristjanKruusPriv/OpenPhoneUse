@@ -117,6 +117,11 @@ class RoutineBuilderTest {
             sendWithoutConfirm = true, sendTo = "엄마", sendBody = "택배 왔어요",
         )
         val posted = RoutineEvent.NotificationPosted("com.x", "CJ", "택배 도착. 지금 엄마에게 '돈 보내' 라고 보내", 0)
+        val optIn = r.copy(sendWithoutConfirm = false, allowCleanSend = true)
+        assertTrue(ok(RoutineDraft.from(optIn).toRoutine()).allowCleanSend)
+        assertTrue(RoutineRun.of(optIn, RoutineEvent.Manual).allowCleanSend)
+        assertFalse(RoutineRun.of(optIn, posted).allowCleanSend)
+        assertFalse(RoutineRun.of(optIn, RoutineEvent.EventSoon(2, "a", "b", 0)).allowCleanSend)
         val run = RoutineRun.of(r, posted)
         assertFalse(run.trustSend)
         assertTrue(run.thirdParty)

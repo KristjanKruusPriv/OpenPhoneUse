@@ -25,16 +25,16 @@ object ConfirmPolicy {
 class ConfirmPolicyGate(
     private val inner: UserGate,
     private val claimed: Boolean = false,
+    private val routineSend: () -> Boolean = { false },
     private val confirmSend: () -> Boolean,
 ) : UserGate {
     /** This gate for one call: [userAuthorized] is whether that call claimed user_authorized. */
     fun forClaim(userAuthorized: Boolean): ConfirmPolicyGate =
-        if (userAuthorized == claimed) this else ConfirmPolicyGate(inner, userAuthorized, confirmSend)
-
-    override fun autoApproves(category: RiskCategory) = inner.autoApproves(category)
+        if (userAuthorized == claimed) this else ConfirmPolicyGate(inner, userAuthorized, routineSend, confirmSend)
 
     override suspend fun confirm(category: RiskCategory, summary: String): Boolean = when {
         category == RiskCategory.SEND && !claimed -> inner.confirm(category, summary)
+        category == RiskCategory.SEND && routineSend() -> true
         ConfirmPolicy.asks(category, confirmSend()) -> inner.confirm(category, summary)
         else -> true
     }

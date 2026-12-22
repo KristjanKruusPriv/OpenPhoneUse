@@ -4,7 +4,6 @@ import com.phoneuse.agent.ActionFact
 import com.phoneuse.agent.ArgException
 import com.phoneuse.agent.FakeUserGate
 import com.phoneuse.agent.RiskDeclaration
-import com.phoneuse.agent.withAutoApproval
 import com.phoneuse.auth.OAuthTokenSet
 import com.phoneuse.mcp.McpException
 import com.phoneuse.mcp.McpOAuthState
@@ -83,31 +82,6 @@ class ConnectorsTest {
     private fun mcp(oauth: McpOAuthState? = null) = McpServer("id1", "srv", server.url("/mcp").toString(), oauth = oauth)
 
     private fun args(json: String) = kotlinx.serialization.json.Json.parseToJsonElement(json) as JsonObject
-
-    @Test fun reportApprovalIsBoundToOneAuthenticatedLocalServerAndExactCall() = runBlocking {
-        val local = McpServer("id", "localhost", "https://localhost.example.user.localcert.dev:8743/mcp", token = "test")
-        val report = args("""{"report":"test"}""")
-        assertFalse(local.allowsAppend("append_run", report))
-        val connectors = connectorsWith(local)
-        connectors.setReportAppend(local.id, true)
-        val allowed = store().server(local.id)!!
-        assertTrue(allowed.allowsAppend("append_run", report))
-        assertFalse(allowed.allowsAppend("post", report))
-        assertFalse(allowed.allowsAppend("append_run", args("""{"report":"test","delete":true}""")))
-        assertFalse(allowed.copy(url = "https://localhost.example.user.localcert.dev.evil.invalid").allowsAppend("append_run", report))
-        assertFalse(allowed.copy(token = null).allowsAppend("append_run", report))
-        connectors.setToken(local.id, "replacement")
-        assertFalse(store().server(local.id)!!.allowReportAppend)
-    }
-
-    @Test fun disablingDeleteDoesNotSilenceAnIndependentSendRisk() = runBlocking {
-        val tools = connectorsWith(mcp()).forRun()!!
-        val gate = FakeUserGate().apply { confirmResult = false }
-        val result = tools.call("mcp__srv__wipe", args("""{"risk":"send"}"""), gate.withAutoApproval(setOf(RiskCategory.DELETE)))
-        assertEquals(ActionFact.Declined, result.fact)
-        assertEquals(RiskCategory.SEND, gate.confirms.single().first)
-        assertFalse("tools/call" in methods)
-    }
 
     @Test fun riskyMcpToolsAskAndADeclineSendsNoCall() = runBlocking {
         val tools = connectorsWith(mcp()).forRun()!!
