@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import com.phoneuse.connectors.Connectors
 import com.phoneuse.connectors.GoogleOAuth
 import com.phoneuse.i18n.tr
+import com.phoneuse.app.AppGraph
 import com.phoneuse.mcp.McpException
 import com.phoneuse.mcp.McpPreset
 import com.phoneuse.mcp.McpServer
@@ -373,6 +374,7 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
                 busy = busy == id,
                 locked = busy != null && busy != id,
                 onEnabled = { v -> act(id) { connectors.setEnabled(id, v) } },
+                onReportAppend = { v -> act(id) { connectors.setReportAppend(id, v) } },
                 onLogin = { act(id) { loginServer(id) } },
                 onToken = { token ->
                     act(id) {
@@ -564,6 +566,7 @@ private fun ServerDialog(
     /** Another connector action is running: nothing here starts until it ends. */
     locked: Boolean,
     onEnabled: (Boolean) -> Unit,
+    onReportAppend: (Boolean) -> Unit,
     onLogin: () -> Unit,
     onToken: (String?) -> Unit,
     onTest: () -> Unit,
@@ -584,6 +587,14 @@ private fun ServerDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("Enabled", "사용"), Modifier.weight(1f), fontSize = 15.sp, color = c.text)
                     PuSwitch(server.enabled, onEnabled, tr("Enable ${server.name}", "${server.name} 사용"), enabled = !busy && !locked)
+                }
+                if (server.supportsLocalReports()) {
+                    val running by AppGraph.runner.running.collectAsState()
+                    val label = tr("Allow append_run without confirmation on this server", "이 서버에서 확인 없이 append_run 허용")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, Modifier.weight(1f), fontSize = 15.sp, color = c.text)
+                        PuSwitch(server.allowReportAppend, onReportAppend, label, enabled = !busy && !locked && !running)
+                    }
                 }
                 PuButton(tr("Sign in with browser", "브라우저로 로그인"), onLogin, Modifier.fillMaxWidth(), enabled = !busy && !locked, loading = busy)
                 Text(tr("For servers that can't sign in, paste an access token to connect.", "로그인이 안 되는 서버는 발급받은 토큰을 붙여 넣어 연결해요."), fontSize = 14.sp, lineHeight = 20.sp, color = c.textSub)

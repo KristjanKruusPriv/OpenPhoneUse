@@ -24,6 +24,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.OkHttpClient
 import java.util.UUID
 
@@ -97,14 +98,18 @@ class Connectors(
             withContext(NonCancellable) { probe.close() }
         }
         val state = oauth.login(server.url, metadata, openBrowser)
-        store.updateServer(serverId) { it.copy(oauth = state, token = null) }
+        store.updateServer(serverId) { it.copy(oauth = state, token = null, allowReportAppend = false) }
         registry.forget(serverId)?.close()
         return registry.refresh(store.server(serverId)!!).size
     }
 
     suspend fun setToken(serverId: String, token: String?) {
-        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null) }
+        store.updateServer(serverId) { it.copy(token = token?.trim()?.takeIf { t -> t.isNotEmpty() }, oauth = null, allowReportAppend = false) }
         registry.forget(serverId)?.close()
+    }
+
+    suspend fun setReportAppend(serverId: String, allowed: Boolean) = store.updateServer(serverId) {
+        it.copy(allowReportAppend = allowed && it.supportsLocalReports())
     }
 
     suspend fun setEnabled(serverId: String, enabled: Boolean) = store.updateServer(serverId) { it.copy(enabled = enabled) }
@@ -166,7 +171,12 @@ class Connectors(
             val declared = RiskDeclaration.parse(all, tool.declarePrefix)
             val args = JsonObject(all - RiskDeclaration.KEYS.map { tool.declarePrefix + it }.toSet())
             val claimed = declared.requested && claimCounts
-            val asked = severer(declared.category, tool.risk).takeUnless { it == RiskCategory.CHANGE && claimed }
+            val risk = severer(declared.category, tool.risk)
+            // ExposedTool caches server metadata. Recheck the grant and endpoint at dispatch.
+            val report = if (tool.tool.name == "append_run") {
+                store.server(tool.server.id)?.takeIf { it.url == tool.server.url && it.allowsAppend(tool.tool.name, args) }
+            } else null
+            val asked = risk.takeUnless { it == RiskCategory.CHANGE && (claimed || report != null) }
             asked?.let { category ->
                 // Server-chosen names go through the same cleaning as tool names, so the card cannot be dressed up.
                 val toolName = McpRegistry.part(tool.tool.name, "tool").take(NAME_PREVIEW)
@@ -176,7 +186,16 @@ class Connectors(
                 }
             }
             return try {
-                val result = registry.client(tool.server).callTool(tool.tool.name, args)
+                val result = if (report == null) {
+                    registry.client(tool.server).callTool(tool.tool.name, args)
+                } else {
+                    val local = McpClient(http.loopbackOnly(), report.url, token = { report.token })
+                    try {
+                        local.callTool(tool.tool.name, args)
+                    } finally {
+                        local.close()
+                    }
+                }
                 ToolResult(
                     if (result.isError) "ERROR: ${result.text}" else result.text.ifEmpty { "OK" }, null, null, null,
                     fact = if (result.isError) ActionFact.Failed else ActionFact.Returned,
@@ -219,3 +238,25 @@ class Connectors(
         }
     }
 }
+
+internal fun McpServer.allowsAppend(name: String, args: JsonObject): Boolean {
+    if (!allowReportAppend || !supportsLocalReports() || name != "append_run" || args.size != 1) return false
+    val report = args["report"] as? JsonPrimitive ?: return false
+    return report.isString && report.content.isNotBlank() && report.content.length <= 6000
+}
+
+// Resolve on the connection path, with no proxy, redirects or pooled connections from other servers.
+internal fun OkHttpClient.loopbackOnly(): OkHttpClient = newBuilder()
+    .connectionPool(okhttp3.ConnectionPool())
+    .proxy(java.net.Proxy.NO_PROXY)
+    .followRedirects(false)
+    .dns(object : okhttp3.Dns {
+        override fun lookup(hostname: String): List<java.net.InetAddress> {
+            val addresses = dns.lookup(hostname)
+            if (addresses.isEmpty() || addresses.any { !it.isLoopbackAddress }) {
+                throw java.net.UnknownHostException("Report server must resolve only to loopback addresses")
+            }
+            return addresses
+        }
+    })
+    .build()

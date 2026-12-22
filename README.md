@@ -67,6 +67,8 @@ Asked to order flowers for Mom, it opens the shop, stops to ask before paying, t
 - **You can stop it.** Stop stays on screen while it works.
 - **You type the passwords.** It hands the phone to you and waits.
 
+In Connectors, you can allow `append_run` reports without confirmation for a token-authenticated local HTTPS server. The report connection accepts only loopback addresses and follows no redirects.
+
 **What the accessibility permission means**
 
 It lets OpenPhoneUse read what is on your screen and tap for you. That is strong access, and the app cannot operate your phone without it. You can turn it off at any time in Android's settings.

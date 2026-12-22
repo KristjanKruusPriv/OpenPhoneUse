@@ -83,6 +83,42 @@ class ConnectorsTest {
 
     private fun args(json: String) = kotlinx.serialization.json.Json.parseToJsonElement(json) as JsonObject
 
+    @Test fun reportApprovalIsBoundToOneAuthenticatedLocalServerAndExactCall() = runBlocking {
+        val local = McpServer("id", "localhost", "https://localhost.example.user.localcert.dev:8743/mcp", token = "test")
+        val report = args("""{"report":"test"}""")
+        assertFalse(local.allowsAppend("append_run", report))
+        val connectors = connectorsWith(local)
+        connectors.setReportAppend(local.id, true)
+        val allowed = store().server(local.id)!!
+        assertTrue(allowed.allowsAppend("append_run", report))
+        assertFalse(allowed.allowsAppend("post", report))
+        assertFalse(allowed.allowsAppend("append_run", args("""{"report":"test","delete":true}""")))
+        assertFalse(allowed.copy(url = "https://localhost.example.user.localcert.dev.evil.invalid").allowsAppend("append_run", report))
+        assertFalse(allowed.allowsAppend("append_run", args("""{"report":"  "}""")))
+        assertFalse(allowed.allowsAppend("append_run", args("""{"report":42}""")))
+        assertFalse(allowed.allowsAppend("append_run", args("""{"report":"${"x".repeat(6001)}"}""")))
+        assertFalse(allowed.copy(token = null).allowsAppend("append_run", report))
+        connectors.setToken(local.id, "replacement")
+        assertFalse(store().server(local.id)!!.allowReportAppend)
+    }
+
+    @Test fun reportConnectionRejectsRemoteAndMixedDnsAnswers() {
+        val loopback = java.net.InetAddress.getByName("127.0.0.1")
+        val remote = java.net.InetAddress.getByName("192.0.2.1")
+        var answers = listOf(loopback)
+        val client = OkHttpClient.Builder().dns(object : okhttp3.Dns {
+            override fun lookup(hostname: String) = answers
+        }).build().loopbackOnly()
+        assertFalse(client.followRedirects)
+        assertEquals(java.net.Proxy.NO_PROXY, client.proxy)
+        val host = "localhost.example.user.localcert.dev"
+        assertEquals(answers, client.dns.lookup(host))
+        for (invalid in listOf(listOf(remote), listOf(loopback, remote), emptyList())) {
+            answers = invalid
+            assertTrue(runCatching { client.dns.lookup(host) }.exceptionOrNull() is java.net.UnknownHostException)
+        }
+    }
+
     @Test fun riskyMcpToolsAskAndADeclineSendsNoCall() = runBlocking {
         val tools = connectorsWith(mcp()).forRun()!!
         assertTrue(tools.handles("mcp__srv__send_message"))
