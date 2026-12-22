@@ -58,6 +58,22 @@ class ChatCompletionsClientTest {
         }
     }
 
+    @Test fun aPastedKeyWithSpacesAndLineBreaksIsSentClean() = runBlocking {
+        // #45: a key pasted from a web page can carry spaces, a line break (the single-line
+        // field turns it into a space) and zero-width characters inside it. Saved as-is, the
+        // Authorization header holds a key every server rejects, while a public model list
+        // still loads. The client must send the key with all of that removed.
+        val dirty = "  sk-or-\u200Bv1-abc\n def\t ghi  "
+        val model = ChatCompletionsClient(endpoint(), dirty, ModelOptions("m", fast = false, effort = "low"), http)
+        server.enqueue(sse("""{"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}"""))
+        model.next("be helpful", listOf(InputItem.UserText("hello")), listOf(tool)) {}
+        assertEquals("Bearer sk-or-v1-abcdefghi", server.takeRequest().getHeader("Authorization"))
+        // The model list sends the same cleaned key.
+        server.enqueue(MockResponse().setBody("""{"data":[{"id":"m1"}]}"""))
+        assertEquals(listOf("m1"), ChatCompletionsClient.listModels(endpoint(), dirty, http))
+        assertEquals("Bearer sk-or-v1-abcdefghi", server.takeRequest().getHeader("Authorization"))
+    }
+
     @Test fun sendsChatCompletionsShapeWithKeyInHeaderOnly() = runBlocking {
         server.enqueue(sse("""{"choices":[{"delta":{"content":"hi"},"finish_reason":"stop"}]}"""))
         client().next("be helpful", listOf(InputItem.UserText("hello")), listOf(tool)) {}

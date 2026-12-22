@@ -71,7 +71,15 @@ class RoutineStore(private val file: File, private val clock: () -> Long = Syste
             val stored = routine.copy(id = if (routine.id == 0L) d.nextId else routine.id)
             d.copy(nextId = maxOf(d.nextId, stored.id) + 1, routines = d.routines + stored) to stored
         } else {
-            d.copy(routines = d.routines.map { if (it.id == routine.id) routine else it }) to routine
+            // An editor draft is a snapshot: a run that started while it was open has already
+            // moved lastRunAt/cooldownFrom in the store, and saving the draft must not rewind
+            // them (that would clear a live cooldown). Keep whichever timestamp is later.
+            val current = d.routines.first { it.id == routine.id }
+            val merged = routine.copy(
+                lastRunAt = maxOf(routine.lastRunAt ?: 0L, current.lastRunAt ?: 0L).takeIf { it > 0L },
+                cooldownFrom = maxOf(routine.cooldownFrom ?: 0L, current.cooldownFrom ?: 0L).takeIf { it > 0L },
+            )
+            d.copy(routines = d.routines.map { if (it.id == routine.id) merged else it }) to merged
         }
     }
 

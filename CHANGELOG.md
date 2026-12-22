@@ -8,6 +8,11 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 - Individual routines can skip confirmation for specified connector messages before reading any outside content.
 
+### Fixed
+
+- Drafts could disappear when a compact text field expanded. OpenPhoneUse now checks the text and retries once in the focused editor.
+- When two fields on the screen share a hint, such as two "City" fields, a saved route could type into the wrong one and report success. The app now skips saving an ambiguous route or stops replay before typing. (#72)
+
 ## [1.0.0-beta.1] - 2026-12-20
 
 A pre-release of 1.0.0 for testing and feedback. It brings together everything planned for 1.0.0 so far. Expect rough edges; please report them on GitHub. The main download stays 0.0.10 until 1.0.0 is published.

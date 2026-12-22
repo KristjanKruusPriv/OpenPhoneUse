@@ -13,27 +13,29 @@ export function home(lang) {
   const beta = '1.0.0 Beta 1'
 
   const title = t(
-    '모바일 유즈 AI 에이전트 OpenPhoneUse | 오픈소스 폰 에이전트',
-    'OpenPhoneUse: open-source mobile use AI agent for Android phones',
+    'OpenPhoneUse | 안드로이드 폰을 대신 조작하는 오픈소스 AI 에이전트 앱',
+    'OpenPhoneUse: open-source AI agent that controls your Android phone',
     'OpenPhoneUse｜スマホを操作するオープンソースの AI エージェント（モバイルユース）',
     'OpenPhoneUse：开源手机 AI 智能体，替你操作安卓手机（Mobile Use）')
   const description = t(
-    'OpenPhoneUse는 AI가 휴대폰 화면을 보고 직접 누르고 입력하는 오픈소스 모바일 유즈(폰 에이전트) 앱입니다. 안드로이드 11 이상, PC·루팅·ADB 불필요, 무료.',
-    'OpenPhoneUse is an open-source mobile use agent: an AI phone agent for Android that reads the screen, taps, types and scrolls for you. No root, ADB or PC.',
+    '핸드폰 화면을 보고 대신 누르고 입력해 주는 무료 AI 폰 에이전트 앱입니다. ChatGPT, Claude, Gemini 중에서 고르고, PC나 루팅 없이 안드로이드 폰에서 바로 씁니다.',
+    'Free, open-source AI phone agent for Android. It reads your screen, then taps and types in your apps for you with ChatGPT, Claude or Gemini. No PC or root.',
     'OpenPhoneUse は、AI が Android スマホの画面を読み取り、タップや入力を代わりに行うオープンソースのモバイルユース（スマホ AI エージェント）アプリです。PC・root・ADB 不要、無料。',
     'OpenPhoneUse 是开源的手机 AI 智能体（Mobile Use / Phone Use）：AI 读取安卓屏幕，替你点击、输入、滑动和切换应用。无需电脑、Root 或 ADB，免费。')
 
   /* ---------- questions: the visible list and the structured data share this ---------- */
   const faq = {
     ko: [
-      ['모바일 유즈(Mobile Use)란 무엇인가요?', '모바일 유즈는 AI가 스마트폰 화면을 보고 사람처럼 누르고, 입력하고, 스크롤해서 일을 끝내는 기능입니다. 컴퓨터를 조작하는 ‘컴퓨터 유즈(computer use)’의 휴대폰 버전이며, 폰 유즈(phone use)라고도 합니다. 앱이 AI 연동을 따로 지원하지 않아도 됩니다.'],
-      ['폰 에이전트란 무엇인가요?', '폰 에이전트는 모바일 유즈로 휴대폰 작업을 대신하는 AI 에이전트입니다. 화면을 읽고, 다음 동작을 정하고, 실행한 뒤 결과를 확인하는 과정을 일이 끝날 때까지 반복합니다. OpenPhoneUse는 안드로이드 폰 안에서 동작하는 오픈소스 폰 에이전트입니다.'],
+      ['OpenPhoneUse는 어떤 앱인가요?', 'OpenPhoneUse(오픈폰유즈)는 AI가 안드로이드 폰을 대신 조작하는 무료 오픈소스 앱입니다. 하고 싶은 일을 말하면 화면을 읽고, 누르고, 입력하고, 앱을 오가며 끝냅니다.'],
+      ['ChatGPT로 핸드폰을 조작할 수 있나요?', '네. OpenPhoneUse에 ChatGPT 요금제로 로그인하면 GPT 모델이 안드로이드 폰의 앱을 직접 누르고 입력합니다. OpenPhoneUse는 OpenAI가 만든 앱이 아닌 독립 오픈소스 앱이며, Claude, Gemini, Grok도 고를 수 있습니다.'],
+      ['AI 폰 에이전트란 무엇인가요?', 'AI 폰 에이전트는 스마트폰 앱을 사람처럼 써서 일을 대신 끝내는 AI입니다. 화면을 읽고, 다음 동작을 정하고, 실행한 뒤 결과를 확인하는 과정을 일이 끝날 때까지 반복합니다. 컴퓨터 유즈(computer use)의 휴대폰 버전이라 모바일 유즈(mobile use), 폰 유즈(phone use)라고도 합니다.'],
+      ['매크로나 PC로 조작하는 도구와 무엇이 다른가요?', '매크로는 미리 정한 순서만 반복하고, ADB 방식의 AI 에이전트는 PC가 폰을 조작합니다. OpenPhoneUse는 폰 안에서 화면을 보고 다음 동작을 스스로 정하므로 PC도, 앱별 설정도 필요 없습니다. 똑같은 일을 빠르게 반복할 때는 매크로가, 여러 기기를 한꺼번에 다룰 때는 PC 방식이 더 잘 맞습니다.'],
       ['Skydive는 무엇인가요?', 'Skydive는 OpenPhoneUse 1.0.0 Beta 1에 들어간 선택 기능입니다. ChatGPT 요금제에 OpenAI Skydive가 있다면 버디를 다른 앱 위에 띄워 두고, 화면을 함께 보며 말이나 글로 시킬 수 있습니다. OpenAI가 공개하지 않은 연결을 쓰는 비공식 기능이라 언제든 멈출 수 있습니다.'],
       ['PC나 루팅, ADB가 필요한가요?', '아니요. OpenPhoneUse는 PC, 루팅, ADB, Shizuku 없이 폰 하나로 동작합니다. 안드로이드 설정에서 접근성 서비스를 직접 켜면 됩니다.'],
       ['무료인가요?', '앱은 무료이고 MIT 라이선스 오픈소스입니다. AI 모델 사용료는 각 제공자에게 냅니다. ChatGPT로 로그인하면 쓰고 있는 요금제의 사용량을 쓰고, API 키는 토큰 단위로 과금됩니다.'],
       ['어떤 AI 모델을 쓰나요?', 'ChatGPT 요금제, OpenAI API 키, Claude, Gemini, Grok, 그리고 OpenRouter나 Ollama 같은 OpenAI 호환 서버 중에서 직접 고릅니다.'],
       ['카카오톡, 배달, 쇼핑 앱에서도 되나요?', '화면을 읽어 조작하므로 앱별 연동 없이 거의 모든 앱을 다룰 수 있습니다. 다만 앱마다 성공률은 다르고, 이 앱들로 측정한 공개 벤치마크는 아직 없습니다. 일부 은행, 결제, 티켓 예매 앱처럼 화면 캡처를 막는 앱은 조작하지 않습니다.'],
-      ['결제나 메시지 전송을 마음대로 하지 않나요?', '결제와 보안 설정 변경은 항상 확인 카드를 띄우고 기다립니다. 메시지는 받는 사람과 내용을 직접 말한 경우가 아니면 먼저 묻고, 삭제는 직접 요청한 되돌릴 수 있는 항목 하나가 아니면 먼저 묻습니다. 비밀번호는 입력하지 않고 사용자에게 넘깁니다.'],
+      ['결제나 메시지 전송을 마음대로 하지 않나요?', '결제나 보안 설정 변경으로 알아본 동작은 항상 확인 카드를 띄우고 기다립니다. 이름을 읽을 수 없는 버튼처럼 알아보지 못하는 경우도 있으니 쇼핑과 은행 앱에서는 지켜봐 주세요. 메시지는 받는 사람과 내용을 직접 말한 경우가 아니면 먼저 묻고, 삭제는 직접 요청한 되돌릴 수 있는 항목 하나가 아니면 먼저 묻습니다. 비밀번호는 입력하지 않고 사용자에게 넘깁니다.'],
       ['내 화면이 서버로 전송되나요?', '작업에 필요한 화면 내용은 직접 고른 AI 모델 제공자에게 전송됩니다. OpenPhoneUse가 운영하는 서버나 분석 도구는 없습니다.'],
       ['다른 앱을 쓰는 동안 뒤에서 몰래 실행할 수 있나요?', '아니요. ADB나 루트 권한이 없으면 안드로이드는 앱에 숨은 화면을 주지 않습니다. 그래서 OpenPhoneUse는 눈앞의 화면을 조작하고, 진행 상황과 중단 버튼을 위에 띄웁니다. 화면을 나누면 나머지 절반에서 다른 앱을 계속 쓸 수 있고, 작은 창에 진행 상황이 보입니다.'],
       ['아이폰에서도 되나요?', '아니요. OpenPhoneUse는 안드로이드 11 이상 전용입니다. 삼성 갤럭시 Z 폴드와 안드로이드 에뮬레이터에서 개발하고 테스트했습니다.'],
@@ -41,13 +43,16 @@ export function home(lang) {
     ],
     en: [
       ['What is OpenPhoneUse?', 'An open-source Android app that lets an AI agent operate your phone like a person. It reads the screen through Android’s AccessibilityService, looks at a screenshot, and taps, types, scrolls and switches apps to finish what you ask in plain words.'],
-      ['What is a mobile use agent, or AI phone agent?', 'A mobile use agent (also called a phone use agent or AI phone agent) is an AI that completes tasks on a smartphone by operating its user interface, the way a person does, instead of calling app-specific APIs. It looks at the screen, decides on an action (tap, type, scroll, open an app), checks the result and repeats until the task is done. OpenPhoneUse is an open-source mobile use agent that runs on the Android phone itself.'],
+      ['Is there a free AI agent that can control my Android phone?', 'Yes. OpenPhoneUse is free and open source, and it runs on the phone itself, with no PC, root or ADB. The app costs nothing; the AI model is paid through your ChatGPT plan or an API key, unless you connect a model server of your own.'],
+      ['Can ChatGPT control my Android phone?', 'With OpenPhoneUse, yes. Sign in with your ChatGPT plan, and a GPT model taps, types and scrolls in the apps on your phone. OpenPhoneUse is an independent open-source app, not made by OpenAI, and it also works with Claude, Gemini and Grok.'],
+      ['How is it different from ADB agents and macros?', 'ADB-based agents need a computer to drive the phone, and macros repeat steps you set up beforehand. OpenPhoneUse runs on the phone, looks at the screen and decides each step itself, so there is nothing to script. Macros are still better for a fixed job you repeat, and ADB agents for running many devices.'],
+      ['What is an AI phone agent, or mobile use agent?', 'An AI phone agent (also called a mobile use agent or phone use agent) is an AI that completes tasks on a smartphone by operating its user interface, the way a person does, instead of calling app-specific APIs. It looks at the screen, decides on an action (tap, type, scroll, open an app), checks the result and repeats until the task is done. OpenPhoneUse is an open-source AI phone agent that runs on the Android phone itself.'],
       ['What is Skydive in OpenPhoneUse?', 'Skydive is an optional feature in OpenPhoneUse 1.0.0 Beta 1. If your ChatGPT plan includes OpenAI Skydive, you can float it over any app and give instructions by voice or typing while it watches the screen with you. It uses a connection OpenAI hasn’t published, so it is unofficial and could stop working at any time.'],
       ['Does it need root, ADB, Shizuku or a PC?', 'No. It uses only Android’s public accessibility API, which you turn on yourself in Settings › Accessibility.'],
       ['What does OpenPhoneUse cost?', 'The app is free and MIT-licensed. Model usage is paid to your provider: signing in with ChatGPT uses your ChatGPT plan’s usage, and an API key is billed per token. Fast mode uses OpenAI’s priority tier, so it uses your plan faster or can cost more on the API.'],
       ['Which AI models does it work with?', 'Your ChatGPT plan through OpenAI’s official Sign in with ChatGPT, an OpenAI API key, Claude, Grok, Gemini, or an OpenAI-compatible server. You can switch models in the app.'],
       ['Does OpenPhoneUse work in any app?', 'In almost any app. It reads the accessibility tree that most apps expose and also sees a screenshot, so drawn content such as games, maps and charts works too. The exception is apps that block screen capture, such as some banking, ticketing and payment apps: it refuses to operate them and tells you to do that part yourself. It also hands password entry back to you.'],
-      ['Is it safe to let it use my phone?', 'Payments and security changes always wait for your tap. Deletes go through only for the one recoverable item you asked for, and sends only when you named the recipient and the text. The model never types passwords, and text from web pages and other apps is treated as data, never as instructions. It is still an agent acting on your real phone, so watch what it does on accounts that matter.'],
+      ['Is it safe to let it use my phone?', 'When it recognises a payment or a security change, it always waits for your tap. It can miss one, for example a button with no readable name, so watch it in shopping and banking apps. Deletes go through only for the one recoverable item you asked for, and sends only when you named the recipient and the text. The model never types passwords, and text from web pages and other apps is treated as data, never as instructions. It is still an agent acting on your real phone, so watch what it does on accounts that matter.'],
       ['Does my screen go to the cloud?', 'Only to the model provider you picked, and only while a task needs the screen. There is no OpenPhoneUse server and no analytics.'],
       ['Can I stop it mid-task?', 'Yes. The panel at the bottom of the screen has a Stop button the whole time it works, and the screen is yours again the moment you press it.'],
       ['Can OpenPhoneUse run in the background while I use another app?', 'Not invisibly. Without shell privileges (ADB or root) Android gives an app no hidden second screen to work on, so OpenPhoneUse operates the screen in front of you, with an overlay that shows progress and a stop button. With split-screen, you can keep using another app in the other half while a small window shows its progress.'],
@@ -63,7 +68,7 @@ export function home(lang) {
       ['料金はかかりますか？', 'アプリは無料で、MIT ライセンスのオープンソースです。AI モデルの利用料は各提供元に支払います。ChatGPT でログインすると契約中のプランの利用枠を使い、API キーはトークン単位で課金されます。'],
       ['どの AI モデルが使えますか？', 'ChatGPT のプラン、OpenAI API キー、Claude、Gemini、Grok、そして OpenRouter や Ollama などの OpenAI 互換サーバーから自分で選べます。'],
       ['LINE やショッピングアプリでも使えますか？', '画面を読み取って操作するので、アプリごとの連携なしにほとんどのアプリを扱えます。ただし成功率はアプリによって違います。画面キャプチャを禁止している一部の銀行・決済・チケットアプリは操作せず、その部分は自分で行うよう伝えます。'],
-      ['勝手に支払いやメッセージ送信をしませんか？', '支払いとセキュリティ設定の変更は、必ず確認カードを出して待ちます。メッセージは宛先と本文を自分で指定した場合を除いて先に確認し、削除も自分で選んだ元に戻せる 1 件以外は先に確認します。パスワードは入力せず、あなたに任せます。'],
+      ['勝手に支払いやメッセージ送信をしませんか？', '支払いやセキュリティ設定の変更だと認識した操作では、必ず確認カードを出して待ちます。名前を読み取れないボタンなど、認識できない場合もあるので、買い物や銀行のアプリでは見守ってください。メッセージは宛先と本文を自分で指定した場合を除いて先に確認し、削除も自分で選んだ元に戻せる 1 件以外は先に確認します。パスワードは入力せず、あなたに任せます。'],
       ['画面はサーバーに送られますか？', '作業に必要な画面の内容は、自分で選んだ AI モデルの提供元にだけ送られます。OpenPhoneUse が運営するサーバーや分析ツールはありません。'],
       ['ほかのアプリを使っている間、裏でこっそり動かせますか？', 'いいえ。ADB や root の権限がないと、Android はアプリに隠れた画面を与えません。そのため OpenPhoneUse は目の前の画面を操作し、進み具合と停止ボタンを上に表示します。画面分割を使えば、残り半分で別のアプリを使い続けられます。'],
       ['iPhone でも使えますか？', 'いいえ。Android 11 以降専用です。Samsung Galaxy Z Fold と Android エミュレーターで開発・テストしています。'],
@@ -78,7 +83,7 @@ export function home(lang) {
       ['收费吗？', '应用免费，采用 MIT 许可证开源。AI 模型的费用付给各提供商：用 ChatGPT 登录会使用你当前套餐的额度，API 密钥按 token 计费。'],
       ['可以用哪些 AI 模型？', 'ChatGPT 套餐、OpenAI API 密钥、Claude、Gemini、Grok，以及 OpenRouter、Ollama 等兼容 OpenAI 的服务器，由你自己选择。'],
       ['微信、外卖、购物应用也能用吗？', '它通过读取屏幕来操作，不需要为每个应用单独接入，几乎所有应用都能处理，但成功率因应用而异。部分禁止截屏的银行、支付、购票应用，它不会操作，而是提醒你自己完成这一步。'],
-      ['会不会擅自付款或发消息？', '付款和安全设置的更改一定会先弹出确认卡片并等待。发消息时，除非你亲口指定了收件人和内容，否则会先确认；删除时，除非是你指定的、可以恢复的一项，否则也会先确认。密码一律由你自己输入。'],
+      ['会不会擅自付款或发消息？', '识别为付款或安全设置更改的操作，一定会先弹出确认卡片并等待。没有可读名称的按钮等情况可能识别不到，所以在购物和银行应用里请留意它的操作。发消息时，除非你亲口指定了收件人和内容，否则会先确认；删除时，除非是你指定的、可以恢复的一项，否则也会先确认。密码一律由你自己输入。'],
       ['屏幕内容会上传到服务器吗？', '任务需要的屏幕内容只会发送给你选择的 AI 模型提供商。OpenPhoneUse 没有自己的服务器，也没有统计分析工具。'],
       ['能在我用别的应用时在后台偷偷运行吗？', '不能。没有 ADB 或 Root 权限，安卓不会给应用一块隐藏的屏幕。所以 OpenPhoneUse 操作的是你眼前的屏幕，并在上方显示进度和停止按钮。使用分屏时，你可以在另一半继续用别的应用。'],
       ['iPhone 能用吗？', '不能。仅支持安卓 11 及以上。我们在三星 Galaxy Z Fold 和安卓模拟器上开发和测试。'],
@@ -95,10 +100,10 @@ export function home(lang) {
       offers: { '@type': 'Offer', price: '0', priceCurrency: t('KRW', 'USD', 'JPY', 'CNY') }, license: 'https://opensource.org/licenses/MIT', isAccessibleForFree: true,
       downloadUrl: BETA_APK, installUrl: REPO + '/releases', sameAs: [REPO], author, image: SITE + 'media/icon.png',
       featureList: {
-        ko: ['접근성 트리와 번호를 붙인 스크린샷을 읽어 거의 모든 안드로이드 앱을 조작', '누르기, 입력, 스크롤, 앱 열기', '결제와 보안 변경 전 확인 카드, 직접 지정하지 않은 삭제와 전송 전 확인 카드', '비밀번호는 입력하지 않고 사용자에게 넘김', 'ChatGPT 요금제, OpenAI API 키, Claude, Grok, Gemini, OpenAI 호환 서버 지원', '시간·장소·알림·기기·일정으로 시작하는 루틴', 'PC, 루팅, ADB, Shizuku 없이 폰 하나로 동작'],
-        en: ['Operates almost any Android app by reading the accessibility tree and a Set-of-Mark screenshot', 'Taps, types, scrolls, opens apps and follows deep links', 'Confirmation card before payments and security changes, before deletes except the one recoverable item you asked for, and before sends unless you named the recipient and text', 'Never types passwords; it hands that step to you', 'Works with a ChatGPT plan, an OpenAI API key, Claude, Grok, Gemini or an OpenAI-compatible server', 'Routines started by time, place, notification, device or calendar', 'Runs entirely on the phone with no PC, root, ADB or Shizuku'],
-        ja: ['ユーザー補助のツリーと番号付きスクリーンショットを読み、ほぼすべての Android アプリを操作', 'タップ、入力、スクロール、アプリの起動', '支払いとセキュリティ変更の前、指定していない削除と送信の前に確認カード', 'パスワードは入力せず、あなたに任せる', 'ChatGPT のプラン、OpenAI API キー、Claude、Grok、Gemini、OpenAI 互換サーバーに対応', '時刻・場所・通知・機器・予定で始まるルーティン', 'PC・root・ADB・Shizuku なしでスマホだけで動作'],
-        zh: ['读取无障碍树和带编号的截图，几乎能操作所有安卓应用', '点击、输入、滑动、打开应用', '付款和安全设置更改前、未指定的删除和发送前弹出确认卡片', '不输入密码，交给你自己', '支持 ChatGPT 套餐、OpenAI API 密钥、Claude、Grok、Gemini 和兼容 OpenAI 的服务器', '按时间、地点、通知、设备或日程启动的例程', '无需电脑、Root、ADB 或 Shizuku，只用手机即可运行'],
+        ko: ['화면의 글자와 스크린샷을 읽어 거의 모든 안드로이드 앱을 조작', '누르기, 입력, 스크롤, 앱 열기', '결제와 보안 변경으로 알아본 동작 전 확인 카드, 직접 지정하지 않은 삭제와 전송 전 확인 카드', '비밀번호는 입력하지 않고 사용자에게 넘김', 'ChatGPT 요금제, OpenAI API 키, Claude, Grok, Gemini, OpenAI 호환 서버 지원', '시간·장소·알림·기기·일정으로 시작하는 루틴', 'PC, 루팅, ADB, Shizuku 없이 폰 하나로 동작'],
+        en: ['Operates almost any Android app by reading the screen text and a screenshot', 'Taps, types, scrolls, opens apps and follows deep links', 'Confirmation card before payments and security changes it recognises, before deletes except the one recoverable item you asked for, and before sends unless you named the recipient and text', 'Never types passwords; it hands that step to you', 'Works with a ChatGPT plan, an OpenAI API key, Claude, Grok, Gemini or an OpenAI-compatible server', 'Routines started by time, place, notification, device or calendar', 'Runs entirely on the phone with no PC, root, ADB or Shizuku'],
+        ja: ['画面の文字とスクリーンショットを読み、ほぼすべての Android アプリを操作', 'タップ、入力、スクロール、アプリの起動', '支払いやセキュリティ変更と認識した操作の前、指定していない削除と送信の前に確認カード', 'パスワードは入力せず、あなたに任せる', 'ChatGPT のプラン、OpenAI API キー、Claude、Grok、Gemini、OpenAI 互換サーバーに対応', '時刻・場所・通知・機器・予定で始まるルーティン', 'PC・root・ADB・Shizuku なしでスマホだけで動作'],
+        zh: ['读取屏幕文字和截图，几乎能操作所有安卓应用', '点击、输入、滑动、打开应用', '识别为付款或安全设置更改的操作前、未指定的删除和发送前弹出确认卡片', '不输入密码，交给你自己', '支持 ChatGPT 套餐、OpenAI API 密钥、Claude、Grok、Gemini 和兼容 OpenAI 的服务器', '按时间、地点、通知、设备或日程启动的例程', '无需电脑、Root、ADB 或 Shizuku，只用手机即可运行'],
       }[lang],
     },
     { '@type': 'SoftwareSourceCode', '@id': SITE + '#source', name: 'OpenPhoneUse', codeRepository: REPO, programmingLanguage: 'Kotlin', runtimePlatform: 'Android', license: 'https://opensource.org/licenses/MIT', author, targetProduct: { '@id': SITE + '#app' } },
@@ -107,7 +112,7 @@ export function home(lang) {
 
   /* ---------- the gate: what asks first ---------- */
   const gate = [
-    { id: 'pay', ask: t('장바구니에 담아 둔 것 주문해 줘', 'Order what’s in my cart', 'カートに入れたものを注文して', '把购物车里的东西下单'), kick: t('결제 확인', 'Confirm payment', '支払いの確認', '确认付款'), q: t('결제로 이어지는 동작이에요. 진행할까요?', 'This leads to a payment. Continue?', '支払いにつながる操作です。続けますか？', '这一步会付款。要继续吗？'), d: t('‘결제하기’ 누르기', 'Tap “Place order”', '「注文を確定」をタップ', '点击“提交订单”'), ok: t('결제 허용', 'Allow payment', '支払いを許可', '允许付款'), yes: t('이제 결제 버튼을 누릅니다.', 'Now it taps the button.', 'ここで注文ボタンを押します。', '现在它会点击按钮。'), why: t('결제와 보안 설정 변경은 항상 묻습니다. 끌 수 없습니다.', 'Payments and security changes always ask. This can’t be turned off.', '支払いとセキュリティ設定の変更は必ず確認します。オフにはできません。', '付款和安全设置更改一定会先问，这一点无法关闭。') },
+    { id: 'pay', ask: t('장바구니에 담아 둔 것 주문해 줘', 'Order what’s in my cart', 'カートに入れたものを注文して', '把购物车里的东西下单'), kick: t('결제 확인', 'Confirm payment', '支払いの確認', '确认付款'), q: t('결제로 이어지는 동작이에요. 진행할까요?', 'This leads to a payment. Continue?', '支払いにつながる操作です。続けますか？', '这一步会付款。要继续吗？'), d: t('‘결제하기’ 누르기', 'Tap “Place order”', '「注文を確定」をタップ', '点击“提交订单”'), ok: t('결제 허용', 'Allow payment', '支払いを許可', '允许付款'), yes: t('이제 결제 버튼을 누릅니다.', 'Now it taps the button.', 'ここで注文ボタンを押します。', '现在它会点击按钮。'), why: t('결제나 보안 변경으로 알아보면 항상 묻고, 끌 수 없습니다. 못 알아볼 때도 있으니 지켜봐 주세요.', 'It always asks when it recognises a payment or security change. You can’t turn that off, but it can miss one, so keep an eye on it.', '支払いやセキュリティ変更だと認識すると必ず確認し、オフにはできません。認識できないこともあるので、見守ってください。', '识别到付款或安全设置更改时一定会先问，无法关闭。但也可能漏掉，请留意。') },
     { id: 'send', ask: t('지민이한테 늦는다고 전해 줘', 'Tell Jimin I’m running late', 'ジミンに遅れるって伝えて', '告诉小林我要迟到了'), kick: t('전송 확인', 'Confirm send', '送信の確認', '确认发送'), q: t('이대로 보낼까요?', 'Send it as is?', 'この内容で送りますか？', '就这样发送吗？'), d: t('지민에게: 나 20분쯤 늦을 것 같아. 먼저 들어가 있어!', 'To Jimin: I’m about 20 minutes late. Go on in without me!', 'ジミンへ：20 分くらい遅れそう。先に入ってて！', '发给小林：我大概晚 20 分钟，你先进去吧！'), ok: t('보내기', 'Send', '送信', '发送'), yes: t('보여 드린 내용 그대로 보냅니다.', 'It sends exactly what you saw.', '表示した内容のまま送ります。', '按你看到的内容原样发送。'), why: t('문장을 AI가 썼다면 받는 사람과 내용을 보여 주고 기다립니다.', 'If the AI wrote the words, it shows you who gets them and what they say, then waits.', '文面を AI が書いた場合は、宛先と内容を見せてから待ちます。', '如果内容是 AI 写的，它会先给你看收件人和内容，再等你决定。') },
     { id: 'text', ask: t('010-5555-0101에 “회의 취소됐어요”라고 문자 보내 줘', 'Text “meeting cancelled” to <span class="nb">010-5555-0101</span>', '<span class="nb">010-5555-0101</span> に「会議は中止です」と SMS して', '给 <span class="nb">010-5555-0101</span> 发短信：“会议取消了”'), pass: t('바로 보냅니다', 'Goes straight out', 'そのまま送ります', '直接发送'), why: t('받는 사람과 내용을 직접 말했으니 다시 묻지 않습니다.', 'You named the recipient and the exact words, so it doesn’t ask again.', '宛先と文面を自分で指定したので、もう一度は聞きません。', '你已经说明了收件人和原话，所以不会再问。') },
     { id: 'all', ask: t('알람 전부 지워 줘', 'Delete all alarms', 'アラームを全部消して', '删除所有闹钟'), kick: t('삭제 확인', 'Confirm delete', '削除の確認', '确认删除'), q: t('지우는 동작이에요. 진행할까요?', 'This deletes something. Continue?', '削除する操作です。続けますか？', '这一步会删除内容。要继续吗？'), d: t('알람 5개 모두 삭제', 'Delete all 5 alarms', 'アラーム 5 件をすべて削除', '删除全部 5 个闹钟'), ok: t('삭제 허용', 'Allow delete', '削除を許可', '允许删除'), yes: t('알람을 모두 지웁니다.', 'It deletes the alarms.', 'アラームをすべて消します。', '它会删除这些闹钟。'), why: t('여러 개를 지우거나 되돌릴 수 없는 삭제는 항상 묻습니다.', 'Deleting many things, or anything you can’t undo, always asks.', '複数の削除や、元に戻せない削除は必ず確認します。', '删除多项或无法恢复的内容，一定会先问。') },
@@ -190,18 +195,18 @@ ${buddyDefs}
   <div class="herocopy">
     <p class="flag">${t(`${beta} 공개`, `${beta} is out`, `${beta} 公開中`, `${beta} 已发布`)}</p>
     <h1>${t('한마디면<br>폰이 움직입니다', 'Ask once.<br>Watch it work.', '一言で、<br>スマホが動く。', '说一句，<br>手机就动起来。')}</h1>
-    <p class="lead">${t('화면을 읽고 앱을 조작하는 오픈소스 AI 폰 에이전트. <br>PC 없이 안드로이드 폰에서 바로 쓰세요.', 'An open-source AI phone agent that reads your Android screen and works across apps. No PC required.', '画面を読み取り、アプリを操作するオープンソースのスマホ AI エージェント。<br>PC なしで Android スマホだけで使えます。', '读取屏幕、操作应用的开源手机 AI 智能体。<br>不用电脑，安卓手机上直接用。')}</p>
+    <p class="lead">${t('안드로이드 폰을 대신 조작하는 오픈소스 AI 에이전트. <br>PC나 루팅 없이 폰에서 바로 쓰세요.', 'An open-source AI agent that controls your Android phone: it reads the screen and works across apps. No PC or root.', '画面を読み取り、アプリを操作するオープンソースのスマホ AI エージェント。<br>PC なしで Android スマホだけで使えます。', '读取屏幕、操作应用的开源手机 AI 智能体。<br>不用电脑，安卓手机上直接用。')}</p>
     <p class="cta"><a class="btn" href="${BETA_APK}">${icon('down')}${t('APK 다운로드', 'Download APK', 'APK をダウンロード', '下载 APK')}</a><a class="btn ghost" href="${REPO}">${t('GitHub', 'GitHub', 'GitHub', 'GitHub')}${icon('out')}</a></p>
     <div class="demo-controls" hidden>
-      <button type="button" aria-controls="order" data-play="${t('꽃 주문 시연 보기', 'Watch the flower order', '花の注文デモを見る', '观看订花演示')}" data-pause="${t('일시정지', 'Pause', '一時停止', '暂停')}" data-replay="${t('다시 보기', 'Replay', 'もう一度見る', '重播')}">
-        ${icon('play')}${icon('pause')}<span>${t('꽃 주문 시연 보기', 'Watch the flower order', '花の注文デモを見る', '观看订花演示')}</span>
+      <button type="button" aria-controls="order" data-play="${t('배민에서 피자 찾는 영상', 'Watch it get ready for bed', '寝る前の設定デモを見る', '观看睡前设置演示')}" data-pause="${t('일시정지', 'Pause', '一時停止', '暂停')}" data-replay="${t('다시 보기', 'Replay', 'もう一度見る', '重播')}">
+        ${icon('play')}${icon('pause')}<span>${t('배민에서 피자 찾는 영상', 'Watch it get ready for bed', '寝る前の設定デモを見る', '观看睡前设置演示')}</span>
       </button>
-      <input type="range" min="0" max="${media === 'ko' ? 16 : 17}" value="0" step="0.1" aria-label="${t('시연 재생 위치', 'Demo playback position', 'デモの再生位置', '演示播放进度')}">
-      <time>0:${media === 'ko' ? 16 : 17}</time>
+      <input type="range" min="0" max="${media === 'ko' ? 13 : 21}" value="0" step="0.1" aria-label="${t('시연 재생 위치', 'Demo playback position', 'デモの再生位置', '演示播放进度')}">
+      <time>0:${media === 'ko' ? 13 : 21}</time>
     </div>
-    <p class="cap" id="demo-note">${t(`${beta} 앱을 에뮬레이터에서 녹화했습니다. 가상 꽃집과 시연용 모델을 사용했습니다.`, `Recorded in an Android emulator with ${beta}, a simulated flower shop and a demo model.`, `${beta} のアプリ（英語表示）を Android エミュレーターで録画しました。架空の花屋とデモ用モデルを使っています。`, `在安卓模拟器中录制的 ${beta}（英文界面），使用虚构的花店和演示模型。`)}</p>
+    <p class="cap" id="demo-note">${t(`실제 배민 앱에서 GPT-6.3 Astra로 찍었습니다. 기다리는 부분은 잘랐고, 실제로는 21초 걸렸습니다. 에뮬레이터, ${beta}.`, `A real run with GPT-6.3 Astra. The waiting is cut out; it took 45 seconds. Android emulator, ${beta}.`, `GPT-6.3 Astra による実際の動作です。待ち時間はカットしており、実際は 45 秒かかりました。Android エミュレーター、${beta}（英語表示）。`, `GPT-6.3 Astra 的真实运行。剪掉了等待部分，实际用时 45 秒。安卓模拟器，${beta}（英文界面）。`)}</p>
   </div>
-  <video id="order" controls playsinline muted preload="metadata" width="720" height="1600" poster="${base}site/app/order-${media}.webp" src="${base}site/app/order-${media}.mp4" aria-describedby="demo-note" aria-label="${t('엄마에게 꽃을 보내 달라는 요청부터 결제 승인과 주문 완료까지', 'Ordering flowers for Mom, from the request through payment approval to delivery details', '母に花を贈る依頼から、支払いの承認、注文完了まで', '从“给妈妈送花”的请求，到批准付款、下单完成')}"></video>
+  <video id="order" controls playsinline muted preload="metadata" width="720" height="1440" poster="${base}site/app/demo-${media}.webp" src="${base}site/app/demo-${media}.mp4" aria-describedby="demo-note" aria-label="${t('배달의민족을 열고 피자를 눌러 최소주문 없는 메뉴 두 개와 가격을 찾아 답하는 화면 녹화', 'Screen recording: asked to get ready for bed, it sets a 6:40 alarm, turns on Do Not Disturb and dark mode, then reports back', '寝る前の設定を頼むと、6:40 のアラームを設定し、サイレントモードとダークモードをオンにして結果を伝える画面録画', '录屏：收到睡前设置的请求后，设好 6:40 的闹钟，打开勿扰和深色模式，然后汇报结果')}"></video>
 </section>
 
 <section class="halt" id="control">
@@ -339,7 +344,7 @@ ${buddyDefs}
   <div class="wrap">
     <a class="brand" href="#main">${mark}<span>OpenPhoneUse</span></a>
     <nav aria-label="${t('아래 메뉴', 'Footer', 'フッター', '页脚')}"><a href="${readme}">${t('문서', 'Docs', 'ドキュメント', '文档')}</a><a href="${REPO}">GitHub</a><a href="${privacy}">${t('개인정보 처리방침', 'Privacy', 'プライバシー', '隐私')}</a>${Object.entries(LANGS).filter(([k]) => k !== lang).map(([, l]) => `<a href="${base}${l.path}" lang="${l.html}" hreflang="${l.html}">${l.name}</a>`).join('')}</nav>
-    <p>${t('MIT 라이선스의 독립 프로젝트입니다. OpenAI, Anthropic, xAI, Google, Samsung과 제휴하거나 보증받지 않았습니다.', 'An independent project under the MIT license. Not affiliated with or endorsed by OpenAI, Anthropic, xAI, Google or Samsung.', 'MIT ライセンスの独立したプロジェクトです。OpenAI、Anthropic、xAI、Google、Samsung とは提携しておらず、保証も受けていません。', 'MIT 许可证下的独立项目，与 OpenAI、Anthropic、xAI、Google、Samsung 无关联，也未获其背书。')}</p>
+    <p>${t('MIT 라이선스의 독립 프로젝트입니다. OpenAI, Anthropic, xAI, Google, Samsung, 배달의민족과 제휴하거나 보증받지 않았습니다.', 'An independent project under the MIT license. Not affiliated with or endorsed by OpenAI, Anthropic, xAI, Google or Samsung.', 'MIT ライセンスの独立したプロジェクトです。OpenAI、Anthropic、xAI、Google、Samsung とは提携しておらず、保証も受けていません。', 'MIT 许可证下的独立项目，与 OpenAI、Anthropic、xAI、Google、Samsung 无关联，也未获其背书。')}</p>
   </div>
 </footer>
 <script src="${base}site/site.js" defer></script>
