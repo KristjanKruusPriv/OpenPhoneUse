@@ -296,6 +296,112 @@ class ToolExecutorTest {
         assertTrue(dev.calls.none { it.startsWith("tap(") })
     }
 
+    // A filled field shows its text, so the only visible "City" can be the wrong field (#72).
+    @Test fun replayStopsWhenTwoCitiesHaveTheSameViewId() = runTest {
+        val s = ScreenSnapshot("com.app", 1080, 2400, listOf(
+            button("", 100, editable = true).copy(hint = "City", viewId = "com.app:id/city"),
+            button("Paris", 200, editable = true).copy(hint = "City", viewId = "com.app:id/city"),
+        ))
+        val dev = FakeDeviceController(listOf(s))
+        val actions = declaredActions("""[{"tool":"type_text","args":{"app":"com.app","view":"com.app:id/city","target":"City","text":"London"}}]""")
+        val r = ToolExecutor(dev, FakeUserGate()).replayRoute(actions, screenOf(s))
+        assertTrue(r.output, r.output.contains("STOPPED"))
+        assertTrue(dev.setTextNodes.isEmpty())
+    }
+
+    @Test fun replayStopsWhenTwoFilledFieldsSwapValues() = runTest {
+        // The saved target used to be in the second row. Neither field displays its hint now.
+        for (view in listOf(null, "row")) {
+            val form = ScreenSnapshot("com.app", 1080, 2400, listOf(
+                editable("Paris", 100, "City").copy(viewId = view),
+                editable("Rome", 200, "C IT Y").copy(viewId = view),
+            ))
+            val (dev, _, ex) = setup(form)
+            val viewArg = if (view == null) "" else ",\"view\":\"$view\""
+            val actions = declaredActions("""[{"tool":"type_text","args":{"app":"com.app","target":"Paris","text":"London"$viewArg}}]""")
+            val r = ex.replayRoute(actions, screenOf(form))
+            assertTrue(r.output, r.output.contains("STOPPED"))
+            assertTrue(dev.setTextNodes.isEmpty())
+        }
+    }
+
+    @Test fun replayStopsWhenAValueMatchesAnotherFieldsHint() = runTest {
+        val form = ScreenSnapshot("com.app", 1080, 2400, listOf(
+            editable("City", 100, "Country"), editable("Paris", 200, "City"),
+        ))
+        val (dev, _, ex) = setup(form)
+        val actions = declaredActions("""[{"tool":"type_text","args":{"app":"com.app","target":"City","text":"London"}}]""")
+        val r = ex.replayRoute(actions, screenOf(form))
+        assertTrue(r.output, r.output.contains("STOPPED"))
+        assertTrue(dev.setTextNodes.isEmpty())
+    }
+
+    @Test fun aNamedBatchCanTypeButDoesNotTeachAnAmbiguousRoute() = runTest {
+        // The tap opens the form. The recorder only has the starting screen and the resolved controls.
+        for ((firstHint, value) in listOf("City" to "", "City" to "Paris", "Country" to "")) {
+            val field = editable(value, 200, "City")
+            val form = ScreenSnapshot("com.app", 1080, 2400, listOf(editable("Rome", 100, firstHint), field))
+            val (dev, _, ex) = setup(base, form)
+            val target = value.ifEmpty { "City" }
+            val batch = call("batch", """{"actions":[{"tool":"tap","args":{"target":"A"}},
+                {"tool":"type_text","args":{"target":"$target","text":"London"}}]}""")
+            val result = ex.execute(batch, screenOf(base))
+            assertEquals(result.output, listOf(field), dev.setTextNodes)
+            val recorder = RouteRecorder()
+            recorder.step(batch, screenOf(base), result.output, ex.namedControls)
+            if (firstHint == "City") assertNull(recorder.route()) else assertNotNull(recorder.route())
+        }
+    }
+
+    @Test fun replayAllowsTheCityCaptionAboveASingleCityField() = runTest {
+        val field = button("", 200, editable = true).copy(hint = "City", viewId = "com.app:id/city")
+        val s = ScreenSnapshot("com.app", 1080, 2400, listOf(button("City", 100), field))
+        val dev = FakeDeviceController(listOf(s))
+        val actions = declaredActions("""[{"tool":"type_text","args":{"app":"com.app","view":"com.app:id/city","target":"City","text":"London"}}]""")
+        val r = ToolExecutor(dev, FakeUserGate()).replayRoute(actions, screenOf(s))
+        assertEquals(r.output, listOf(field), dev.setTextNodes)
+    }
+
+    @Test fun ordinaryGuardStillSeesASingleVisibleCityLabel() = runTest {
+        val s = ScreenSnapshot("com.app", 1080, 2400, listOf(
+            button("", 100, editable = true).copy(hint = "City"),
+            button("Paris", 200, editable = true).copy(hint = "City"),
+            button("Search", 300),
+        ))
+        val dev = FakeDeviceController(listOf(s))
+        val action = call("batch", """{"actions":[{"tool":"tap","if_visible":"City","args":{"target":"Search"}}]}""")
+        val r = ToolExecutor(dev, FakeUserGate()).execute(action, screenOf(s))
+        assertTrue(r.output, dev.calls.contains("tap(200,330)"))
+    }
+
+    @Test fun aReplayStopsWhenAnotherFieldHasTheSameHint() = runTest {
+        for ((first, second) in listOf("" to "Paris", "Paris" to "")) {
+            val s = ScreenSnapshot(
+                "com.app", 1080, 2400,
+                listOf(button(first, 100, editable = true), button(second, 200, editable = true)).map { it.copy(hint = "City") },
+            )
+            val dev = FakeDeviceController(listOf(s))
+            val ex = ToolExecutor(dev, FakeUserGate())
+            val actions = declaredActions("""[{"tool":"type_text","args":{"app":"com.app","target":"City","text":"London"}}]""")
+            val r = ex.replayRoute(actions, screenOf(s))
+            assertTrue(r.output, r.output.contains("STOPPED"))
+            assertTrue(dev.setTextNodes.isEmpty())
+        }
+    }
+
+    // A filled search field often has a "Search" button next to it.
+    @Test fun aReplayTapsAButtonNamedLikeAFilledFieldsHint() = runTest {
+        val s = ScreenSnapshot(
+            "com.app", 1080, 2400,
+            listOf(button("phones", 100, editable = true).copy(hint = "Search"), button("Search", 200)),
+        )
+        val dev = FakeDeviceController(listOf(s))
+        val ex = ToolExecutor(dev, FakeUserGate())
+        val actions = declaredActions("""[{"tool":"tap","args":{"app":"com.app","target":"Search"}}]""")
+        val r = ex.replayRoute(actions, screenOf(s))
+        assertTrue(r.output, dev.calls.contains("tap(200,230)"))
+    }
+
     @Test fun aReplayFindsOnlyTheExactLabel() = runTest {
         val s = snap("예약하기", "B")
         val dev = FakeDeviceController(listOf(s))

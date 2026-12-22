@@ -6,6 +6,7 @@
 <title>OpenPhoneUse：开源手机 AI 智能体，替你操作安卓手机（Mobile Use）</title>
 <meta name="description" content="OpenPhoneUse 是开源的手机 AI 智能体（Mobile Use / Phone Use）：AI 读取安卓屏幕，替你点击、输入、滑动和切换应用。无需电脑、Root 或 ADB，免费。">
 <link rel="canonical" href="https://joungminsung.github.io/OpenPhoneUse/zh/">
+<meta name="google-site-verification" content="_p9kGngFzWdKBMV1y0fxH11ZJVqcn0Q6C0E1cItuTJQ">
 <link rel="alternate" hreflang="en" href="https://joungminsung.github.io/OpenPhoneUse/">
 <link rel="alternate" hreflang="ko" href="https://joungminsung.github.io/OpenPhoneUse/ko/">
 <link rel="alternate" hreflang="ja" href="https://joungminsung.github.io/OpenPhoneUse/ja/">
@@ -46,7 +47,7 @@
    "name": "OpenPhoneUse：开源手机 AI 智能体，替你操作安卓手机（Mobile Use）",
    "description": "OpenPhoneUse 是开源的手机 AI 智能体（Mobile Use / Phone Use）：AI 读取安卓屏幕，替你点击、输入、滑动和切换应用。无需电脑、Root 或 ADB，免费。",
    "inLanguage": "zh-CN",
-   "dateModified": "2026-12-20",
+   "dateModified": "2026-12-22",
    "about": {
     "@id": "https://joungminsung.github.io/OpenPhoneUse/#app"
    }
@@ -85,9 +86,9 @@
    },
    "image": "https://joungminsung.github.io/OpenPhoneUse/media/icon.png",
    "featureList": [
-    "读取无障碍树和带编号的截图，几乎能操作所有安卓应用",
+    "读取屏幕文字和截图，几乎能操作所有安卓应用",
     "点击、输入、滑动、打开应用",
-    "付款和安全设置更改前、未指定的删除和发送前弹出确认卡片",
+    "识别为付款或安全设置更改的操作前、未指定的删除和发送前弹出确认卡片",
     "不输入密码，交给你自己",
     "支持 ChatGPT 套餐、OpenAI API 密钥、Claude、Grok、Gemini 和兼容 OpenAI 的服务器",
     "按时间、地点、通知、设备或日程启动的例程",
@@ -185,7 +186,7 @@
      "name": "会不会擅自付款或发消息？",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "付款和安全设置的更改一定会先弹出确认卡片并等待。发消息时，除非你亲口指定了收件人和内容，否则会先确认；删除时，除非是你指定的、可以恢复的一项，否则也会先确认。密码一律由你自己输入。"
+      "text": "识别为付款或安全设置更改的操作，一定会先弹出确认卡片并等待。没有可读名称的按钮等情况可能识别不到，所以在购物和银行应用里请留意它的操作。发消息时，除非你亲口指定了收件人和内容，否则会先确认；删除时，除非是你指定的、可以恢复的一项，否则也会先确认。密码一律由你自己输入。"
      }
     },
     {
@@ -245,15 +246,15 @@
     <p class="lead">读取屏幕、操作应用的开源手机 AI 智能体。<br>不用电脑，安卓手机上直接用。</p>
     <p class="cta"><a class="btn" href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></svg>下载 APK</a><a class="btn ghost" href="https://github.com/joungminsung/OpenPhoneUse">GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></p>
     <div class="demo-controls" hidden>
-      <button type="button" aria-controls="order" data-play="观看订花演示" data-pause="暂停" data-replay="重播">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13L18 12Z"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="4"/></svg><span>观看订花演示</span>
+      <button type="button" aria-controls="order" data-play="观看睡前设置演示" data-pause="暂停" data-replay="重播">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13L18 12Z"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="4"/></svg><span>观看睡前设置演示</span>
       </button>
-      <input type="range" min="0" max="17" value="0" step="0.1" aria-label="演示播放进度">
-      <time>0:17</time>
+      <input type="range" min="0" max="21" value="0" step="0.1" aria-label="演示播放进度">
+      <time>0:21</time>
     </div>
-    <p class="cap" id="demo-note">在安卓模拟器中录制的 1.0.0 Beta 1（英文界面），使用虚构的花店和演示模型。</p>
+    <p class="cap" id="demo-note">GPT-6.3 Astra 的真实运行。剪掉了等待部分，实际用时 45 秒。安卓模拟器，1.0.0 Beta 1（英文界面）。</p>
   </div>
-  <video id="order" controls playsinline muted preload="metadata" width="720" height="1600" poster="../site/app/order-en.webp" src="../site/app/order-en.mp4" aria-describedby="demo-note" aria-label="从“给妈妈送花”的请求，到批准付款、下单完成"></video>
+  <video id="order" controls playsinline muted preload="metadata" width="720" height="1440" poster="../site/app/demo-en.webp" src="../site/app/demo-en.mp4" aria-describedby="demo-note" aria-label="录屏：收到睡前设置的请求后，设好 6:40 的闹钟，打开勿扰和深色模式，然后汇报结果"></video>
 </section>
 <section class="halt" id="control">
   <div class="wrap">
@@ -283,7 +284,7 @@
       <div class="gatestage" aria-live="polite"><svg class="buddy judge" data-mood="asking" viewBox="0 0 100 100" aria-hidden="true"><g class="tilt"><rect x="88" y="35" width="5.5" height="17.9" rx="2.75" fill="#2436BE"/><rect x="10" y="3" width="80" height="94" rx="32" fill="url(#bd-b)"/><g clip-path="url(#bd-c)"><circle cx="78.8" cy="98.9" r="49.6" fill="url(#bd-w)"/><circle cx="29.2" cy="9.6" r="35.2" fill="url(#bd-l)"/></g><rect x="20" y="19" width="60" height="52.6" rx="21.6" fill="url(#bd-f)"/><g class="look"><g class="eyes"><rect x="32.1" y="33.2" width="9.9" height="24.2" rx="4.95"/><rect x="57.9" y="33.2" width="9.9" height="24.2" rx="4.95"/></g><path class="smile" d="M28.7 50.1Q37.1 30.3 45.5 50.1M54.5 50.1Q62.9 30.3 71.3 50.1"/></g></g></svg>
         <div class="verdict askfirst" data-verdict="pay">
           <div class="confirm"><small class="pay"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/></svg></span>确认付款</small><b>这一步会付款。要继续吗？</b><p>点击“提交订单”</p><div class="answer"><button type="button" class="no" data-answer="no">拒绝</button><button type="button" class="yes" data-answer="yes">允许付款</button></div><div class="said" hidden><b data-yes="现在它会点击按钮。" data-no="它不会执行，停在这里。"></b><button type="button" data-answer="reset">再看一次</button></div></div>
-          <p class="why">付款和安全设置更改一定会先问，这一点无法关闭。</p></div>
+          <p class="why">识别到付款或安全设置更改时一定会先问，无法关闭。但也可能漏掉，请留意。</p></div>
         <div class="verdict askfirst" data-verdict="send" hidden>
           <div class="confirm"><small class="send"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 10 14M20.5 3.5 14 20.5 10 14 3.5 10z"/></svg></span>确认发送</small><b>就这样发送吗？</b><p>发给小林：我大概晚 20 分钟，你先进去吧！</p><div class="answer"><button type="button" class="no" data-answer="no">拒绝</button><button type="button" class="yes" data-answer="yes">发送</button></div><div class="said" hidden><b data-yes="按你看到的内容原样发送。" data-no="它不会执行，停在这里。"></b><button type="button" data-answer="reset">再看一次</button></div></div>
           <p class="why">如果内容是 AI 写的，它会先给你看收件人和内容，再等你决定。</p></div>
@@ -394,7 +395,7 @@
     <details><summary>收费吗？</summary><p>应用免费，采用 MIT 许可证开源。AI 模型的费用付给各提供商：用 ChatGPT 登录会使用你当前套餐的额度，API 密钥按 token 计费。</p></details>
     <details><summary>可以用哪些 AI 模型？</summary><p>ChatGPT 套餐、OpenAI API 密钥、Claude、Gemini、Grok，以及 OpenRouter、Ollama 等兼容 OpenAI 的服务器，由你自己选择。</p></details>
     <details><summary>微信、外卖、购物应用也能用吗？</summary><p>它通过读取屏幕来操作，不需要为每个应用单独接入，几乎所有应用都能处理，但成功率因应用而异。部分禁止截屏的银行、支付、购票应用，它不会操作，而是提醒你自己完成这一步。</p></details>
-    <details><summary>会不会擅自付款或发消息？</summary><p>付款和安全设置的更改一定会先弹出确认卡片并等待。发消息时，除非你亲口指定了收件人和内容，否则会先确认；删除时，除非是你指定的、可以恢复的一项，否则也会先确认。密码一律由你自己输入。</p></details>
+    <details><summary>会不会擅自付款或发消息？</summary><p>识别为付款或安全设置更改的操作，一定会先弹出确认卡片并等待。没有可读名称的按钮等情况可能识别不到，所以在购物和银行应用里请留意它的操作。发消息时，除非你亲口指定了收件人和内容，否则会先确认；删除时，除非是你指定的、可以恢复的一项，否则也会先确认。密码一律由你自己输入。</p></details>
     <details><summary>屏幕内容会上传到服务器吗？</summary><p>任务需要的屏幕内容只会发送给你选择的 AI 模型提供商。OpenPhoneUse 没有自己的服务器，也没有统计分析工具。</p></details>
     <details><summary>能在我用别的应用时在后台偷偷运行吗？</summary><p>不能。没有 ADB 或 Root 权限，安卓不会给应用一块隐藏的屏幕。所以 OpenPhoneUse 操作的是你眼前的屏幕，并在上方显示进度和停止按钮。使用分屏时，你可以在另一半继续用别的应用。</p></details>
     <details><summary>iPhone 能用吗？</summary><p>不能。仅支持安卓 11 及以上。我们在三星 Galaxy Z Fold 和安卓模拟器上开发和测试。</p></details>

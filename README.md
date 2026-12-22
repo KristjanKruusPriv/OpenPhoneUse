@@ -14,7 +14,7 @@
 <p align="center">
   <b>OpenPhoneUse is a free, open-source Android app that lets an AI agent use your phone for you.</b><br>
   Say what you want in plain words. It reads the screen, taps, types and moves between your apps until it is done.<br>
-  This is often called a phone use or mobile use agent. No PC, root or ADB.
+  It is an Android AI agent, also called a phone use or mobile use agent. No PC, root or ADB.
 </p>
 
 <p align="center">
@@ -46,20 +46,19 @@ You can also ask for the fastest way across town by transit, or have every YouTu
 
 ## See it in the app
 
-Asked to order flowers for Mom, it opens the shop, stops to ask before paying, then tells you when they arrive.
+Asked to get the phone ready for bed, it sets the alarm, turns on Do Not Disturb and dark mode, checks that the alarm can still ring, and reports back.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-en-light.webp"><img src="docs/media/readme/app-demo-en.webp" alt="Screen recording of OpenPhoneUse: the request is typed, the agent opens a flower shop, asks before paying, places the order and reports back." width="264"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-chat-en-dark.webp"><img src="docs/media/readme/app-chat-en-light.webp" alt="The finished task in the chat: the spring bouquet is ordered and arrives tomorrow at 11 AM." width="264"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-en-light.webp"><img src="docs/media/readme/app-demo-en.webp" alt="Screen recording of OpenPhoneUse: asked to get ready for bed, it sets a 6:40 alarm, turns on Do Not Disturb, switches to dark mode and reports back." width="264"></picture>
+  <img src="docs/media/readme/app-chat-en-light.webp" alt="The finished task in the chat: dark mode and Do Not Disturb are on and the alarm is set for 6:40 AM." width="264">
 </p>
 
-<sub>The phones here and in the next section show real screens of 1.0.0 Beta 1 on an emulator. The shop is made up and a stand-in model gives the answers, so the recording does not show how fast or how well a real model works. The other pictures on this page are drawings.</sub>
+<sub>A real run of 1.0.0 Beta 1 with GPT-6.3 Astra, on an Android emulator. The waiting is cut out; it took 45 seconds. The payment screen in the next section uses a made-up shop, and the other pictures on this page are drawings.</sub>
 
 ## You stay in control
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-confirm-en-dark.webp"><img src="docs/media/readme/app-confirm-en-light.webp" alt="The confirmation before a payment, with Deny and Allow payment" width="264"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-running-en-dark.webp"><img src="docs/media/readme/app-running-en-light.webp" alt="The agent working in Chrome, with the Stop button on screen" width="264"></picture>
 </p>
 
 - **It asks before it pays.** When it recognises a payment or a security change, it always asks, and you cannot turn that off. It can miss one, for example a button with no readable name, so watch it in shopping and banking apps.
@@ -117,8 +116,6 @@ It is optional, and nothing connects until you sign in and give it an instructio
 <!-- RELEASE 1.0.0 -->
 This page describes **1.0.0**. Its first test version, **1.0.0 Beta 1**, is out as a pre-release: [download OpenPhoneUse-v1.0.0-beta.1.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk) ([checksum](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256), [release notes](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)). It brings Skydive and the new design. It is a test version, so expect rough edges.
 
-The QR code and the button at the top give this beta too. The previous stable release, **0.0.10**, looks different and has no Skydive: [download 0.0.10](https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk).
-
 <table>
 <tr>
 <td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="QR code to download the OpenPhoneUse APK" width="130"></a></td>
@@ -149,6 +146,31 @@ The QR code and the button at the top give this beta too. The previous stable re
 
 </details>
 
+## How it works
+
+1. **It reads the screen.** Android's AccessibilityService gives it the text and buttons, and a screenshot shows it the layout, icons, maps and games.
+2. **It decides one step.** The AI you chose picks the next action: tap, type, scroll or open an app.
+3. **It checks, then acts.** The app reads the live screen again before touching it. If the step looks like a payment, a security change, a delete or a send, the rules above decide whether to ask you first.
+4. **It repeats** until the task is done, then tells you the result.
+
+Everything except the AI model runs on the phone. [Architecture](docs/ARCHITECTURE.md)
+
+## How it compares
+
+| | OpenPhoneUse | AI agents over ADB | Macro apps |
+|---|---|---|---|
+| Works without a computer | Yes | No, a computer drives the phone | Yes |
+| Needs root, ADB or Shizuku | No | ADB | Not for most actions |
+| You describe the task in plain words | Yes | Yes | No, you set up each step |
+| Handles a screen it has not seen before | Yes | Yes | No, it follows fixed rules |
+| Best for | Everyday tasks on your own phone | Research and running many devices | The same fixed job, over and over |
+
+This compares approaches, not specific products. [The longer comparison](docs/ARCHITECTURE.md#compared-with-other-ways-to-automate-android) also covers Shizuku, root and built-in assistants.
+
+## Benchmark
+
+In our own test, OpenPhoneUse scored **94.5 out of 100 on 31 phone tasks**, with a median of 42 seconds per task. That was one run on an Android emulator on November 3, 2026, with GPT-6.1 Terra and a build from before 1.0.0, so the current version may differ. The weakest task was Minesweeper, at 23. [Every result and how it was graded](docs/BENCHMARK.md)
+
 ## FAQ
 
 ### What is OpenPhoneUse?
@@ -159,6 +181,9 @@ No. OpenPhoneUse runs on the phone by itself. You turn on one Android accessibil
 
 ### How much does OpenPhoneUse cost?
 The app is free. The AI is paid to the provider you choose: a ChatGPT sign-in uses your plan's usage, and an API key is billed for what you use. [Models and cost](docs/MODELS.md)
+
+### Can ChatGPT control my Android phone?
+With OpenPhoneUse, yes. Sign in with your ChatGPT plan, and a GPT model taps, types and scrolls in the apps on your phone. OpenPhoneUse is an independent app, not made by OpenAI, and it also works with Claude, Gemini and Grok.
 
 ### Which apps can it use?
 Almost every app, including games and maps. It does not operate apps that block screen capture, such as some banking, ticketing and payment apps. It tells you to do that part yourself.
@@ -173,9 +198,9 @@ Neither. OpenPhoneUse is for Android 11 and newer, and you install it from GitHu
 <summary><b>More questions</b></summary>
 
 ### What is an AI phone agent?
-An AI phone agent is an AI that completes tasks on a smartphone by using its apps the way a person does. It looks at the screen, decides what to tap or type, checks the result and repeats until the task is done. It is also called a mobile use agent or phone use agent.
+An AI phone agent is an AI that completes tasks on a smartphone by using its apps the way a person does. It looks at the screen, decides what to tap or type, checks the result and repeats until the task is done. It is also called a mobile use agent or phone use agent, and it is the phone version of a computer use agent.
 
-### Is there an open-source AI agent that can use my Android phone?
+### Is there a free, open-source AI agent that can control my Android phone?
 Yes. OpenPhoneUse is an open-source (MIT) Android app that operates the apps on your own phone, and you choose the AI model it runs on. It works on the phone's screen, so the phone has to be on, and it has no phone number of its own for calls.
 
 ### What is Skydive in OpenPhoneUse?
@@ -189,6 +214,9 @@ It works on the screen in front of you, not hidden in the background. With split
 
 ### How fast is OpenPhoneUse?
 It depends on the task, the AI model and the phone. Each step waits for the model, so a task that moves through several apps takes longer than changing one setting. Our test results, with the date, build, device and model of each run, are in the [benchmark](docs/BENCHMARK.md).
+
+### Is OpenPhoneUse related to OpenPhone?
+No. OpenPhone, the business phone service, and other projects with that name are unrelated to OpenPhoneUse.
 
 ### Which languages does it support?
 The app's menus are in English and Korean. You can ask in your own language, and the agent is told to answer in it.

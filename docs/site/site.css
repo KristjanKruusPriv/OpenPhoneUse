@@ -94,8 +94,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .langs summary .i { width: 18px; height: 18px; stroke-width: 1.7; }
 #order {
   box-sizing: content-box; justify-self: center; display: block; cursor: pointer;
-  width: clamp(216px, 30svh, 308px); height: auto; aspect-ratio: 9 / 20;
-  margin: 7px; border-radius: 12% / 5.4%; background: #fff;
+  width: clamp(216px, 30svh, 308px); height: auto; aspect-ratio: 1 / 2;
+  margin: 7px; border-radius: 12% / 6%; background: #fff;
   box-shadow: 0 0 0 7px var(--bezel), 0 0 0 8.5px #87898e, 0 22px 32px -14px #17192833;
 }
 .demo-controls { display: flex; align-items: center; gap: 14px; width: min(100%, 360px); margin-top: 36px; }
@@ -278,7 +278,7 @@ footer p { flex-basis: 100%; color: var(--sub); font-size: 14px; }
   .risks ul { grid-template-columns: minmax(0, 1fr); gap: 22px; }
 }
 @media (max-width: 640px) {
-  :root { --r: 18px; }
+  :root { --r: 18px; --space: 56px; }
   body { font-size: 16px; }
   .wrap { width: calc(100% - 40px); }
   .top { height: 60px; padding: 0 12px 0 16px; gap: 4px; }
