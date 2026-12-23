@@ -15,7 +15,9 @@ internal object NodeMatch {
     /**
      * A form can reuse the same row between the screen read and SET_TEXT. Check the label and the
      * original contents independently: even the exact hint can now be someone's entered text.
-     * A compact field can lose its placeholder as it opens, or move focus to another empty editor.
+     *
+     * After a tap ([expanding]) the focused editor can have another id, lose its placeholder or start empty.
+     * A conflicting label still means a different field, even when the editors overlap.
      */
     fun editor(
         expected: UiNode, viewId: String?, hint: String?, description: String?, text: String?,
@@ -23,10 +25,13 @@ internal object NodeMatch {
     ): Boolean {
         val original = if (expected.showingHint) "" else expected.text.orEmpty()
         val current = if (showingHint) "" else text.orEmpty()
-        if (current != original) return false
         val newHint = hint ?: text.takeIf { showingHint }
-        if (expanding && original.isEmpty()) return compatibleLabel(expected, newHint, description)
-        return viewId == expected.viewId && newHint == expected.editorHint && description == expected.contentDescription
+        if (expanding) {
+            return (current.isEmpty() || current == original) &&
+                compatibleLabel(expected, newHint, description)
+        }
+        return current == original && viewId == expected.viewId && newHint == expected.editorHint &&
+            description == expected.contentDescription
     }
 
     private val UiNode.editorHint get() = hint ?: text.takeIf { showingHint }

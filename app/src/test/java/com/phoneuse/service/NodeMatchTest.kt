@@ -72,6 +72,22 @@ class NodeMatchTest {
         assertFalse(NodeMatch.editor(destination, "expanded", "Destination", null, "Paris", false, expanding = true))
     }
 
+    @Test fun aFilledFieldCanAlsoExpandOrClearItselfWhenTapped() {
+        val filled = destination.copy(text = "Paris", showingHint = false)
+        fun match(viewId: String, hint: String?, text: String, showingHint: Boolean = false) =
+            NodeMatch.editor(filled, viewId, hint, null, text, showingHint, expanding = true)
+        assertTrue(match("expanded", "Destination", "Paris"))
+        assertTrue(match("row", null, "Paris"))
+        assertTrue(match("row", "Destination", ""))
+        assertTrue(match("row", "Destination", "Destination", showingHint = true))
+        assertFalse(match("row", "Destination", "Rome"))
+        assertFalse(match("expanded", "Origin", "Paris"))
+        assertFalse(match("row", "Origin", ""))
+        // Without a tap the same field must still hold the same text.
+        assertFalse(NodeMatch.editor(filled, "expanded", "Destination", null, "Paris", false))
+        assertFalse(NodeMatch.editor(filled, "row", "Destination", null, "", false))
+    }
+
     @Test fun pathNodeThatMovedIsStillTheSameElement() {
         // The keyboard pushed it up: same class, id and text.
         assertTrue(NodeMatch.atPath(button, "android.widget.Button", "com.app:id/send", "보내기", null, Bounds(800, 1200, 1000, 1300)))
