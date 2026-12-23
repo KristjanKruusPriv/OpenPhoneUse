@@ -13,6 +13,27 @@ internal object NodeMatch {
     const val SIZE_SLACK = 8
 
     /**
+     * A form can reuse the same row between the screen read and SET_TEXT. Check the label and the
+     * original contents independently: even the exact hint can now be someone's entered text.
+     * A compact field can lose its placeholder as it opens, or move focus to another empty editor.
+     */
+    fun editor(
+        expected: UiNode, viewId: String?, hint: String?, description: String?, text: String?,
+        showingHint: Boolean, expanding: Boolean = false,
+    ): Boolean {
+        val original = if (expected.showingHint) "" else expected.text.orEmpty()
+        val current = if (showingHint) "" else text.orEmpty()
+        if (current != original) return false
+        val oldHint = expected.hint ?: expected.text.takeIf { expected.showingHint }
+        val newHint = hint ?: text.takeIf { showingHint }
+        if (expanding && original.isEmpty()) {
+            fun conflicts(old: String?, new: String?) = !old.isNullOrEmpty() && !new.isNullOrEmpty() && old != new
+            return !conflicts(oldHint, newHint) && !conflicts(expected.contentDescription, description)
+        }
+        return viewId == expected.viewId && newHint == oldHint && description == expected.contentDescription
+    }
+
+    /**
      * The node at the element's child path: the same class, and either the same bounds or (it moved: a keyboard
      * resize, an animated sheet) the same id and text.
      */

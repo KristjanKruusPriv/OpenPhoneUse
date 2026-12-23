@@ -10,6 +10,48 @@ class NodeMatchTest {
     private val button = UiNode(
         1, listOf(0, 2), "android.widget.Button", "보내기", null, null, "com.app:id/send", Bounds(800, 2000, 1000, 2100),
     )
+    private val destination = UiNode(
+        1, listOf(0, 1), "android.widget.EditText", "Destination", null, "Destination", "row",
+        Bounds(0, 100, 600, 180), editable = true, showingHint = true,
+    )
+
+    @Test fun aReusedRowCanMatchThePathButNoLongerBeTheSelectedEditor() {
+        for (id in listOf(null, "row")) {
+            val field = destination.copy(viewId = id)
+            assertTrue(NodeMatch.atPath(field, field.className, id, "Paris", null, field.bounds))
+            assertFalse(NodeMatch.editor(field, id, "Origin", null, "Paris", false))
+            assertFalse(NodeMatch.editor(field, id, "Origin", null, "Origin", true))
+            assertFalse(NodeMatch.editor(field, id, "Destination", null, "Paris", false))
+            assertTrue(NodeMatch.editor(field, id, "Destination", null, "Destination", true))
+        }
+    }
+
+    @Test fun typingThePlaceholderIsAnEditEvenWhenTheVisibleTextIsUnchanged() {
+        assertFalse(NodeMatch.editor(destination, "row", "Destination", null, "Destination", false))
+        val filled = destination.copy(showingHint = false)
+        assertTrue(NodeMatch.editor(filled, "row", "Destination", null, "Destination", false))
+        assertFalse(NodeMatch.editor(filled, "row", "Destination", null, "Destination", true))
+    }
+
+    @Test fun aDescriptionCanBeTheOnlyLabel() {
+        val field = destination.copy(text = null, hint = null, showingHint = false, contentDescription = "Destination")
+        assertTrue(NodeMatch.editor(field, "row", null, "Destination", "", false))
+        assertFalse(NodeMatch.editor(field, "row", null, "Origin", "", false))
+    }
+
+    @Test fun aDiscardedWriteCanLeaveAnEmptyEditorWithoutItsPlaceholder() {
+        assertTrue(NodeMatch.editor(destination, "row", null, null, "", false, expanding = true))
+        assertFalse(NodeMatch.editor(destination, "row", "Origin", null, "", false, expanding = true))
+        assertFalse(NodeMatch.editor(destination, "row", "Destination", null, "Destination", false, expanding = true))
+    }
+
+    @Test fun aRefusedWriteCanOpenAnotherEmptyEditorButCannotOverwriteADraft() {
+        assertFalse(NodeMatch.editor(destination, "expanded", "Destination", null, "", false))
+        assertTrue(NodeMatch.editor(destination, "expanded", "Destination", null, "", false, expanding = true))
+        assertTrue(NodeMatch.editor(destination, "expanded", null, null, "", false, expanding = true))
+        assertFalse(NodeMatch.editor(destination, "expanded", "Origin", null, "", false, expanding = true))
+        assertFalse(NodeMatch.editor(destination, "expanded", "Destination", null, "Paris", false, expanding = true))
+    }
 
     @Test fun pathNodeThatMovedIsStillTheSameElement() {
         // The keyboard pushed it up: same class, id and text.

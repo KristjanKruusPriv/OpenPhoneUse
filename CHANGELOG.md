@@ -6,6 +6,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ### Fixed
 
+- If a form replaced a field just before typing, OpenPhoneUse could overwrite the new field. It now rechecks the field and its contents before writing.
 - Drafts could disappear when a compact text field expanded. OpenPhoneUse now checks the text and retries once in the focused editor.
 - When two fields on the screen share a hint, such as two "City" fields, a saved route could type into the wrong one and report success. The app now skips saving an ambiguous route or stops replay before typing. (#72)
 
