@@ -24,13 +24,22 @@ internal object NodeMatch {
         val original = if (expected.showingHint) "" else expected.text.orEmpty()
         val current = if (showingHint) "" else text.orEmpty()
         if (current != original) return false
-        val oldHint = expected.hint ?: expected.text.takeIf { expected.showingHint }
         val newHint = hint ?: text.takeIf { showingHint }
-        if (expanding && original.isEmpty()) {
-            fun conflicts(old: String?, new: String?) = !old.isNullOrEmpty() && !new.isNullOrEmpty() && old != new
-            return !conflicts(oldHint, newHint) && !conflicts(expected.contentDescription, description)
-        }
-        return viewId == expected.viewId && newHint == oldHint && description == expected.contentDescription
+        if (expanding && original.isEmpty()) return compatibleLabel(expected, newHint, description)
+        return viewId == expected.viewId && newHint == expected.editorHint && description == expected.contentDescription
+    }
+
+    private val UiNode.editorHint get() = hint ?: text.takeIf { showingHint }
+
+    /** A placeholder may vanish on focus, or move between the hint and the content description. */
+    fun compatibleLabel(expected: UiNode, hint: String?, description: String?): Boolean {
+        val oldHint = expected.editorHint
+        val oldDescription = expected.contentDescription
+        fun conflicts(old: String?, new: String?) = !old.isNullOrEmpty() && !new.isNullOrEmpty() && old != new
+        if (conflicts(oldHint, hint) || conflicts(oldDescription, description)) return false
+        if (oldDescription.isNullOrEmpty() && hint.isNullOrEmpty()) return !conflicts(oldHint, description)
+        if (oldHint.isNullOrEmpty() && description.isNullOrEmpty()) return !conflicts(oldDescription, hint)
+        return true
     }
 
     /**

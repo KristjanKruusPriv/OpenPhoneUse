@@ -484,7 +484,12 @@ class AccessibilityDeviceController(
         if (!node.focused && node.showingHint &&
             node.viewId != null && text.isNotEmpty() && !live.isFocused && live.isShowingHintText
         ) {
-            fun matches(field: AccessibilityNodeInfo) = usable(field) && field.viewIdResourceName == node.viewId
+            // A nonempty value can be a formatted draft or the contents of a replacement field.
+            fun matches(field: AccessibilityNodeInfo) = usable(field) && field.viewIdResourceName == node.viewId &&
+                NodeMatch.compatibleLabel(
+                    node, field.hintText?.toString() ?: field.text?.toString()?.takeIf { field.isShowingHintText },
+                    field.contentDescription?.toString(),
+                )
             fun empty(field: AccessibilityNodeInfo) = field.isShowingHintText || field.text.isNullOrEmpty()
             val point = node.uncovered ?: node.bounds
             setHintedText(
@@ -493,8 +498,7 @@ class AccessibilityDeviceController(
                 read = {
                     when {
                         !it.refresh() || !matches(it) || (it !== live && !it.isFocused) -> null
-                        // An empty editor can be retried only if it still belongs to this field.
-                        empty(it) -> if (unchanged(it, expanding = true)) "" else null
+                        it.isShowingHintText -> ""
                         else -> it.text?.toString().orEmpty()
                     }
                 },
@@ -502,7 +506,6 @@ class AccessibilityDeviceController(
                 open = {
                     val bounds = Rect()
                     if (!live.refresh() || !matches(live)) return@setHintedText false
-                    if (empty(live) && !unchanged(live, expanding = true)) return@setHintedText false
                     if (!empty(live) && (live.isFocusable || live.isFocused || live.text?.toString() != text)) return@setHintedText false
                     live.getBoundsInScreen(bounds)
                     bounds.contains(point.centerX, point.centerY) &&

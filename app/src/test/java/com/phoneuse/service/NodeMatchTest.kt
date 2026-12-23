@@ -39,6 +39,25 @@ class NodeMatchTest {
         assertFalse(NodeMatch.editor(field, "row", null, "Origin", "", false))
     }
 
+    @Test fun anExpandedEditorCanExposeTheSameHintAsADescription() {
+        assertTrue(NodeMatch.editor(destination, "expanded", null, "Destination", "", false, expanding = true))
+        assertFalse(NodeMatch.editor(destination, "expanded", null, "Origin", "", false, expanding = true))
+    }
+
+    @Test fun anExpandedEditorCanExposeTheSameDescriptionAsAHint() {
+        val field = destination.copy(text = null, hint = null, showingHint = false, contentDescription = "Destination")
+        assertTrue(NodeMatch.editor(field, "row", "Destination", null, "", false, expanding = true))
+        assertFalse(NodeMatch.editor(field, "row", "Origin", null, "", false, expanding = true))
+    }
+
+    @Test fun verificationAllowsALostHintButNotAChangedLabel() {
+        val field = destination.copy(contentDescription = "City")
+        assertTrue(NodeMatch.compatibleLabel(field, null, "City"))
+        assertTrue(NodeMatch.compatibleLabel(field, "Destination", null))
+        assertFalse(NodeMatch.compatibleLabel(field, "Origin", "City"))
+        assertFalse(NodeMatch.compatibleLabel(field, "Destination", "Country"))
+    }
+
     @Test fun aDiscardedWriteCanLeaveAnEmptyEditorWithoutItsPlaceholder() {
         assertTrue(NodeMatch.editor(destination, "row", null, null, "", false, expanding = true))
         assertFalse(NodeMatch.editor(destination, "row", "Origin", null, "", false, expanding = true))
