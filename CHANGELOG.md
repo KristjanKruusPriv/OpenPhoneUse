@@ -8,6 +8,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 - Drafts could disappear when a compact text field expanded. OpenPhoneUse now checks the text and retries once in the focused editor.
 - When two fields on the screen share a hint, such as two "City" fields, a saved route could type into the wrong one and report success. The app now skips saving an ambiguous route or stops replay before typing. (#72)
+- Benchmark judge packets and comparison reports left out why the runner stopped a task, so a stalled run looked like a finished one that scored zero. Both now show `stalled`, `capped` or `env-crash`. (#98)
 
 ## [1.0.0-beta.1] - 2026-12-20
 
