@@ -6,6 +6,7 @@
 <title>OpenPhoneUse｜スマホを操作するオープンソースの AI エージェント（モバイルユース）</title>
 <meta name="description" content="OpenPhoneUse は、AI が Android スマホの画面を読み取り、タップや入力を代わりに行うオープンソースのモバイルユース（スマホ AI エージェント）アプリです。PC・root・ADB 不要、無料。">
 <link rel="canonical" href="https://joungminsung.github.io/OpenPhoneUse/ja/">
+<meta name="google-site-verification" content="_p9kGngFzWdKBMV1y0fxH11ZJVqcn0Q6C0E1cItuTJQ">
 <link rel="alternate" hreflang="en" href="https://joungminsung.github.io/OpenPhoneUse/">
 <link rel="alternate" hreflang="ko" href="https://joungminsung.github.io/OpenPhoneUse/ko/">
 <link rel="alternate" hreflang="ja" href="https://joungminsung.github.io/OpenPhoneUse/ja/">
@@ -46,7 +47,7 @@
    "name": "OpenPhoneUse｜スマホを操作するオープンソースの AI エージェント（モバイルユース）",
    "description": "OpenPhoneUse は、AI が Android スマホの画面を読み取り、タップや入力を代わりに行うオープンソースのモバイルユース（スマホ AI エージェント）アプリです。PC・root・ADB 不要、無料。",
    "inLanguage": "ja",
-   "dateModified": "2026-12-20",
+   "dateModified": "2026-12-22",
    "about": {
     "@id": "https://joungminsung.github.io/OpenPhoneUse/#app"
    }
@@ -85,9 +86,9 @@
    },
    "image": "https://joungminsung.github.io/OpenPhoneUse/media/icon.png",
    "featureList": [
-    "ユーザー補助のツリーと番号付きスクリーンショットを読み、ほぼすべての Android アプリを操作",
+    "画面の文字とスクリーンショットを読み、ほぼすべての Android アプリを操作",
     "タップ、入力、スクロール、アプリの起動",
-    "支払いとセキュリティ変更の前、指定していない削除と送信の前に確認カード",
+    "支払いやセキュリティ変更と認識した操作の前、指定していない削除と送信の前に確認カード",
     "パスワードは入力せず、あなたに任せる",
     "ChatGPT のプラン、OpenAI API キー、Claude、Grok、Gemini、OpenAI 互換サーバーに対応",
     "時刻・場所・通知・機器・予定で始まるルーティン",
@@ -185,7 +186,7 @@
      "name": "勝手に支払いやメッセージ送信をしませんか？",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "支払いとセキュリティ設定の変更は、必ず確認カードを出して待ちます。メッセージは宛先と本文を自分で指定した場合を除いて先に確認し、削除も自分で選んだ元に戻せる 1 件以外は先に確認します。パスワードは入力せず、あなたに任せます。"
+      "text": "支払いやセキュリティ設定の変更だと認識した操作では、必ず確認カードを出して待ちます。名前を読み取れないボタンなど、認識できない場合もあるので、買い物や銀行のアプリでは見守ってください。メッセージは宛先と本文を自分で指定した場合を除いて先に確認し、削除も自分で選んだ元に戻せる 1 件以外は先に確認します。パスワードは入力せず、あなたに任せます。"
      }
     },
     {
@@ -245,15 +246,15 @@
     <p class="lead">画面を読み取り、アプリを操作するオープンソースのスマホ AI エージェント。<br>PC なしで Android スマホだけで使えます。</p>
     <p class="cta"><a class="btn" href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></svg>APK をダウンロード</a><a class="btn ghost" href="https://github.com/joungminsung/OpenPhoneUse">GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></p>
     <div class="demo-controls" hidden>
-      <button type="button" aria-controls="order" data-play="花の注文デモを見る" data-pause="一時停止" data-replay="もう一度見る">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13L18 12Z"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="4"/></svg><span>花の注文デモを見る</span>
+      <button type="button" aria-controls="order" data-play="寝る前の設定デモを見る" data-pause="一時停止" data-replay="もう一度見る">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13L18 12Z"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="4"/></svg><span>寝る前の設定デモを見る</span>
       </button>
-      <input type="range" min="0" max="17" value="0" step="0.1" aria-label="デモの再生位置">
-      <time>0:17</time>
+      <input type="range" min="0" max="21" value="0" step="0.1" aria-label="デモの再生位置">
+      <time>0:21</time>
     </div>
-    <p class="cap" id="demo-note">1.0.0 Beta 1 のアプリ（英語表示）を Android エミュレーターで録画しました。架空の花屋とデモ用モデルを使っています。</p>
+    <p class="cap" id="demo-note">GPT-6.3 Astra による実際の動作です。待ち時間はカットしており、実際は 45 秒かかりました。Android エミュレーター、1.0.0 Beta 1（英語表示）。</p>
   </div>
-  <video id="order" controls playsinline muted preload="metadata" width="720" height="1600" poster="../site/app/order-en.webp" src="../site/app/order-en.mp4" aria-describedby="demo-note" aria-label="母に花を贈る依頼から、支払いの承認、注文完了まで"></video>
+  <video id="order" controls playsinline muted preload="metadata" width="720" height="1440" poster="../site/app/demo-en.webp" src="../site/app/demo-en.mp4" aria-describedby="demo-note" aria-label="寝る前の設定を頼むと、6:40 のアラームを設定し、サイレントモードとダークモードをオンにして結果を伝える画面録画"></video>
 </section>
 <section class="halt" id="control">
   <div class="wrap">
@@ -283,7 +284,7 @@
       <div class="gatestage" aria-live="polite"><svg class="buddy judge" data-mood="asking" viewBox="0 0 100 100" aria-hidden="true"><g class="tilt"><rect x="88" y="35" width="5.5" height="17.9" rx="2.75" fill="#2436BE"/><rect x="10" y="3" width="80" height="94" rx="32" fill="url(#bd-b)"/><g clip-path="url(#bd-c)"><circle cx="78.8" cy="98.9" r="49.6" fill="url(#bd-w)"/><circle cx="29.2" cy="9.6" r="35.2" fill="url(#bd-l)"/></g><rect x="20" y="19" width="60" height="52.6" rx="21.6" fill="url(#bd-f)"/><g class="look"><g class="eyes"><rect x="32.1" y="33.2" width="9.9" height="24.2" rx="4.95"/><rect x="57.9" y="33.2" width="9.9" height="24.2" rx="4.95"/></g><path class="smile" d="M28.7 50.1Q37.1 30.3 45.5 50.1M54.5 50.1Q62.9 30.3 71.3 50.1"/></g></g></svg>
         <div class="verdict askfirst" data-verdict="pay">
           <div class="confirm"><small class="pay"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/></svg></span>支払いの確認</small><b>支払いにつながる操作です。続けますか？</b><p>「注文を確定」をタップ</p><div class="answer"><button type="button" class="no" data-answer="no">拒否</button><button type="button" class="yes" data-answer="yes">支払いを許可</button></div><div class="said" hidden><b data-yes="ここで注文ボタンを押します。" data-no="実行せずに止まります。"></b><button type="button" data-answer="reset">もう一度</button></div></div>
-          <p class="why">支払いとセキュリティ設定の変更は必ず確認します。オフにはできません。</p></div>
+          <p class="why">支払いやセキュリティ変更だと認識すると必ず確認し、オフにはできません。認識できないこともあるので、見守ってください。</p></div>
         <div class="verdict askfirst" data-verdict="send" hidden>
           <div class="confirm"><small class="send"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 10 14M20.5 3.5 14 20.5 10 14 3.5 10z"/></svg></span>送信の確認</small><b>この内容で送りますか？</b><p>ジミンへ：20 分くらい遅れそう。先に入ってて！</p><div class="answer"><button type="button" class="no" data-answer="no">拒否</button><button type="button" class="yes" data-answer="yes">送信</button></div><div class="said" hidden><b data-yes="表示した内容のまま送ります。" data-no="実行せずに止まります。"></b><button type="button" data-answer="reset">もう一度</button></div></div>
           <p class="why">文面を AI が書いた場合は、宛先と内容を見せてから待ちます。</p></div>
@@ -394,7 +395,7 @@
     <details><summary>料金はかかりますか？</summary><p>アプリは無料で、MIT ライセンスのオープンソースです。AI モデルの利用料は各提供元に支払います。ChatGPT でログインすると契約中のプランの利用枠を使い、API キーはトークン単位で課金されます。</p></details>
     <details><summary>どの AI モデルが使えますか？</summary><p>ChatGPT のプラン、OpenAI API キー、Claude、Gemini、Grok、そして OpenRouter や Ollama などの OpenAI 互換サーバーから自分で選べます。</p></details>
     <details><summary>LINE やショッピングアプリでも使えますか？</summary><p>画面を読み取って操作するので、アプリごとの連携なしにほとんどのアプリを扱えます。ただし成功率はアプリによって違います。画面キャプチャを禁止している一部の銀行・決済・チケットアプリは操作せず、その部分は自分で行うよう伝えます。</p></details>
-    <details><summary>勝手に支払いやメッセージ送信をしませんか？</summary><p>支払いとセキュリティ設定の変更は、必ず確認カードを出して待ちます。メッセージは宛先と本文を自分で指定した場合を除いて先に確認し、削除も自分で選んだ元に戻せる 1 件以外は先に確認します。パスワードは入力せず、あなたに任せます。</p></details>
+    <details><summary>勝手に支払いやメッセージ送信をしませんか？</summary><p>支払いやセキュリティ設定の変更だと認識した操作では、必ず確認カードを出して待ちます。名前を読み取れないボタンなど、認識できない場合もあるので、買い物や銀行のアプリでは見守ってください。メッセージは宛先と本文を自分で指定した場合を除いて先に確認し、削除も自分で選んだ元に戻せる 1 件以外は先に確認します。パスワードは入力せず、あなたに任せます。</p></details>
     <details><summary>画面はサーバーに送られますか？</summary><p>作業に必要な画面の内容は、自分で選んだ AI モデルの提供元にだけ送られます。OpenPhoneUse が運営するサーバーや分析ツールはありません。</p></details>
     <details><summary>ほかのアプリを使っている間、裏でこっそり動かせますか？</summary><p>いいえ。ADB や root の権限がないと、Android はアプリに隠れた画面を与えません。そのため OpenPhoneUse は目の前の画面を操作し、進み具合と停止ボタンを上に表示します。画面分割を使えば、残り半分で別のアプリを使い続けられます。</p></details>
     <details><summary>iPhone でも使えますか？</summary><p>いいえ。Android 11 以降専用です。Samsung Galaxy Z Fold と Android エミュレーターで開発・テストしています。</p></details>

@@ -46,20 +46,19 @@
 
 ## 앱에서는 이렇게 보여요
 
-엄마에게 꽃을 보내 달라고 하면 꽃집을 열고, 결제 전에 멈춰서 물어본 다음, 언제 도착하는지 알려 줘요.
+배민에서 피자를 찾아 달라고 하면 배민을 열고 피자를 누른 다음, 최소주문 없는 메뉴 두 개와 가격을 알려 줘요.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-ko-light.webp"><img src="docs/media/readme/app-demo-ko.webp" alt="OpenPhoneUse 화면 녹화: 요청을 입력하면 에이전트가 꽃집을 열고, 결제 전에 물어보고, 주문한 뒤 결과를 알려 줘요." width="264"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-chat-ko-dark.webp"><img src="docs/media/readme/app-chat-ko-light.webp" alt="채팅에서 끝난 작업: 봄 꽃다발을 주문했고 내일 오전 11시에 도착해요." width="264"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-ko-light.webp"><img src="docs/media/readme/app-demo-ko.webp" alt="OpenPhoneUse 화면 녹화: 요청을 입력하면 배달의민족을 열고 피자를 누르고, 메뉴 두 개와 가격을 찾아 답해요." width="264"></picture>
+  <img src="docs/media/readme/app-chat-ko-light.webp" alt="채팅에서 끝난 작업: 최소주문 없는 피자 메뉴 두 개와 가격 12,000원" width="264">
 </p>
 
-<sub>여기와 다음 섹션의 폰 화면은 에뮬레이터에서 찍은 1.0.0 베타 1의 실제 화면이에요. 꽃집은 지어낸 곳이고 답은 시연용 모델이 했으니, 실제 모델의 속도나 실력을 보여 주는 영상은 아니에요. 이 페이지의 다른 그림은 일러스트예요.</sub>
+<sub>1.0.0 베타 1과 GPT-6.3 Astra로 에뮬레이터에서 실제로 돌린 화면이에요. 기다리는 부분은 잘랐고, 실제로는 21초 걸렸어요. 주문은 하지 않았고, 배달의민족과 제휴한 것은 아니에요. 다음 섹션의 결제 화면은 지어낸 가게이고, 이 페이지의 다른 그림은 일러스트예요.</sub>
 
 ## 결정은 내가 해요
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-confirm-ko-dark.webp"><img src="docs/media/readme/app-confirm-ko-light.webp" alt="결제 전 확인 화면: 거부와 결제 허용 버튼" width="264"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-running-ko-dark.webp"><img src="docs/media/readme/app-running-ko-light.webp" alt="Chrome에서 작업 중인 에이전트와 화면에 떠 있는 중단 버튼" width="264"></picture>
 </p>
 
 - **결제 전에 물어봐요.** 결제나 보안 설정 변경이라고 알아보면 항상 물어보고, 이 확인은 끌 수 없어요. 다만 이름을 읽을 수 없는 버튼처럼 알아보지 못하는 경우가 있으니, 쇼핑 앱과 은행 앱에서는 지켜봐 주세요.
@@ -115,8 +114,6 @@ AI는 실수할 수 있고, 어떤 검사도 모든 것을 잡아내지는 못�
 <!-- RELEASE 1.0.0 -->
 이 페이지는 **1.0.0**을 소개해요. 첫 시험판인 **1.0.0 베타 1**이 사전 배포판으로 나왔어요: [OpenPhoneUse-v1.0.0-beta.1.apk 내려받기](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk) ([체크섬](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256), [릴리스 노트](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)). Skydive와 새 디자인이 들어 있어요. 시험용 버전이라 다듬어지지 않은 부분이 있을 수 있어요.
 
-위쪽 버튼과 QR 코드도 이 베타를 받아요. 이전 정식 버전인 **0.0.10**은 화면이 다르고 Skydive가 없어요: [0.0.10 내려받기](https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk).
-
 <table>
 <tr>
 <td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="OpenPhoneUse APK를 내려받는 QR 코드" width="130"></a></td>
@@ -147,6 +144,31 @@ AI는 실수할 수 있고, 어떤 검사도 모든 것을 잡아내지는 못�
 
 </details>
 
+## 이렇게 동작해요
+
+1. **화면을 읽어요.** 안드로이드 접근성 서비스로 글자와 버튼을 읽고, 스크린샷으로 배치와 아이콘, 지도, 게임 화면까지 봐요.
+2. **다음 동작을 하나 정해요.** 내가 고른 AI가 누르기, 입력, 스크롤, 앱 열기 중에서 골라요.
+3. **확인하고 눌러요.** 누르기 직전에 화면을 다시 읽어요. 결제, 보안 변경, 삭제, 전송으로 보이면 위의 규칙에 따라 먼저 물어봐요.
+4. **끝날 때까지 되풀이하고** 결과를 알려 줘요.
+
+AI 모델을 뺀 나머지는 모두 폰 안에서 돌아가요. [구조 (영어)](docs/ARCHITECTURE.md)
+
+## 다른 방식과 비교
+
+| | OpenPhoneUse | ADB로 조작하는 AI 에이전트 | 매크로 앱 |
+|---|---|---|---|
+| 컴퓨터 없이 동작 | 네 | 아니요, 컴퓨터가 폰을 조작 | 네 |
+| 루트, ADB, Shizuku | 필요 없음 | ADB 필요 | 대부분 필요 없음 |
+| 평소 말투로 시키기 | 네 | 네 | 아니요, 단계를 직접 설정 |
+| 처음 보는 화면 | 처리함 | 처리함 | 정해 둔 규칙만 따름 |
+| 잘 맞는 일 | 내 폰에서 하는 일상적인 일 | 연구, 여러 기기 운용 | 똑같은 일 반복 |
+
+특정 제품이 아니라 방식을 비교한 표예요. Shizuku, 루트, 기본 비서까지 넣은 [자세한 비교 (영어)](docs/ARCHITECTURE.md#compared-with-other-ways-to-automate-android)도 있어요.
+
+## 벤치마크
+
+자체 시험에서 **폰 작업 31개에 100점 만점에 94.5점**을 받았어요. 작업 하나에 걸린 시간은 중앙값 42초예요. 2026년 11월 3일에 1.0.0 이전 빌드와 GPT-6.1 Terra로 안드로이드 에뮬레이터에서 한 번 잰 결과라, 지금 버전은 다를 수 있어요. 가장 약했던 건 지뢰찾기(23점)예요. [모든 결과와 채점 방법 (영어)](docs/BENCHMARK.md)
+
 ## 자주 묻는 질문
 
 ### OpenPhoneUse는 어떤 앱인가요?
@@ -157,6 +179,9 @@ OpenPhoneUse는 AI 에이전트가 안드로이드 폰을 대신 조작하는 �
 
 ### OpenPhoneUse는 얼마인가요?
 앱은 무료예요. AI 사용료는 내가 고른 제공자에게 내요. ChatGPT로 로그인하면 쓰고 있는 요금제의 사용량을 쓰고, API 키는 쓴 만큼 청구돼요. [모델과 비용](docs/MODELS.md)
+
+### ChatGPT로 핸드폰을 조작할 수 있나요?
+네. OpenPhoneUse에 ChatGPT 요금제로 로그인하면 GPT 모델이 폰에 있는 앱을 직접 누르고 입력해요. OpenAI가 만든 앱은 아니고 독립 오픈소스 앱이에요. Claude, Gemini, Grok도 쓸 수 있어요.
 
 ### 어떤 앱에서 쓸 수 있나요?
 게임과 지도를 포함해 거의 모든 앱에서 돼요. 일부 은행, 예매, 결제 앱처럼 화면 캡처를 막는 앱은 조작하지 않고, 그 부분은 직접 해 달라고 알려 줘요.
@@ -171,9 +196,9 @@ OpenPhoneUse는 AI 에이전트가 안드로이드 폰을 대신 조작하는 �
 <summary><b>질문 더 보기</b></summary>
 
 ### AI 폰 에이전트가 뭔가요?
-AI 폰 에이전트는 사람처럼 스마트폰 앱을 써서 일을 끝내는 AI예요. 화면을 보고, 무엇을 누르거나 입력할지 정하고, 결과를 확인하는 과정을 일이 끝날 때까지 되풀이해요. 모바일 유즈(mobile use) 에이전트나 폰 유즈(phone use) 에이전트라고도 해요.
+AI 폰 에이전트는 사람처럼 스마트폰 앱을 써서 일을 끝내는 AI예요. 화면을 보고, 무엇을 누르거나 입력할지 정하고, 결과를 확인하는 과정을 일이 끝날 때까지 되풀이해요. 모바일 유즈(mobile use) 에이전트나 폰 유즈(phone use) 에이전트라고도 하고, 컴퓨터 유즈(computer use)의 폰 버전이라고 보면 돼요.
 
-### 내 안드로이드 폰을 조작하는 오픈소스 AI 에이전트가 있나요?
+### 핸드폰을 대신 조작해 주는 무료 오픈소스 AI가 있나요?
 네. OpenPhoneUse는 내 폰에 있는 앱을 직접 조작하는 오픈소스(MIT) 안드로이드 앱이고, 어떤 AI 모델을 쓸지 고를 수 있어요. 폰 화면에서 일하기 때문에 폰이 켜져 있어야 하고, 통화용 전화번호는 따로 없어요.
 
 ### OpenPhoneUse의 Skydive는 뭔가요?

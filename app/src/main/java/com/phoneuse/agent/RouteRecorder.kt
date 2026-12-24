@@ -32,13 +32,35 @@ class RouteRecorder {
     /** The app the first recorded step acted in; the route opens it before anything else. */
     private var firstPackage: String? = null
 
-    /** A control a step used: the replay acts only where all of it matches again, and never [inDialog]. */
-    data class Control(val app: String?, val view: String?, val inDialog: Boolean) {
+    /** The control a step used, on the screen where the executor found it. */
+    data class Control(
+        val app: String?, val view: String?, val inDialog: Boolean,
+        val ambiguousHint: Boolean = false, val labeledByValue: Boolean = false,
+    ) {
+        val canReplay: Boolean get() = !inDialog && !ambiguousHint && !labeledByValue
+
         companion object {
             fun of(screen: CompressedScreen, index: Int): Control {
                 val node = screen.elements.getValue(index)
                 val dialogButton = node.viewId?.startsWith("android:id/button") == true
-                return Control(screen.packageName, node.viewId, dialogButton || node.windowId in screen.dialogWindows)
+                val inDialog = dialogButton || node.windowId in screen.dialogWindows
+                val ambiguousHint = node.editable && sharesHint(screen, index)
+                // A filled field's label is its value, which can move to a different field. Android can also
+                // expose an empty field's hint as text.
+                val labeledByValue = node.editable && !node.showingHint && !node.text.isNullOrBlank()
+                return Control(screen.packageName, node.viewId, inDialog, ambiguousHint, labeledByValue)
+            }
+
+            private fun sharesHint(screen: CompressedScreen, index: Int): Boolean {
+                // Filled fields show their values. Another hint can match the visible label, or both fields
+                // can share a hidden hint and swap values between runs (#72).
+                val label = ToolExecutor.labelKey(screen.fullLabels[index].orEmpty())
+                val hint = ToolExecutor.labelKey(screen.elements.getValue(index).hint.orEmpty())
+                return screen.elements.any { (i, other) ->
+                    if (i == index || !other.editable || other.hint.isNullOrBlank()) return@any false
+                    val key = ToolExecutor.labelKey(other.hint)
+                    key == label || key == hint
+                }
             }
         }
     }
@@ -92,14 +114,15 @@ class RouteRecorder {
         var named: String? = (args["target"] as? JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
         fun int(key: String) = (args[key] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toInt()
         var control = resolved
-        var index = int("index")
+        var index = try { args.int("index") } catch (_: ArgException) { broken = true; return }
         if (index == null && named == null && tool in setOf("tap", "long_press")) {
             val x = int("x")
             val y = int("y")
             if (x != null && y != null) index = before?.elementAtShown(x, y)
         }
         if (index != null && before != null && index in before.elements) control = control ?: Control.of(before, index)
-        if (index != null && named == null) {
+        // The executor uses an explicit index even when the batch also supplied a target.
+        if (index != null) {
             named = labelOf(index, before) ?: run { broken = true; return }
         }
         if (named != null && !safeLabel(named)) { broken = true; return }
@@ -107,7 +130,7 @@ class RouteRecorder {
         if (named != null) {
             kept["target"] = JsonPrimitive(named)
             if (!replayed) {
-                if (control == null || control.inDialog) { broken = true; return }
+                if (control == null || !control.canReplay) { broken = true; return }
                 kept[APP] = JsonPrimitive(control.app)
                 control.view?.let { kept[VIEW] = JsonPrimitive(it) }
             }
@@ -151,13 +174,11 @@ class RouteRecorder {
      */
     private fun labelOf(index: Int, before: CompressedScreen?): String? {
         val screen = before ?: return null
-        val node = screen.elements[index]
-        val label = if (node?.editable == true) node.hint?.trim() else screen.fullLabels[index]?.trim()
+        val node = screen.elements[index] ?: return null
+        val label = if (node.editable) node.hint?.trim() else screen.fullLabels[index]?.trim()
         if (label.isNullOrEmpty()) return null
-        // Unique as a replay compares labels (ToolExecutor.labelKey), not only as written (#63).
-        val key = ToolExecutor.labelKey(label)
-        if (screen.fullLabels.values.count { ToolExecutor.labelKey(it) == key } != 1) return null
-        return label
+        // A filled field's hint can be the unique visible label of a different field (#72).
+        return label.takeIf { ToolExecutor.findLabel(it, screen, exact = true) == index }
     }
 
     /**

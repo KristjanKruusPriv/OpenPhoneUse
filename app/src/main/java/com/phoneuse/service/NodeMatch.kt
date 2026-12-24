@@ -13,6 +13,41 @@ internal object NodeMatch {
     const val SIZE_SLACK = 8
 
     /**
+     * A form can reuse the same row between the screen read and SET_TEXT. Check the label and the
+     * original contents independently: even the exact hint can now be someone's entered text.
+     *
+     * After a tap ([expanding]) the focused editor can have another id, lose its placeholder or start empty.
+     * A conflicting label still means a different field, even when the editors overlap.
+     */
+    fun editor(
+        expected: UiNode, viewId: String?, hint: String?, description: String?, text: String?,
+        showingHint: Boolean, expanding: Boolean = false,
+    ): Boolean {
+        val original = if (expected.showingHint) "" else expected.text.orEmpty()
+        val current = if (showingHint) "" else text.orEmpty()
+        val newHint = hint ?: text.takeIf { showingHint }
+        if (expanding) {
+            return (current.isEmpty() || current == original) &&
+                compatibleLabel(expected, newHint, description)
+        }
+        return current == original && viewId == expected.viewId && newHint == expected.editorHint &&
+            description == expected.contentDescription
+    }
+
+    private val UiNode.editorHint get() = hint ?: text.takeIf { showingHint }
+
+    /** A placeholder may vanish on focus, or move between the hint and the content description. */
+    fun compatibleLabel(expected: UiNode, hint: String?, description: String?): Boolean {
+        val oldHint = expected.editorHint
+        val oldDescription = expected.contentDescription
+        fun conflicts(old: String?, new: String?) = !old.isNullOrEmpty() && !new.isNullOrEmpty() && old != new
+        if (conflicts(oldHint, hint) || conflicts(oldDescription, description)) return false
+        if (oldDescription.isNullOrEmpty() && hint.isNullOrEmpty()) return !conflicts(oldHint, description)
+        if (oldHint.isNullOrEmpty() && description.isNullOrEmpty()) return !conflicts(oldDescription, hint)
+        return true
+    }
+
+    /**
      * The node at the element's child path: the same class, and either the same bounds or (it moved: a keyboard
      * resize, an animated sheet) the same id and text.
      */

@@ -46,20 +46,19 @@
 
 ## 看看真实的应用
 
-让它给妈妈订花，它会打开花店，在付款前停下来问你，然后告诉你什么时候送到。
+让它做好睡前设置，它会设好闹钟，打开勿扰和深色模式，确认闹钟仍会响，然后告诉你结果。
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-en-light.webp"><img src="docs/media/readme/app-demo-en.webp" alt="OpenPhoneUse 的屏幕录像：输入要求后，智能体打开花店，付款前先询问，下单后汇报结果。" width="264"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-chat-en-dark.webp"><img src="docs/media/readme/app-chat-en-light.webp" alt="聊天中已完成的任务：春日花束已下单，明天上午 11 点送达。" width="264"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-en-light.webp"><img src="docs/media/readme/app-demo-en.webp" alt="OpenPhoneUse 的屏幕录像：收到睡前设置的请求后，设好 6:40 的闹钟，打开勿扰和深色模式，然后汇报结果。" width="264"></picture>
+  <img src="docs/media/readme/app-chat-en-light.webp" alt="聊天中已完成的任务：深色模式和勿扰已打开，闹钟设为早上 6:40。" width="264">
 </p>
 
-<sub>这里和下一节的手机画面，都是在模拟器上截取的 1.0.0 Beta 1 真实界面（应用界面只有英文和韩文，这里显示英文）。花店是虚构的，回答来自演示用模型，因此不能说明真实模型的速度或能力。本页其他图片是插画。</sub>
+<sub>这是 1.0.0 Beta 1 搭配 GPT-6.3 Astra 在 Android 模拟器上的真实运行（应用界面只有英文和韩文，这里显示英文）。剪掉了等待部分，实际用时 45 秒。下一节的付款界面是虚构的商店，本页其他图片是插画。</sub>
 
 ## 决定权始终在你
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-confirm-en-dark.webp"><img src="docs/media/readme/app-confirm-en-light.webp" alt="付款前的确认界面：拒绝（Deny）和允许付款（Allow payment）按钮" width="264"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/app-running-en-dark.webp"><img src="docs/media/readme/app-running-en-light.webp" alt="智能体在 Chrome 中操作，屏幕上显示停止（Stop）按钮" width="264"></picture>
 </p>
 
 - **付款之前先问你。** 只要识别出是付款或更改安全设置，它每次都会问，而且这项确认无法关闭。但它也可能识别不出来，例如按钮没有可读取的名称，所以在购物和银行应用中请看着它操作。
@@ -115,8 +114,6 @@ AI 仍然可能出错，任何检查都无法做到万无一失。在重要账�
 <!-- RELEASE 1.0.0 -->
 本页介绍的是 **1.0.0**。它的第一个测试版 **1.0.0 Beta 1** 已作为预发布版发布：[下载 OpenPhoneUse-v1.0.0-beta.1.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk)（[校验和](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256)、[发布说明](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)）。它带有 Skydive 和新设计。这是测试版本，可能还有不完善的地方。
 
-顶部按钮和二维码下载的也是这个测试版。之前的稳定版 **0.0.10** 界面不同，也没有 Skydive：[下载 0.0.10](https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk)。
-
 <table>
 <tr>
 <td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="下载 OpenPhoneUse APK 的二维码" width="130"></a></td>
@@ -147,6 +144,31 @@ AI 仍然可能出错，任何检查都无法做到万无一失。在重要账�
 
 </details>
 
+## 工作原理
+
+1. **读屏幕。** 通过 Android 无障碍服务读取文字和按钮，再用截图看布局、图标、地图和游戏画面。
+2. **决定下一步。** 你选择的 AI 从点按、输入、滑动、打开应用中选一个动作。
+3. **先核对，再操作。** 动手前会重新读取当前屏幕。如果看起来是付款、安全设置更改、删除或发送，就按上面的规则决定是否先问你。
+4. **重复直到完成**，然后告诉你结果。
+
+除 AI 模型外，一切都在手机上运行。[架构（英文）](docs/ARCHITECTURE.md)
+
+## 与其他方式的比较
+
+| | OpenPhoneUse | 通过 ADB 操作的 AI 智能体 | 宏应用 |
+|---|---|---|---|
+| 不用电脑 | 是 | 否，由电脑操作手机 | 是 |
+| root、ADB 或 Shizuku | 不需要 | 需要 ADB | 大多数操作不需要 |
+| 用日常语言下达任务 | 可以 | 可以 | 不行，要自己设置每一步 |
+| 没见过的界面 | 能处理 | 能处理 | 只按固定规则执行 |
+| 适合 | 自己手机上的日常事务 | 研究、管理多台设备 | 反复做同一件事 |
+
+这张表比较的是方式，不是具体产品。[更详细的比较（英文）](docs/ARCHITECTURE.md#compared-with-other-ways-to-automate-android)还包括 Shizuku、root 和系统自带助手。
+
+## 基准测试
+
+在我们自己的测试中，OpenPhoneUse 在 **31 项手机任务上得了 94.5 分（满分 100）**，每项任务用时中位数为 42 秒。这是 2026 年 11 月 3 日用 1.0.0 之前的版本和 GPT-6.1 Terra 在 Android 模拟器上跑的一次结果，当前版本可能不同。得分最低的是扫雷（23 分）。[全部结果和评分方法（英文）](docs/BENCHMARK.md)
+
 ## 常见问题
 
 ### OpenPhoneUse 是什么？
@@ -157,6 +179,9 @@ OpenPhoneUse 是一款免费开源的 Android 应用，让 AI 智能体替你操
 
 ### OpenPhoneUse 多少钱？
 应用免费。AI 费用付给你选择的提供商：用 ChatGPT 登录会消耗套餐用量，API 密钥则按用量计费。[模型与费用](docs/MODELS.md)
+
+### 可以用 ChatGPT 操作 Android 手机吗？
+可以。用 ChatGPT 套餐登录 OpenPhoneUse 后，GPT 模型会直接在你手机的应用里点按和输入。OpenPhoneUse 不是 OpenAI 的产品，而是独立的开源应用，也支持 Claude、Gemini 和 Grok。
 
 ### 它能操作哪些应用？
 几乎所有应用都可以，包括游戏和地图。部分银行、票务和支付应用禁止截屏，它不会操作这些应用，而会告诉你这一步需要自己完成。
