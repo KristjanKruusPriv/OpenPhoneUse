@@ -83,6 +83,29 @@ CI runs these same two tasks with JDK 17. On Windows, use `gradlew.bat` in `cmd`
 
 The repository is `github.com/joungminsung/OpenPhoneUse` and the Android package id is `com.phoneuse`, so source lives under `app/src/main/java/com/phoneuse/`.
 
+### Compact development build
+
+Use `./gradlew assembleDebug -PcompactDev=true` to try a smaller build on a memory-constrained device. Use `./gradlew assembleDebug -PcompactDev=false` for the regular debug build (the default). Both write the same APK path and use the same development app ID and signing key.
+
+Compact builds enable R8 optimization and minification, shrink resources and package uncompressed DEX for direct mapping. They are **non-debuggable**. Use the regular build to attach a debugger. Keep the matching `app/build/outputs/mapping/debug/mapping.txt` to retrace compact stack traces.
+
+On a Xiaomi 23076RN8DY running Android 15, the following process memory measurements used the same revision and a temporary `.bench88` application ID suffix for both builds to isolate them from the installed app. Each build was installed fresh, with notifications declined, no sign-in and no accessibility service enabled for the test package. After one warm-up, each sample used a separate cold start of the signed-out main activity.
+
+| Build | Five TOTAL PSS samples (KiB) | Median (MiB) |
+| --- | --- | ---: |
+| Regular | 262682, 262008, 262381, 262246, 261947 | 256.1 |
+| Compact | 101121, 103512, 103564, 104059, 103846 | 101.1 |
+
+To repeat on a test install, substitute its package ID below. Check that each launch reports `COLD` and the main activity stays in focus. This measures idle foreground memory 10 seconds after launch. It does not measure active routine memory or survival under pressure.
+
+```bash
+pkg=com.phoneuse.bench88
+adb shell am force-stop "$pkg"
+adb shell am start -W -n "$pkg/com.phoneuse.ui.MainActivity"
+sleep 10
+adb shell dumpsys meminfo "$pkg" | grep 'TOTAL PSS'
+```
+
 ## Run the tests
 
 ```bash
