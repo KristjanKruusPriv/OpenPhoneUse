@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class ChatCompletionsClient(
     private val endpoint: Endpoint,
-    private val apiKey: String,
+    rawApiKey: String,
     private val options: ModelOptions,
     private val http: OkHttpClient,
     /** The conversation's `x-opencode-session`; null = not an OpenCode gateway, or no id to send. */
@@ -48,6 +48,11 @@ class ChatCompletionsClient(
 
     /** [baseUrl] ends with a slash; `chat/completions` and `models` are relative to it. */
     data class Endpoint(val baseUrl: String, val unauthorizedMessage: String)
+
+    // A key pasted from a web page or PDF can carry spaces, line breaks or zero-width
+    // characters inside it; trim() at save time leaves those, and the header then holds
+    // a key no server accepts (#45). No real key contains whitespace, so drop it all.
+    private val apiKey: String = cleanKey(rawApiKey)
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -371,6 +376,9 @@ class ChatCompletionsClient(
     private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 
     companion object {
+        /** [raw] with every whitespace and zero-width character removed; see the constructor. */
+        internal fun cleanKey(raw: String): String = raw.filterNot { it.isWhitespace() || it in "\u200B\u200C\u200D\uFEFF" }
+
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
         private const val ERROR_BODY_LIMIT = 500
 
@@ -381,7 +389,8 @@ class ChatCompletionsClient(
         private val noStreamOptions: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
         /** The ids a [Endpoint] lists at `GET models`, "models/" prefix removed. Blocking. */
-        fun listModels(endpoint: Endpoint, apiKey: String, http: OkHttpClient): List<String> {
+        fun listModels(endpoint: Endpoint, rawApiKey: String, http: OkHttpClient): List<String> {
+            val apiKey = cleanKey(rawApiKey)
             val request = Request.Builder()
                 .url(endpoint.baseUrl + "models")
                 .apply { if (apiKey.isNotBlank()) header("Authorization", "Bearer $apiKey") }

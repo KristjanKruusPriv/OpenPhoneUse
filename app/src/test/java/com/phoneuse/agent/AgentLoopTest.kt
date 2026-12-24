@@ -294,6 +294,52 @@ class AgentLoopTest {
         assertEquals(null, events.filterIsInstance<AgentEvent.DeviceTaskDone>().singleOrNull()?.route)
     }
 
+    @Test fun routeMustNotTypeIntoTheOtherCityField() = runTest {
+        // The only visible "City" belongs to the first field, not the one we edited.
+        assertEquals(null, replaySecondCity("", "Paris"))
+        // Here it belongs to the one we edited, but to the other one once their values change.
+        assertEquals(null, replaySecondCity("Paris", ""))
+        // Even with distinct hints, the first field's value can be the only visible "City".
+        assertEquals(null, replaySecondCity("City", "Paris", firstHint = "Country"))
+    }
+
+    @Test fun routeCanTypeWhenTheHintIdentifiesTheEditedField() = runTest {
+        assertEquals(listOf(200), replaySecondCity("France", "", firstHint = "Country"))
+    }
+
+    private suspend fun replaySecondCity(first: String, second: String, firstHint: String = "City"): List<Int>? {
+        fun textField(y: Int, value: String, hint: String) = button(value, y).copy(
+            className = "android.widget.EditText", editable = true, hint = hint,
+        )
+        val page = snap.copy(roots = listOf(textField(100, first, firstHint), textField(200, second, "City")))
+        fun device() = FakeDeviceController(listOf(page)).apply {
+            snapshotHook = {
+                page.copy(roots = page.roots.map { node ->
+                    if (node in setTextNodes) node.copy(text = "London") else node
+                })
+            }
+        }
+
+        val task = "Replace the second city with London"
+        val routes = com.phoneuse.memory.InMemoryAppRouteStore()
+        val original = device()
+        val open = call("open_app", """{"package":"com.app"}""")
+        val fill = call("type_text", """{"index":2,"text":"London"}""")
+        val model = FakeModelClient(listOf(turn(open), turn(fill), finish()))
+        val events = routeLoop(model, original, routes).run(emptyList(), task, observeFirst = false).toList()
+        assertEquals(listOf(200), original.setTextNodes.map { it.bounds.top })
+
+        val route = events.filterIsInstance<AgentEvent.DeviceTaskDone>().single().route ?: return null
+        val id = routes.addRoute(task, route.actions.toString(), route.slots, route.outline)
+        val run = call("run_route", """{"id":$id,"texts":["London"]}""")
+        val replay = FakeModelClient(listOf(turn(run), finish()))
+        val restored = device()
+        routeLoop(replay, restored, routes).run(emptyList(), task, observeFirst = false).toList()
+        val output = replay.inputs.last().filterIsInstance<InputItem.FunctionOutput>().first().output
+        assertTrue(output, output.startsWith("Route $id done."))
+        return restored.setTextNodes.map { it.bounds.top }
+    }
+
     @Test fun aReplayThatStopsCountsAFailureAndTheRunLearnsTheWayAgain() = runTest {
         val routes = com.phoneuse.memory.InMemoryAppRouteStore()
         val id = routes.addRoute("A 열고 B 누르기", """[{"tool":"tap","args":{"target":"A","app":"com.app","risk":"none"}},{"tool":"tap","args":{"target":"없음","app":"com.app","risk":"none"}}]""", 0, "tap A → tap 없음")
@@ -303,6 +349,28 @@ class AgentLoopTest {
         assertTrue(out, out.startsWith("Route $id stopped"))
         assertEquals(1, routes.route(id)!!.fails)
         assertEquals("open_app com.app → tap A → tap B", events.filterIsInstance<AgentEvent.DeviceTaskDone>().single().route!!.outline)
+    }
+
+    @Test fun aSavedRouteCannotFollowParisFromDestinationToOrigin() = runTest {
+        // Older routes could save the value "Paris" as the target. Both rows may have the same view id or none.
+        for (view in listOf(null, "row")) {
+            val routes = com.phoneuse.memory.InMemoryAppRouteStore()
+            val viewArg = if (view == null) "" else ",\"view\":\"$view\""
+            val actions = declaredActions("""[{"tool":"open_app","args":{"package":"com.app"}},
+                {"tool":"type_text","args":{"target":"Paris","app":"com.app","text":"{{1}}"$viewArg}}]""")
+            val id = routes.addRoute("Change destination", actions.toString(), 1, "type_text Paris {{1}}")
+            val form = snap.copy(roots = listOf(
+                button("Paris", 100).copy(editable = true, hint = "Origin", viewId = view),
+                button("Rome", 200).copy(editable = true, hint = "Destination", viewId = view),
+            ))
+            val dev = FakeDeviceController(listOf(form))
+            val model = FakeModelClient(listOf(turn(call("run_route", """{"id":$id,"texts":["London"]}""")), finish()))
+            routeLoop(model, dev, routes).run(emptyList(), "Change destination", observeFirst = true).toList()
+            val out = model.inputs.last().filterIsInstance<InputItem.FunctionOutput>().first().output
+            assertTrue(out, dev.setTextNodes.isEmpty())
+            assertTrue(out, out.startsWith("Route $id stopped"))
+            assertEquals(1, routes.route(id)!!.fails)
+        }
     }
 
     @Test fun aRouteMissingItsTextIsNotRun() = runTest {

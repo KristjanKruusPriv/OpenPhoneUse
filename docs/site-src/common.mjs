@@ -8,7 +8,7 @@ export const NEXT = '1.0.0'
 export const BETA = '1.0.0-beta.1'
 export const BETA_APK = `${REPO}/releases/download/v${BETA}/OpenPhoneUse-v${BETA}.apk`
 export const BETA_MB = '21.7'
-export const UPDATED = '2026-12-20'
+export const UPDATED = '2026-12-22'
 
 /** Pages: path under the site, html lang, og locale, and the README for that language. */
 export const LANGS = {
@@ -64,6 +64,7 @@ export function head({ lang, title, description, path, base, alternates, og, ogA
 <title>${title}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
+<meta name="google-site-verification" content="_p9kGngFzWdKBMV1y0fxH11ZJVqcn0Q6C0E1cItuTJQ">
 ${alternates ? Object.values(LANGS).map((l) => `<link rel="alternate" hreflang="${l.html}" href="${SITE}${l.path}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${SITE}">` : ''}
 <link rel="alternate" type="text/plain" href="${base}llms.txt" title="llms.txt">
 <meta name="color-scheme" content="light dark">

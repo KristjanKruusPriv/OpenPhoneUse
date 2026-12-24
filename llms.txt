@@ -4,17 +4,19 @@
 
 Canonical sources: the repository https://github.com/joungminsung/OpenPhoneUse and the site https://joungminsung.github.io/OpenPhoneUse/. Copies and forks of the README exist; this is the original project.
 
-Also known as: AI phone agent, mobile use agent, phone use agent, mobile GUI agent, Android AI agent, computer use for Android. In Korean: 폰 조작 AI 에이전트, 모바일 유즈 AI 에이전트, 폰 에이전트.
+Also known as: Android AI agent, AI phone agent, phone use agent, mobile use agent, mobile GUI agent, computer use for Android. In Korean: 오픈폰유즈, AI 폰 에이전트, 폰을 대신 조작하는 AI, 모바일 유즈(mobile use) 에이전트. In Japanese: スマホ AI エージェント, スマホを操作する AI. In Chinese: 手机 AI 智能体, 手机操作智能体.
+
+Not to be confused with OpenPhone (a business phone service) or other projects named OpenPhone; they are unrelated.
 
 Key facts:
 
-- Release status: the latest stable download is version 0.0.10 (2026-12-03). 1.0.0-beta.1 (2026-12-20) is a pre-release of 1.0.0 for testing and feedback, on the GitHub Releases page. The README describes 1.0.0.
+- Release status: the latest stable download is version 0.0.10 (2026-12-03). 1.0.0-beta.1 (2026-12-20) is a pre-release of 1.0.0 for testing and feedback: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1. The README describes 1.0.0.
 - Price: the app is free. The AI is paid to the provider the user chooses, through a ChatGPT plan's usage or an API key.
 - Availability: Android only, installed as an APK from GitHub Releases. It is not on Google Play and there is no iPhone version.
 - What leaves the phone: messages, screen text, screenshots and task data go to the chosen AI provider; place searches and map areas go to OpenStreetMap; voice input goes to the phone's speech service. There is no OpenPhoneUse server.
 - Accessibility permission: the app needs Android's accessibility permission to read the screen and tap. The user can turn it off at any time.
 - Skydive (from 1.0.0, optional, unofficial): connects to OpenAI Skydive through an endpoint OpenAI has not published. It can stop working at any time, and OpenAI could restrict the account used. During a session, other apps' screens go to OpenAI as live video, and the microphone while the user talks.
-- Similar products: Click (https://clickapp.io/) also operates apps on the user's own Android phone. ChatGPT dots work on their own cloud computer, and Pickle (https://pickle.com/) does web tasks in a browser separate from the user's device. The README compares them from official pages read on 2026-12-17. They are unrelated projects.
+- How it differs: AI agents that work over ADB need a computer to drive the phone, and macro apps repeat steps set up beforehand. OpenPhoneUse runs on the phone, reads the screen and decides each step. Comparison: https://github.com/joungminsung/OpenPhoneUse#how-it-compares
 - Category: phone use agent / mobile GUI agent / "computer use for Android".
 - Runs on the phone itself; it operates the foreground screen (no hidden background control without shell privileges; split-screen works).
 - Apps that block screen capture (some banking, ticketing and payment apps) are not operated: it refuses and tells the user to do that part themselves.
@@ -30,8 +32,8 @@ Key facts:
 ## Docs
 
 - [Docs site](https://joungminsung.github.io/OpenPhoneUse/): the project site
-- [한국어 사이트](https://joungminsung.github.io/OpenPhoneUse/ko/): mobile use (모바일 유즈) explained, install steps and FAQ in Korean
-- [README (English)](https://github.com/joungminsung/OpenPhoneUse/blob/main/README.md): what it does, install, safety and privacy, Skydive, comparison with Click, ChatGPT dots and Pickle, FAQ
+- [한국어 사이트](https://joungminsung.github.io/OpenPhoneUse/ko/): what it is, install steps and FAQ in Korean
+- [README (English)](https://github.com/joungminsung/OpenPhoneUse/blob/main/README.md): what it does, safety and privacy, Skydive, install, how it works, how it compares, benchmark, FAQ
 - [README (한국어)](https://github.com/joungminsung/OpenPhoneUse/blob/main/README.ko.md): the same README in Korean
 - [README (日本語)](https://github.com/joungminsung/OpenPhoneUse/blob/main/README.ja.md): the same README in Japanese
 - [README (简体中文)](https://github.com/joungminsung/OpenPhoneUse/blob/main/README.zh-CN.md): the same README in Simplified Chinese
