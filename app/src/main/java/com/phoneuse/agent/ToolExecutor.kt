@@ -123,7 +123,7 @@ class ToolExecutor(
     private val historyTainted: Boolean = false,
     /** A routine run's saved message: user_authorized then skips SEND only for exactly it (see [FixedSend]). */
     val fixedSend: FixedSend? = null,
-    allowRoutineSend: Boolean = false,
+    routineMail: FixedSend? = null,
     /** The app context, for modules that read the phone themselves (see [ToolDeps.context]); null in unit tests. */
     appContext: android.content.Context? = null,
     /** How this run's model takes screenshots and names points on them. */
@@ -139,9 +139,9 @@ class ToolExecutor(
      * switch and uses only its own saved permissions.
      */
     private val confirming: UserGate = ConfirmPolicyGate(gate, routineSend = {
-        allowRoutineSend && !thirdPartySeen && !helperCall && fixedSend == null
+        routineMail?.takeIf { !thirdPartySeen && !helperCall && fixedSend == null }
     }) {
-        confirmSend || !trustUserAuthorized || historyTainted || runThirdParty || fixedSend != null
+        confirmSend || !trustUserAuthorized || historyTainted || runThirdParty || fixedSend != null || routineMail != null
     }
     /** Third-party text entered this run itself (history aside). */
     @Volatile private var runThirdParty = false

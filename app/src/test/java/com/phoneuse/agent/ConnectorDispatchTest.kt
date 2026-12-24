@@ -90,30 +90,11 @@ class ConnectorDispatchTest {
         assertEquals(RiskCategory.SEND, tainted.confirms.single().first)
     }
 
-    @Test fun routineSendAsksAgainAfterOutsideContentAndDecliningStopsDispatch() = runTest {
-        val gate = FakeUserGate().apply { confirmResult = false }
-        val connectors = FakeConnectors("gmail_send")
-        val ex = ToolExecutor(
-            FakeDeviceController(listOf(ScreenSnapshot("com.app", 1080, 2400, emptyList()))), gate,
-            connectors = connectors, trustUserAuthorized = false, allowRoutineSend = true,
-        )
-        val send = InputItem.FunctionCall("c1", "gmail_send", """{"to":"boss","user_authorized":true}""")
-        ex.execute(send, null)
-        assertTrue(gate.confirms.isEmpty())
-        assertEquals(1, connectors.calls.size)
-
-        // The first connector result is third-party text. Declining a second send must leave the count unchanged.
-        assertTrue(ex.thirdPartySeen)
-        assertEquals(ActionFact.Declined, ex.execute(send, null).fact)
-        assertEquals(RiskCategory.SEND, gate.confirms.single().first)
-        assertEquals(1, connectors.calls.size)
-    }
-
     @Test fun routinePermissionIsLimitedToClaimedSends() = runTest {
         val gate = FakeUserGate().apply { confirmResult = false }
-        val policy = ConfirmPolicyGate(gate, routineSend = { true }) { true }
+        val policy = ConfirmPolicyGate(gate, routineSend = { FixedSend("a@b.c", "hello") }) { true }
         assertTrue(!policy.confirm(RiskCategory.SEND, "unclaimed"))
-        for (risk in listOf(RiskCategory.MONEY, RiskCategory.SECURITY, RiskCategory.DELETE, RiskCategory.CHANGE)) {
+        for (risk in listOf(RiskCategory.MONEY, RiskCategory.SECURITY, RiskCategory.DELETE, RiskCategory.CHANGE, RiskCategory.SEND)) {
             assertTrue(!policy.forClaim(true).confirm(risk, "sensitive"))
             assertEquals(risk, gate.confirms.last().first)
         }

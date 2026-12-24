@@ -1,6 +1,14 @@
 package com.phoneuse.connectors
 
+import com.phoneuse.agent.ActionFact
+import com.phoneuse.agent.ConnectorTools
+import com.phoneuse.agent.FakeDeviceController
 import com.phoneuse.agent.FakeUserGate
+import com.phoneuse.agent.FixedSend
+import com.phoneuse.agent.ToolExecutor
+import com.phoneuse.agent.UserGate
+import com.phoneuse.model.InputItem
+import com.phoneuse.screen.ScreenSnapshot
 import com.phoneuse.cards.DraftCard
 import com.phoneuse.risk.RiskCategory
 import kotlinx.coroutines.runBlocking
@@ -42,6 +50,58 @@ class GoogleToolsTest {
     private fun args(vararg pairs: Pair<String, String>) = JsonObject(pairs.associate { (k, v) -> k to JsonPrimitive(v) })
 
     private fun b64url(s: String) = Base64.getUrlEncoder().withoutPadding().encodeToString(s.toByteArray())
+
+    private fun routineExecutor(mail: FixedSend? = FixedSend("a@b.c", "hello")): ToolExecutor {
+        val connector = object : ConnectorTools {
+            override val specs = tools.specs(true)
+            override fun handles(name: String) = name == "gmail_send"
+            override suspend fun call(name: String, args: JsonObject, gate: UserGate, claimCounts: Boolean) =
+                tools.call(name, args, gate)
+        }
+        return ToolExecutor(
+            FakeDeviceController(listOf(ScreenSnapshot("com.app", 1080, 2400, emptyList()))), gate,
+            connectors = connector, trustUserAuthorized = false, routineMail = mail,
+        )
+    }
+
+    @Test fun declinedRoutineMismatchMakesNoGmailRequest() = runBlocking {
+        gate.confirmResult = false
+        for (args in listOf(
+            """{"to":"other@b.c","body":"hello","user_authorized":true}""",
+            """{"to":"a@b.c","body":"Hello","user_authorized":true}""",
+            """{"to":"a@b.c","body":"hello","subject":"added","user_authorized":true}""",
+            """{"to":"a@b.c","body":"hello"}""",
+        )) {
+            server.enqueue(MockResponse().setResponseCode(403))
+            val send = InputItem.FunctionCall("c1", "gmail_send", args)
+            assertEquals(ActionFact.Declined, routineExecutor().execute(send, null).fact)
+            assertEquals(RiskCategory.SEND, gate.confirms.last().first)
+            assertEquals(0, server.requestCount)
+        }
+    }
+
+    @Test fun incompleteSavedMailCannotAuthorizeAClaim() = runBlocking {
+        gate.confirmResult = false
+        server.enqueue(MockResponse().setResponseCode(403))
+        val send = InputItem.FunctionCall("c1", "gmail_send", """{"to":"a@b.c","body":"hello","user_authorized":true}""")
+        assertEquals(ActionFact.Declined, routineExecutor(null).execute(send, null).fact)
+        assertEquals(RiskCategory.SEND, gate.confirms.single().first)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test fun exactRoutineMailAsksAgainAfterOutsideContent() = runBlocking {
+        gate.confirmResult = false
+        server.enqueue(json("""{"id":"d1"}"""))
+        server.enqueue(json("""{"id":"m1"}"""))
+        val ex = routineExecutor()
+        val send = InputItem.FunctionCall("c1", "gmail_send", """{"to":"a@b.c","body":"hello","user_authorized":true}""")
+        assertEquals(ActionFact.Returned, ex.execute(send, null).fact)
+        assertTrue(gate.confirms.isEmpty())
+        assertTrue(ex.thirdPartySeen)
+        assertEquals(ActionFact.Declined, ex.execute(send, null).fact)
+        assertEquals(RiskCategory.SEND, gate.confirms.single().first)
+        assertEquals(2, server.requestCount)
+    }
 
     @Test fun specsAreTheSixGoogleTools() {
         assertEquals(

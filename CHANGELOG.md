@@ -6,7 +6,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ### Added
 
-- Individual routines can skip confirmation for specified connector messages before reading any outside content.
+- Individual routines can skip confirmation for Gmail messages with the exact saved recipient and body and no subject before reading any outside content.
 
 ### Fixed
 

@@ -25,16 +25,19 @@ object ConfirmPolicy {
 class ConfirmPolicyGate(
     private val inner: UserGate,
     private val claimed: Boolean = false,
-    private val routineSend: () -> Boolean = { false },
+    private val routineSend: () -> FixedSend? = { null },
     private val confirmSend: () -> Boolean,
 ) : UserGate {
     /** This gate for one call: [userAuthorized] is whether that call claimed user_authorized. */
     fun forClaim(userAuthorized: Boolean): ConfirmPolicyGate =
         if (userAuthorized == claimed) this else ConfirmPolicyGate(inner, userAuthorized, routineSend, confirmSend)
 
+    /** Only the Gmail adapter knows the actual outgoing fields. A routine has no saved subject. */
+    internal fun permitsRoutineMail(to: String, subject: String, body: String): Boolean =
+        claimed && subject.isEmpty() && to.isNotBlank() && body.isNotBlank() && routineSend() == FixedSend(to, body)
+
     override suspend fun confirm(category: RiskCategory, summary: String): Boolean = when {
         category == RiskCategory.SEND && !claimed -> inner.confirm(category, summary)
-        category == RiskCategory.SEND && routineSend() -> true
         ConfirmPolicy.asks(category, confirmSend()) -> inner.confirm(category, summary)
         else -> true
     }
