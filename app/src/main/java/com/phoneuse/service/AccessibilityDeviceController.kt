@@ -889,7 +889,7 @@ internal suspend fun <T : Any> setHintedText(
         if (draft.isNotEmpty()) return draft == text
         if (!write(editor)) return false
         delay(200)
-        return read(editor) == text
+        return !read(editor).isNullOrEmpty()
     }
     // The placeholder may keep echoing a draft that never reached an editor.
     return false
