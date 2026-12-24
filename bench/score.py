@@ -31,6 +31,11 @@ def load_run(d):
     return meta, {r["id"]: r for r in results}
 
 
+def stop_reason(r):
+    """Why the runner stopped the task, or None if it did not. Older results only say whether it timed out."""
+    return r.get("stopped") or ("timeout" if r.get("timed_out") else None)
+
+
 def packets(dirs, out):
     os.makedirs(out, exist_ok=True)
     runs = [load_run(d) for d in dirs]
@@ -55,7 +60,7 @@ def packets(dirs, out):
                 lines += [f"- `{it['id']}` ({it['kind']}, {it['points']} pt)" for it in r["rubric"] if it["kind"] != "judge"]
                 lines.append("")
             lab = labels[i]
-            lines += [f"## Run {lab}", "", f"Timed out: {r.get('timed_out')} · wall {r['wall_s']}s · {r['model_turns']} model turns", ""]
+            lines += [f"## Run {lab}", "", f"Stopped: {stop_reason(r) or 'no'} · wall {r['wall_s']}s · {r['model_turns']} model turns", ""]
             lines += ["Automatic scores: " + ", ".join(f"{it['id']}={it['score']}" for it in r["rubric"] if it["kind"] != "judge"), ""]
             for cmd, fact in (r.get("facts") or {}).items():
                 lines += [f"Fact `{cmd}`:", "", "```", fact, "```", ""]
@@ -134,7 +139,8 @@ def report(dirs, judge, out):
             walls[i].append(r["wall_s"])
             turns[i].append(r["model_turns"])
             by_cat.setdefault(r["category"], [[] for _ in dirs])[i].append(sc)
-            cells.append(f"{sc:.0f}" + (" (timeout)" if r.get("timed_out") else "") + (f" [{pending} unjudged]" if pending else "")
+            stopped = stop_reason(r)
+            cells.append(f"{sc:.0f}" + (f" ({stopped})" if stopped else "") + (f" [{pending} unjudged]" if pending else "")
                          + f" · {r['wall_s']:.0f}s/{r['model_turns']}t")
             if j.get("_note"):
                 notes.append(f"- **{tid} / {names[i]}**: {j['_note']}")

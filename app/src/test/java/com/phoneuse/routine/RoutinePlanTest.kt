@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -26,6 +27,36 @@ class RoutinePlanTest {
         assertTrue(due[1].late)
         // Nothing twice: after this check, 08:00 is no longer due.
         assertTrue(RoutinePlan.dueTimes(routines, lastCheck = now, now = now.plusMinutes(1)).isEmpty())
+    }
+
+    @Test
+    fun aMissedDayDoesNotHideTodaysRun() {
+        val routines = listOf(r(1, Trigger.Time(8, 0)))
+        val today = now.plusDays(1)
+        val due = RoutinePlan.dueTimes(routines, lastCheck = now.minusMinutes(55), now = today.plusMinutes(5))
+        assertEquals(listOf(RoutinePlan.Due(1, today, late = false)), due)
+    }
+
+    @Test
+    fun severalMissedDaysReportOnlyTheLatestRun() {
+        val routines = listOf(r(1, Trigger.Time(8, 0)), r(2, Trigger.Time(8, 0, setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY))))
+        val due = RoutinePlan.dueTimes(routines, lastCheck = now.minusDays(10), now = now.plusDays(3).plusMinutes(5))
+        assertEquals(
+            listOf(RoutinePlan.Due(1, now.plusDays(3), late = false), RoutinePlan.Due(2, now.plusDays(2), late = true)),
+            due,
+        )
+    }
+
+    @Test
+    fun aMissedDayAcrossADstGapKeepsTheClockTime() {
+        val newYork = ZoneId.of("America/New_York")
+        val lastCheck = ZonedDateTime.of(2027, 3, 13, 1, 0, 0, 0, newYork)
+        val today = ZonedDateTime.of(2027, 3, 14, 3, 30, 0, 0, newYork)
+        val due = RoutinePlan.dueTimes(listOf(r(1, Trigger.Time(2, 30))), lastCheck, now = today.plusMinutes(5))
+        assertEquals(listOf(RoutinePlan.Due(1, today, late = false)), due)
+        val tomorrow = ZonedDateTime.of(2027, 3, 15, 2, 30, 0, 0, newYork)
+        val after = RoutinePlan.dueTimes(listOf(r(1, Trigger.Time(2, 30))), lastCheck, now = tomorrow.plusMinutes(5))
+        assertEquals(listOf(RoutinePlan.Due(1, tomorrow, late = false)), after)
     }
 
     @Test

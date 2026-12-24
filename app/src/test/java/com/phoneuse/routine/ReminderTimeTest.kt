@@ -20,6 +20,32 @@ class ReminderTimeTest {
     }
 
     @Test
+    fun clockTimeTomorrowIgnoresTodaysDaylightSavingGap() {
+        val ny = ZoneId.of("America/New_York")
+        // 02:30 does not exist on 2026-03-08, but it does the next morning.
+        val springNoon = ZonedDateTime.of(2026, 3, 8, 12, 0, 0, 0, ny)
+        val monday = ZonedDateTime.of(2026, 3, 9, 2, 30, 0, 0, ny)
+        assertEquals(monday, ReminderTime.parse("02:30", springNoon))
+        assertEquals(monday, ReminderTime.parse("2026-03-09T02:30", springNoon))
+        // In a gap on the day it is for, it moves forward, like the dated form.
+        val moved = ZonedDateTime.of(2026, 3, 8, 3, 30, 0, 0, ny)
+        assertEquals(moved, ReminderTime.parse("02:30", springNoon.minusDays(1)))
+        assertEquals(moved, ReminderTime.parse("02:30", springNoon.withHour(1)))
+        assertEquals(moved, ReminderTime.parse("2026-03-08T02:30", springNoon))
+    }
+
+    @Test
+    fun clockTimeAroundTheAutumnClockChange() {
+        val ny = ZoneId.of("America/New_York")
+        // 01:30 comes twice on 2026-11-01: first at -04:00, then at -05:00.
+        val first = ZonedDateTime.of(2026, 11, 1, 1, 30, 0, 0, ny)
+        val second = first.withLaterOffsetAtOverlap()
+        assertEquals(first, ReminderTime.parse("01:30", first.minusHours(10)))
+        assertEquals(second, ReminderTime.parse("01:30", second.minusMinutes(20)))
+        assertEquals(ZonedDateTime.of(2026, 11, 2, 1, 30, 0, 0, ny), ReminderTime.parse("01:30", second.plusHours(10)))
+    }
+
+    @Test
     fun isoDateTimes() {
         assertEquals(ZonedDateTime.of(2026, 11, 3, 8, 30, 0, 0, seoul), ReminderTime.parse("2026-11-03T08:30", fivePm))
         assertEquals(ZonedDateTime.of(2026, 11, 3, 8, 30, 0, 0, seoul), ReminderTime.parse("2026-11-03T08:30:00+09:00", fivePm))

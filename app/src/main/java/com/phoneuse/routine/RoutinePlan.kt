@@ -26,12 +26,13 @@ object RoutinePlan {
 
     data class Due(val routineId: Long, val at: ZonedDateTime, val late: Boolean)
 
-    /** Time routines whose next run after [lastCheck] is not after [now]. */
+    /** Time routines with a run after [lastCheck] that is not after [now]: the latest such run. */
     fun dueTimes(routines: List<Routine>, lastCheck: ZonedDateTime, now: ZonedDateTime): List<Due> =
         routines.mapNotNull { r ->
-            val next = NextRun.compute(r, lastCheck) ?: return@mapNotNull null
-            if (next.isAfter(now)) return@mapNotNull null
-            Due(r.id, next, now.toInstant().toEpochMilli() - next.toInstant().toEpochMilli() > LATE_MAX_MS)
+            val latest = generateSequence(NextRun.compute(r, lastCheck)) { NextRun.compute(r, it) }
+                .takeWhile { !it.isAfter(now) }
+                .lastOrNull() ?: return@mapNotNull null
+            Due(r.id, latest, now.toInstant().toEpochMilli() - latest.toInstant().toEpochMilli() > LATE_MAX_MS)
         }
 
     /**

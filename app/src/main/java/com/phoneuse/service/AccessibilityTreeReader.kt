@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.view.accessibility.AccessibilityWindowInfo
+import com.phoneuse.BuildConfig
 import com.phoneuse.screen.Bounds
 import com.phoneuse.screen.Occlusion
 import com.phoneuse.screen.ScreenSnapshot
@@ -53,7 +54,7 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
             val root = w.root ?: continue
             val pkg = root.packageName?.toString()
             val isApp = w.type == AccessibilityWindowInfo.TYPE_APPLICATION
-            if (pkg == OWN_PACKAGE) {
+            if (isOwnWindow(pkg)) {
                 if (isApp) ownApp = true
                 continue
             }
@@ -239,6 +240,9 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
 
     companion object {
         const val OWN_PACKAGE = "com.phoneuse"
+
+        // Private builds use an application ID suffix. Never feed their chat or prior alerts back to the agent.
+        internal fun isOwnWindow(pkg: String?) = pkg == OWN_PACKAGE || pkg == BuildConfig.APPLICATION_ID
 
         /** A read stops after this many nodes (the model is shown at most a few hundred elements). */
         const val MAX_NODES = 3000

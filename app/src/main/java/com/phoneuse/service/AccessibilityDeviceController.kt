@@ -467,16 +467,45 @@ class AccessibilityDeviceController(
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
-        val live = reader.resolve(node)
-        if (live != null && node.editable && !node.focused && node.showingHint && !node.password &&
+        // Resolving by path or bounds can return a replacement field. A stale target must stop here,
+        // before either a write or the tap fallback for a field that refused the write.
+        val live = reader.resolve(node) ?: return false
+        val pkg = live.packageName?.toString() ?: return false
+        if (node.covered || node.password || !node.editable) return false
+        var focusBeforeTap: AccessibilityNodeInfo? = null
+        fun typable(field: AccessibilityNodeInfo) = field.packageName?.toString() == pkg &&
+            field.isVisibleToUser && field.isEditable && field.isEnabled && !field.isPassword
+        fun usable(field: AccessibilityNodeInfo) = field.windowId == node.windowId && typable(field)
+        fun labelled(field: AccessibilityNodeInfo) = NodeMatch.compatibleLabel(
+            node, field.hintText?.toString() ?: field.text?.toString()?.takeIf { field.isShowingHintText },
+            field.contentDescription?.toString(),
+        )
+        fun liveCovers(x: Int, y: Int) = Rect().also { live.getBoundsInScreen(it) }.contains(x, y)
+        fun overlaps(field: AccessibilityNodeInfo) = Rect().also { field.getBoundsInScreen(it) }
+            .let { Bounds(it.left, it.top, it.right, it.bottom).intersects(node.bounds) }
+        fun unchanged(field: AccessibilityNodeInfo, expanding: Boolean = false) = NodeMatch.editor(
+            node, field.viewIdResourceName, field.hintText?.toString(), field.contentDescription?.toString(),
+            field.text?.toString(), field.isShowingHintText, expanding,
+        )
+        fun refreshTarget() = live.refresh() && usable(live) && live.className?.toString() == node.className &&
+            unchanged(live)
+        if (!refreshTarget()) {
+            // A changed placeholder can stay cached without an accessibility event. A fresh selection must see it,
+            // even in a window with only one editor: that field could now be asking a different question.
+            invalidateNodes()
+            return false
+        }
+        if (!node.focused && node.showingHint &&
             node.viewId != null && text.isNotEmpty() && !live.isFocused && live.isShowingHintText
         ) {
-            val pkg = live.packageName?.toString() ?: return false
-            fun matches(field: AccessibilityNodeInfo) = field.windowId == node.windowId &&
-                field.packageName?.toString() == pkg && field.viewIdResourceName == node.viewId &&
-                field.isVisibleToUser && field.isEditable && field.isEnabled && !field.isPassword
+            fun sameId(field: AccessibilityNodeInfo) = usable(field) && field.viewIdResourceName == node.viewId
+            // A nonempty value can be a formatted draft or the contents of a replacement field. The field that took
+            // the write may change its label with its contents, but only while it holds exactly what was typed.
+            // An opened editor can sit away from the original box, such as above the keyboard, so do not compare bounds.
+            fun matches(field: AccessibilityNodeInfo) = sameId(field) &&
+                (field == live || field != focusBeforeTap) &&
+                (labelled(field) || field === live && !field.isShowingHintText && field.text?.toString() == text)
             fun empty(field: AccessibilityNodeInfo) = field.isShowingHintText || field.text.isNullOrEmpty()
-            if (node.covered || !matches(live)) return false
             val point = node.uncovered ?: node.bounds
             setHintedText(
                 live, text,
@@ -490,31 +519,34 @@ class AccessibilityDeviceController(
                 },
                 focusable = live.isFocusable,
                 open = {
-                    val bounds = Rect()
                     if (!live.refresh() || !matches(live)) return@setHintedText false
                     if (!empty(live) && (live.isFocusable || live.isFocused || live.text?.toString() != text)) return@setHintedText false
-                    live.getBoundsInScreen(bounds)
-                    bounds.contains(point.centerX, point.centerY) &&
-                        tap(point.centerX, point.centerY)
+                    focusBeforeTap = s.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+                    liveCovers(point.centerX, point.centerY) && tap(point.centerX, point.centerY)
                 },
+                // Surface unexpected new focus so the read rejects it. Filtering by identity or label here would
+                // confuse a different editor with an editor that has not appeared yet.
                 focused = {
-                    s.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { matches(it) && it.isFocused }
+                    s.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+                        ?.takeIf { it.isFocused && (it == live || it != focusBeforeTap) }
                 },
             )?.let { return it }
-        } else if (live != null && live.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return true
-        // Fallback: tap the field and type into whatever took input focus, if it is safe to.
+        } else if (live.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return true
+        // Only a refused write may fall back to tapping the original field.
         val d = displayBounds(s)
         val b = node.bounds.clippedTo(d.width(), d.height())
+        if (!refreshTarget() || !liveCovers(b.centerX, b.centerY)) return false
+        focusBeforeTap = s.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
         if (!tap(b.centerX, b.centerY)) return false
         delay(200)
+        // The editor can open in a dialog or a new activity, so its window may differ from the original field's.
         val focused = s.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-        val ownWindow = focused.packageName?.toString() == AccessibilityTreeReader.OWN_PACKAGE
-        if (focused.isPassword || !focused.isEditable || ownWindow) return false
+        if (!focused.refresh() || !typable(focused) || !focused.isFocused ||
+            focused != live && focused == focusBeforeTap ||
+            pkg == AccessibilityTreeReader.OWN_PACKAGE || !unchanged(focused, expanding = true)) return false
         // Only the field that was tapped: a missed tap leaves focus where it was, and that field's text must not
         // be replaced.
-        val fr = Rect()
-        focused.getBoundsInScreen(fr)
-        if (!Bounds(fr.left, fr.top, fr.right, fr.bottom).intersects(node.bounds)) return false
+        if (!overlaps(focused)) return false
         return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
@@ -849,7 +881,7 @@ internal suspend fun <T : Any> setHintedText(
     val value = read(field) ?: return false
     // A non-focusable placeholder can echo the exact draft until expansion replaces it with an empty editor.
     if (value.isNotEmpty() && (focusable || value != text)) return true
-    if (!open()) return value.isNotEmpty()
+    if (!open()) return false
     repeat(12) {
         delay(100)
         val editor = focused() ?: return@repeat
@@ -859,5 +891,6 @@ internal suspend fun <T : Any> setHintedText(
         delay(200)
         return read(editor) == text
     }
-    return value.isNotEmpty() && !read(field).isNullOrEmpty()
+    // The placeholder may keep echoing a draft that never reached an editor.
+    return false
 }
