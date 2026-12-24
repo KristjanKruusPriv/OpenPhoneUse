@@ -501,8 +501,9 @@ class AccessibilityDeviceController(
             fun sameId(field: AccessibilityNodeInfo) = usable(field) && field.viewIdResourceName == node.viewId
             // A nonempty value can be a formatted draft or the contents of a replacement field. The field that took
             // the write may change its label with its contents, but only while it holds exactly what was typed.
+            // An opened editor can sit away from the original box, such as above the keyboard, so do not compare bounds.
             fun matches(field: AccessibilityNodeInfo) = sameId(field) &&
-                (field == live || field != focusBeforeTap && overlaps(field)) &&
+                (field == live || field != focusBeforeTap) &&
                 (labelled(field) || field === live && !field.isShowingHintText && field.text?.toString() == text)
             fun empty(field: AccessibilityNodeInfo) = field.isShowingHintText || field.text.isNullOrEmpty()
             val point = node.uncovered ?: node.bounds
