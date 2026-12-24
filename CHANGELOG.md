@@ -7,8 +7,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 ### Fixed
 
 - If a form replaced a field just before typing, OpenPhoneUse could overwrite the new field. It now rechecks the field and its contents before writing.
+- The Dev build now excludes its own windows from screen reads so the agent cannot mistake old chat messages for live prompts.
 - Drafts could disappear when a compact text field expanded. OpenPhoneUse now checks the text and retries once in the focused editor.
 - When two fields on the screen share a hint, such as two "City" fields, a saved route could type into the wrong one and report success. The app now skips saving an ambiguous route or stops replay before typing. (#72)
+- Saved routes could follow a value like "Paris" from Destination to Origin and edit the wrong field. The app now skips saving routes that identify a field by its current value and stops older routes before acting on such a match. (#82)
 
 ## [1.0.0-beta.1] - 2026-12-20
 

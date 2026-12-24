@@ -1270,6 +1270,37 @@ class ToolExecutorTest {
         assertTrue(dev.setTextNodes.isEmpty())
     }
 
+    @Test fun aBatchCanEditByValueButOnlyTeachesARouteByHint() = runTest {
+        // The form appears after the tap. Android can also expose a hint as the empty field's text.
+        for (field in listOf(
+            editable("Paris", 200, "Destination"),
+            editable("", 200, "Destination"),
+            editable("Destination", 200, "Destination").copy(showingHint = true),
+        )) {
+            val form = base.copy(roots = listOf(editable("Rome", 100, "Origin"), field))
+            val (dev, _, ex) = setup(base, form)
+            val target = field.text.orEmpty().ifEmpty { "Destination" }
+            val batch = call("batch", """{"actions":[{"tool":"tap","args":{"target":"A"}},
+                {"tool":"type_text","args":{"target":"$target","text":"London"}}]}""")
+            val result = ex.execute(batch, screenOf(base))
+            assertEquals(result.output, listOf(field), dev.setTextNodes)
+            val recorder = RouteRecorder()
+            recorder.step(batch, screenOf(base), result.output, ex.namedControls)
+            if (target == "Paris") assertNull(recorder.route()) else assertNotNull(recorder.route())
+        }
+    }
+
+    @Test fun replayDistinguishesAHintFromTheSameTextEnteredInTheField() = runTest {
+        val actions = declaredActions("""[{"tool":"type_text","args":{"app":"com.app","target":"Destination","text":"London"}}]""")
+        for (showingHint in listOf(true, false)) {
+            val field = editable("Destination", 100, "Destination").copy(showingHint = showingHint)
+            val form = base.copy(roots = listOf(field))
+            val (dev, _, ex) = setup(form)
+            val result = ex.replayRoute(actions, screenOf(form))
+            assertEquals(result.output, if (showingHint) listOf(field) else emptyList(), dev.setTextNodes)
+        }
+    }
+
     @Test fun batchRejectsAmbiguousEditableLabels() = runTest {
         val form = ScreenSnapshot("com.form", 1080, 2400, listOf(button("Row", 100, editable = true), button("Row", 225, editable = true)))
         val (dev, _, ex) = setup(form)
