@@ -41,8 +41,10 @@ object ReminderTime {
     fun parse(input: String, now: ZonedDateTime): ZonedDateTime? {
         val t = input.trim()
         CLOCK.matchEntire(t)?.let { m ->
-            val today = now.with(LocalTime.of(m.groupValues[1].toInt(), m.groupValues[2].toInt()))
-            return if (today.isAfter(now)) today else today.plusDays(1)
+            val clock = LocalTime.of(m.groupValues[1].toInt(), m.groupValues[2].toInt())
+            val today = now.with(clock)
+            // From the clock time, not from today: a DST gap may have moved today's time forward.
+            return if (today.isAfter(now)) today else ZonedDateTime.of(now.toLocalDate().plusDays(1), clock, now.zone)
         }
         return try {
             OffsetDateTime.parse(t).atZoneSameInstant(now.zone)

@@ -8,6 +8,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 - If a form replaced a field just before typing, OpenPhoneUse could overwrite the new field. It now rechecks the field and its contents before writing.
 - The Dev build now excludes its own windows from screen reads so the agent cannot mistake old chat messages for live prompts.
+- A reminder set for a time like 02:30 on the day the clocks go forward could come an hour late the next morning. It now comes at the time you asked for. (#93)
 - Drafts could disappear when a compact text field expanded. OpenPhoneUse now checks the text and retries once in the focused editor.
 - After a missed day, a time routine could skip that day's run even within the 30-minute grace period. (#89)
 - When two fields on the screen share a hint, such as two "City" fields, a saved route could type into the wrong one and report success. The app now skips saving an ambiguous route or stops replay before typing. (#72)
