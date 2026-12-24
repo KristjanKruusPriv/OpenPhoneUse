@@ -33,8 +33,11 @@ class RouteRecorder {
     private var firstPackage: String? = null
 
     /** The control a step used, on the screen where the executor found it. */
-    data class Control(val app: String?, val view: String?, val inDialog: Boolean, val ambiguousHint: Boolean = false) {
-        val canReplay: Boolean get() = !inDialog && !ambiguousHint
+    data class Control(
+        val app: String?, val view: String?, val inDialog: Boolean,
+        val ambiguousHint: Boolean = false, val labeledByValue: Boolean = false,
+    ) {
+        val canReplay: Boolean get() = !inDialog && !ambiguousHint && !labeledByValue
 
         companion object {
             fun of(screen: CompressedScreen, index: Int): Control {
@@ -42,7 +45,10 @@ class RouteRecorder {
                 val dialogButton = node.viewId?.startsWith("android:id/button") == true
                 val inDialog = dialogButton || node.windowId in screen.dialogWindows
                 val ambiguousHint = node.editable && sharesHint(screen, index)
-                return Control(screen.packageName, node.viewId, inDialog, ambiguousHint)
+                // A filled field's label is its value, which can move to a different field. Android can also
+                // expose an empty field's hint as text.
+                val labeledByValue = node.editable && !node.showingHint && !node.text.isNullOrBlank()
+                return Control(screen.packageName, node.viewId, inDialog, ambiguousHint, labeledByValue)
             }
 
             private fun sharesHint(screen: CompressedScreen, index: Int): Boolean {

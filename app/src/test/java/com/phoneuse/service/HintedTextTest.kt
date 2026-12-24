@@ -33,6 +33,35 @@ class HintedTextTest {
         assertEquals(listOf("placeholder", "editor"), writes)
     }
 
+    @Test fun anEditorThatCannotBeVerifiedFailsEvenWhileThePlaceholderEchoesTheDraft() = runTest {
+        val writes = mutableListOf<String>()
+        assertEquals(false, setHintedText(
+            "placeholder", "draft",
+            write = writes::add,
+            read = { if (it == "placeholder") "draft" else null },
+            open = { true },
+            focused = { "relabelled editor" },
+            focusable = false,
+        ))
+        assertEquals(listOf("placeholder"), writes)
+    }
+
+    @Test fun anEchoIsNotAStoredDraftWhenTheEditorCannotBeOpened() = runTest {
+        val writes = mutableListOf<String>()
+        assertEquals(false, setHintedText(
+            "placeholder", "draft", writes::add, { "draft" }, { false }, { error("focus") }, focusable = false,
+        ))
+        assertEquals(listOf("placeholder"), writes)
+    }
+
+    @Test fun anEchoIsNotAStoredDraftWhenNoEditorTakesFocus() = runTest {
+        val writes = mutableListOf<String>()
+        assertEquals(false, setHintedText(
+            "placeholder", "draft", writes::add, { "draft" }, { true }, { null }, focusable = false,
+        ))
+        assertEquals(listOf("placeholder"), writes)
+    }
+
     @Test fun acceptedFormattedNumberDoesNotRetry() = runTest {
         val formatted = "010-1234-5678"
         assertEquals(true, setHintedText(

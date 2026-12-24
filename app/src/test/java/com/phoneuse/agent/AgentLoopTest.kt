@@ -351,6 +351,28 @@ class AgentLoopTest {
         assertEquals("open_app com.app → tap A → tap B", events.filterIsInstance<AgentEvent.DeviceTaskDone>().single().route!!.outline)
     }
 
+    @Test fun aSavedRouteCannotFollowParisFromDestinationToOrigin() = runTest {
+        // Older routes could save the value "Paris" as the target. Both rows may have the same view id or none.
+        for (view in listOf(null, "row")) {
+            val routes = com.phoneuse.memory.InMemoryAppRouteStore()
+            val viewArg = if (view == null) "" else ",\"view\":\"$view\""
+            val actions = declaredActions("""[{"tool":"open_app","args":{"package":"com.app"}},
+                {"tool":"type_text","args":{"target":"Paris","app":"com.app","text":"{{1}}"$viewArg}}]""")
+            val id = routes.addRoute("Change destination", actions.toString(), 1, "type_text Paris {{1}}")
+            val form = snap.copy(roots = listOf(
+                button("Paris", 100).copy(editable = true, hint = "Origin", viewId = view),
+                button("Rome", 200).copy(editable = true, hint = "Destination", viewId = view),
+            ))
+            val dev = FakeDeviceController(listOf(form))
+            val model = FakeModelClient(listOf(turn(call("run_route", """{"id":$id,"texts":["London"]}""")), finish()))
+            routeLoop(model, dev, routes).run(emptyList(), "Change destination", observeFirst = true).toList()
+            val out = model.inputs.last().filterIsInstance<InputItem.FunctionOutput>().first().output
+            assertTrue(out, dev.setTextNodes.isEmpty())
+            assertTrue(out, out.startsWith("Route $id stopped"))
+            assertEquals(1, routes.route(id)!!.fails)
+        }
+    }
+
     @Test fun aRouteMissingItsTextIsNotRun() = runTest {
         val routes = com.phoneuse.memory.InMemoryAppRouteStore()
         val id = routes.addRoute("검색", """[{"tool":"type_text","args":{"target":"A","text":"{{1}}"}}]""", 1, "type_text A {{1}}")
