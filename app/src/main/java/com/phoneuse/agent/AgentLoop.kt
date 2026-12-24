@@ -207,6 +207,7 @@ class AgentLoop(
         images: List<InputItem.UserImage> = emptyList(),
         attached: Boolean = images.isNotEmpty(),
         note: String? = null,
+        stepLimit: Int = maxSteps,
     ): Flow<AgentEvent> = flow {
         val failure = try {
             executor.steering = steering
@@ -214,7 +215,7 @@ class AgentLoop(
             // The user's own words, which a send's user_authorized is checked against once the run read other text.
             // A message with attachments may carry file text the user did not write, so it does not count.
             if (!attached) executor.userSaid(message)
-            loop(history, message, observeFirst, images, note, attached)
+            loop(history, message, observeFirst, images, note, attached, stepLimit)
             return@flow
         } catch (e: CancellationException) {
             throw e
@@ -242,6 +243,7 @@ class AgentLoop(
         images: List<InputItem.UserImage>,
         note: String?,
         attached: Boolean,
+        stepLimit: Int,
     ) {
         val input = ArrayList<InputItem>(history)
         val progress = StepProgress { emit(it) }
@@ -370,7 +372,7 @@ class AgentLoop(
                 planner = null
                 plans?.discardCorrection()
             }
-            if (step >= maxSteps) throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
+            if (step >= stepLimit) throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
             step++
             emit(AgentEvent.Thinking)
             trimToBudget()

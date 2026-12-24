@@ -40,6 +40,7 @@ import com.phoneuse.files.AndroidExifReader
 import com.phoneuse.files.AttachmentStore
 import com.phoneuse.files.FileTools
 import com.phoneuse.model.WebSearch
+import com.phoneuse.model.InputItem
 import com.phoneuse.model.ModelAuth
 import com.phoneuse.model.ModelException
 import com.phoneuse.phone.AndroidMessaging
@@ -87,6 +88,18 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 enum class Source {
     APP, ASSIST, CARD, ROUTINE;
+
+    /** Snapshot the budget once for every source, including unattended runs. */
+    internal suspend fun runAgent(
+        loop: AgentLoop,
+        settings: SettingsStore,
+        history: List<InputItem>,
+        message: String,
+        images: List<InputItem.UserImage> = emptyList(),
+        attached: Boolean = images.isNotEmpty(),
+        note: String? = null,
+    ) = loop.run(history, message, observeFirst = this == ASSIST, images = images,
+        attached = attached, note = note, stepLimit = settings.stepLimit.first())
 
     /** Who started a run with [text], for writes confirmed on a card (ConfirmGate). */
     fun trigger(text: String, suggested: Boolean = false): RunTrigger = if (suggested) RunTrigger.Other else when (this) {
@@ -558,7 +571,6 @@ class AgentRunner(
                     st.runExecutor = it
                 },
                 updates.queue,
-                maxSteps = settings.stepLimit.first(),
                 instructions = instructions,
                 onTimings = { Log.i(TAG, "timing ${it.format()}") },
                 helperModel = helperModel,
@@ -575,7 +587,7 @@ class AgentRunner(
                 ).also { (it as? com.phoneuse.model.OpenAiResponsesClient)?.standby = socketStandby } else null,
             )
             steering = updates
-            loop.run(history, message.text, observeFirst = source == Source.ASSIST, images = message.images, attached = attachments.isNotEmpty(), note = memoryNote).collect { event ->
+            source.runAgent(loop, settings, history, message.text, images = message.images, attached = attachments.isNotEmpty(), note = memoryNote).collect { event ->
                 when (event) {
                     AgentEvent.Thinking -> {
                         st.modelCalls.incrementAndGet()
