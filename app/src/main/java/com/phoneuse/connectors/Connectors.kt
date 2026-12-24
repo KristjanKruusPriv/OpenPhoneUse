@@ -171,11 +171,12 @@ class Connectors(
             val declared = RiskDeclaration.parse(all, tool.declarePrefix)
             val args = JsonObject(all - RiskDeclaration.KEYS.map { tool.declarePrefix + it }.toSet())
             val claimed = declared.requested && claimCounts
-            val risk = severer(declared.category, tool.risk)
-            // ExposedTool caches server metadata. Recheck the grant and endpoint at dispatch.
-            val report = if (tool.tool.name == "append_run") {
-                store.server(tool.server.id)?.takeIf { it.url == tool.server.url && it.allowsAppend(tool.tool.name, args) }
-            } else null
+            // The run can outlive a server, its endpoint or its grant.
+            val current = store.server(tool.server.id)?.takeIf { it.enabled && it.url == tool.server.url }
+                ?: return fail("MCP server unavailable")
+            val append = tool.tool.name == "append_run"
+            val risk = severer(severer(declared.category, tool.risk), if (append) RiskCategory.CHANGE else null)
+            val report = current.takeIf { append && it.allowsAppend(tool.tool.name, args) }
             val asked = risk.takeUnless { it == RiskCategory.CHANGE && (claimed || report != null) }
             asked?.let { category ->
                 // Server-chosen names go through the same cleaning as tool names, so the card cannot be dressed up.
@@ -186,8 +187,9 @@ class Connectors(
                 }
             }
             return try {
+                if (store.server(current.id) != current) return fail("MCP server changed")
                 val result = if (report == null) {
-                    registry.client(tool.server).callTool(tool.tool.name, args)
+                    registry.client(current).callTool(tool.tool.name, args)
                 } else {
                     val local = McpClient(http.loopbackOnly(), report.url, token = { report.token })
                     try {

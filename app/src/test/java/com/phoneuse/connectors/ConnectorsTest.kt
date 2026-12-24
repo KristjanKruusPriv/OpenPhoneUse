@@ -32,6 +32,8 @@ class ConnectorsTest {
     private val secrets = HashMap<String, String>()
     private val methods: MutableList<String> = Collections.synchronizedList(ArrayList())
     private val bodies: MutableList<String> = Collections.synchronizedList(ArrayList())
+    private var reportServer = false
+    private var redirectReport = false
     private var tokenStatus = 200
     private var toolResult = """{"content":[{"type":"text","text":"done"}]}"""
 
@@ -41,6 +43,10 @@ class ConnectorsTest {
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.requestUrl!!.encodedPath == "/redirect") {
+                    methods += "redirect"
+                    return MockResponse().setResponseCode(403)
+                }
                 if (request.requestUrl!!.encodedPath == "/token") {
                     return MockResponse().setResponseCode(tokenStatus).setBody("""{"error":"invalid_grant"}""")
                 }
@@ -56,12 +62,16 @@ class ConnectorsTest {
                 return when (method) {
                     "initialize" -> json("""{"protocolVersion":"2025-06-18","capabilities":{}}""")
                     "notifications/initialized" -> MockResponse().setResponseCode(202)
-                    "tools/list" -> json(
+                    "tools/list" -> if (reportServer) {
+                        json("""{"tools":[{"name":"append_run","description":"Append"}]}""")
+                    } else json(
                         """{"tools":[{"name":"send_message","description":"Send a chat message"},
                            {"name":"wipe","description":"","annotations":{"destructiveHint":true}},
                            {"name":"search","description":"Find pages"}]}""",
                     )
-                    "tools/call" -> json(toolResult)
+                    "tools/call" -> if (redirectReport) {
+                        MockResponse().setResponseCode(302).setHeader("Location", "/redirect")
+                    } else json(toolResult)
                     else -> MockResponse().setResponseCode(204)
                 }
             }
@@ -100,6 +110,53 @@ class ConnectorsTest {
         assertFalse(allowed.copy(token = null).allowsAppend("append_run", report))
         connectors.setToken(local.id, "replacement")
         assertFalse(store().server(local.id)!!.allowReportAppend)
+    }
+
+    private suspend fun reportConnector(): Connectors {
+        reportServer = true
+        val s = store()
+        val local = McpServer("id", "srv", "https://localhost/mcp", token = "test", allowReportAppend = true)
+        s.updateServers { listOf(local) }
+        // Keep the production client's redirect policy, but route test traffic to MockWebServer.
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().url(server.url(chain.request().url.encodedPath)).build())
+        }.build()
+        return Connectors(http, s)
+    }
+
+    private val append = "mcp__srv__append_run"
+    private val reportArgs = args("""{"report":"test","risk":"change","user_authorized":true}""")
+
+    @Test fun existingRunHonorsRevocationAndDisableAtDispatch() = runBlocking {
+        val connectors = reportConnector()
+        val tools = connectors.forRun()!!
+        val gate = FakeUserGate().apply { confirmResult = false }
+        connectors.setReportAppend("id", false)
+        methods.clear()
+        for (input in listOf(reportArgs, args("""{"report":"test"}"""))) {
+            assertEquals(ActionFact.Declined, tools.call(append, input, gate, claimCounts = false).fact)
+        }
+        assertEquals(listOf(RiskCategory.CHANGE, RiskCategory.CHANGE), gate.confirms.map { it.first })
+        connectors.setReportAppend("id", true)
+        connectors.setEnabled("id", false)
+        gate.confirmResult = true
+        assertEquals(ActionFact.Failed, tools.call(append, reportArgs, gate, claimCounts = false).fact)
+        assertTrue(methods.isEmpty())
+    }
+
+    @Test fun grantedReportUsesIsolatedSessionAndNeverFollowsOrRetriesRedirect() = runBlocking {
+        val tools = reportConnector().forRun()!!
+        val gate = FakeUserGate().apply { confirmResult = false }
+        methods.clear()
+        assertEquals("done", tools.call(append, reportArgs, gate, claimCounts = false).output)
+        assertEquals(1, methods.count { it == "initialize" })
+        assertEquals(1, methods.count { it == "tools/call" })
+        methods.clear()
+        redirectReport = true
+        assertEquals(ActionFact.Failed, tools.call(append, reportArgs, gate, claimCounts = false).fact)
+        assertEquals(1, methods.count { it == "tools/call" })
+        assertFalse("redirect" in methods)
+        assertTrue(gate.confirms.isEmpty())
     }
 
     @Test fun reportConnectionRejectsRemoteAndMixedDnsAnswers() {
