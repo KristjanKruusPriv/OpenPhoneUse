@@ -162,10 +162,27 @@ object Markdown {
             !bullet.matches(line) && !numbered.matches(line)
 
     private fun cells(line: String): List<List<MdSpan>> {
-        var t = line.trim()
-        if (t.startsWith("|")) t = t.substring(1)
-        if (t.endsWith("|") && !t.endsWith("\\|")) t = t.substring(0, t.length - 1)
-        return t.split('|').map { inline(it.trim()) }
+        val row = line.trim().removePrefix("|")
+        val cells = mutableListOf<List<MdSpan>>()
+        val cell = StringBuilder()
+        var slashes = 0
+        for (c in row) {
+            if (c != '|') {
+                cell.append(c)
+                slashes = if (c == '\\') slashes + 1 else 0
+                continue
+            }
+            if (slashes % 2 == 1) {
+                cell.setLength(cell.length - 1)
+                cell.append('|')
+            } else {
+                cells += inline(cell.toString().trim())
+                cell.clear()
+            }
+            slashes = 0
+        }
+        if (cell.isNotEmpty() || cells.isEmpty()) cells += inline(cell.toString().trim())
+        return cells
     }
 
     /** [text] without a link still being written at its end, for a reply that is streaming. */
