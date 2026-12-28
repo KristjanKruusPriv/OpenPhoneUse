@@ -123,23 +123,20 @@ object ExportFormats {
         val picked = select(all, options.range, now).let { list ->
             if (options.attachments) list else list.map { (c, ms) -> c to ms.map { it.copy(attachments = emptyList()) } }
         }
-        val body = when (options.format) {
-            ExportFormat.JSON -> ChatExport.json(picked, now, attachmentPath = if (options.attachments) { a: Attachment -> attachmentPath(a) } else null)
-            ExportFormat.MARKDOWN -> markdown(picked, options.attachments, now, zone)
-            ExportFormat.TEXT -> text(picked, options.attachments, now, zone)
+        fun body(chats: List<Pair<Conversation, List<ChatMessage>>>) = when (options.format) {
+            ExportFormat.JSON -> ChatExport.json(chats, now, attachmentPath = if (options.attachments) { a: Attachment -> attachmentPath(a) } else null)
+            ExportFormat.MARKDOWN -> markdown(chats, options.attachments, now, zone)
+            ExportFormat.TEXT -> text(chats, options.attachments, now, zone)
         }
         val base = ChatExport.fileName(now, zone).removeSuffix(".json")
         val withFiles = picked.flatMap { it.second }.flatMap { it.attachments }
         if (!options.attachments || withFiles.isEmpty()) {
-            val bytes = body.toByteArray()
+            val bytes = body(picked).toByteArray()
             return ExportFile("$base.${options.format.extension}", options.format.mime) { it.write(bytes) }
         }
         return ExportFile("$base.zip", "application/zip") { out ->
             // Not closed here: the caller owns [out]; finish() writes the ZIP's directory.
             val zip = ZipOutputStream(out)
-            zip.putNextEntry(ZipEntry("chats.${options.format.extension}"))
-            zip.write(body.toByteArray())
-            zip.closeEntry()
             val written = HashSet<String>()
             for (a in withFiles) {
                 val path = attachmentPath(a)
@@ -159,6 +156,15 @@ object ExportFormats {
                 zip.closeEntry()
                 written += path
             }
+            // Only link entries that were actually written, including when a file vanished after selection.
+            val exported = picked.map { (conversation, messages) ->
+                conversation to messages.map { message ->
+                    message.copy(attachments = message.attachments.filter { attachmentPath(it) in written })
+                }
+            }
+            zip.putNextEntry(ZipEntry("chats.${options.format.extension}"))
+            zip.write(body(exported).toByteArray())
+            zip.closeEntry()
             zip.finish()
             zip.flush()
         }
