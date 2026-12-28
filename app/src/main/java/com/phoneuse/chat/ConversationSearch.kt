@@ -66,8 +66,21 @@ object Snippets {
     fun around(text: String, terms: List<String>, max: Int = 80): String {
         val t = text.replace(Regex("\\s+"), " ").trim()
         if (t.length <= max) return t
-        val lower = t.lowercase()
-        val at = terms.mapNotNull { term -> lower.indexOf(term).takeIf { it >= 0 } }.minOrNull() ?: 0
+        // FTS4's simple tokenizer treats ASCII punctuation and whitespace as separators.
+        var fallback = t.length
+        var at = t.length
+        for (term in terms.filter { it.isNotEmpty() }) {
+            var index = t.indexOf(term, ignoreCase = true)
+            if (index >= 0) fallback = minOf(fallback, index)
+            while (index in 0 until at) {
+                if (index == 0 || t[index - 1].let { it.code < 128 && !it.isLetterOrDigit() }) {
+                    at = index
+                    break
+                }
+                index = t.indexOf(term, index + 1, ignoreCase = true)
+            }
+        }
+        if (at == t.length) at = if (fallback == t.length) 0 else fallback
         val start = (at - max / 3).coerceIn(0, t.length - max)
         val end = start + max
         return (if (start > 0) "…" else "") + t.substring(start, end).trim() + (if (end < t.length) "…" else "")

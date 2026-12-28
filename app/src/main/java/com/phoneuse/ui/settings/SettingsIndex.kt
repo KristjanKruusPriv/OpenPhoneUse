@@ -116,7 +116,7 @@ object SettingsIndex {
         val q = norm(query)
         if (q.isEmpty()) return emptyList()
         fun rank(e: SettingEntry): Int? {
-            val names = listOf(norm(e.en), norm(e.ko))
+            val names = listOf(norm(e.title), norm(e.en), norm(e.ko))
             return when {
                 names.any { it.startsWith(q) } -> 0
                 names.any { q in it } -> 1
