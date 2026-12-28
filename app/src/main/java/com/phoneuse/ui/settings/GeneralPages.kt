@@ -84,7 +84,7 @@ internal fun PhoneControlPage(settings: SettingsStore, onBack: () -> Unit, modif
         Group {
             SwitchRow(
                 PuIcons.Plane, tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. A call, alarm or timer you asked for yourself, or a text you dictated word for word, goes ahead without asking. Off: still confirms in tasks that read SMS or outside content", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화·알람·타이머와 내용까지 그대로 불러 준 문자는 묻지 않고 진행해요. 꺼도 문자(SMS)나 외부 내용을 읽은 작업에서는 확인해요"),
+                tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. Direct calls and word-for-word texts can skip confirmation. Direct alarm and timer requests can skip it before the task reads the screen or other outside content. The side button checks the screen first. Even when off, tasks that read outside content still ask.", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화와 그대로 불러 준 문자는 확인을 생략할 수 있어요. 직접 요청한 알람·타이머는 화면이나 외부 내용을 읽기 전에만 확인을 생략할 수 있어요. 측면 버튼으로 시작하면 화면을 먼저 확인해요. 이 설정을 꺼도 외부 내용을 읽은 작업에서는 물어봐요."),
                 confirmSend, first = true, anchor = "control.confirmSend",
             ) { v -> scope.launch { settings.setConfirmSend(v) } }
         }

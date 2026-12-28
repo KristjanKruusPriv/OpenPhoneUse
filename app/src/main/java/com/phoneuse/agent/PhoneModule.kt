@@ -140,7 +140,9 @@ internal class PhoneModule(
                     val result = a.alarms!!.set(hour, minute, args.str("label").orEmpty(), days,
                         onRequested = { context.recordFact(ActionFact.Native(PhoneOutcome.alarmRequested)) },
                     ) { summary ->
-                        userAsked(args) && !tainted() || gate!!.confirm(RiskCategory.CHANGE, summary)
+                        val outside = tainted()
+                        val card = if (outside) AlarmTool.OUTSIDE_CONTENT + summary else summary
+                        userAsked(args) && !outside || gate!!.confirm(RiskCategory.CHANGE, card)
                     }
                     reply(result)
                 }
