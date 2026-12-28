@@ -143,6 +143,9 @@ class AlarmTool(
         /** Starts the card summary of an alarm (see confirmCopy): the time, then the repeat days and the label, one line each. */
         val ALARM_PREFIX get() = "" + tr("Set alarm: ", "알람 설정: ")
 
+        /** Only set by the executor, before the time, never inferred from the free-form alarm label. */
+        const val OUTSIDE_CONTENT = "\uE005"
+
         /** Starts the card summary of a timer: the length, then the label on its own line. */
         val TIMER_PREFIX get() = "" + tr("Start timer: ", "타이머 시작: ")
 

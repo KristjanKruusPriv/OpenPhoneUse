@@ -63,16 +63,23 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             allowLabel = tr("Call", "전화 걸기"),
         )
     }
-    if (category == RiskCategory.CHANGE && summary.startsWith(AlarmTool.ALARM_PREFIX)) {
+    val alarm = summary.removePrefix(AlarmTool.OUTSIDE_CONTENT)
+    if (category == RiskCategory.CHANGE && alarm.startsWith(AlarmTool.ALARM_PREFIX)) {
         // The time, then the repeat days and the name when there are any.
-        val lines = summary.removePrefix(AlarmTool.ALARM_PREFIX).split('\n').map { it.trim() }
+        val lines = alarm.removePrefix(AlarmTool.ALARM_PREFIX).split('\n').map { it.trim() }
         val time = lines.first()
         return ConfirmCopy(
             kicker = tr("Confirm alarm", "알람 확인"),
             question = tr("Set an alarm for $time?", "${time}에 알람을 맞출까요?"),
             details = lines.drop(1).filter { it.isNotEmpty() },
             monoDetails = false,
-            note = null,
+            note = if (alarm != summary) tr(
+                "This task checked the screen or other outside content, so please verify the alarm time.",
+                "이번 작업에서 화면이나 외부 내용을 확인했어요. 알람 시간이 맞는지 확인해 주세요.",
+            ) else tr(
+                "I couldn’t verify that you requested this alarm directly. Please check the time.",
+                "직접 요청한 알람인지 확인할 수 없어요. 시간이 맞는지 확인해 주세요.",
+            ),
             allowLabel = tr("Set", "맞추기"),
         )
     }

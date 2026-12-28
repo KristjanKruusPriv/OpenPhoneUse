@@ -120,7 +120,7 @@ class PersonalToolsTest {
     private fun uri(n: Int) = "content://media/external/images/media/$n"
 
     /** A new run, as the app makes for each message; [trigger] says who sent it. */
-    private fun executor(trigger: RunTrigger = RunTrigger.Typed, historyTainted: Boolean = false) = ToolExecutor(
+    private fun executor(trigger: RunTrigger = RunTrigger.Typed, historyTainted: Boolean = false, confirmSend: Boolean = true) = ToolExecutor(
         FakeDeviceController(listOf(ScreenSnapshot("com.app", 1080, 2400, emptyList()))),
         gate,
         phone = PhoneAccess(
@@ -133,6 +133,7 @@ class PersonalToolsTest {
             trigger = trigger,
         ),
         historyTainted = historyTainted,
+        confirmSend = confirmSend,
     )
 
     private var ex = executor()
@@ -330,6 +331,25 @@ class PersonalToolsTest {
         assertTrue(run("set_alarm", """{"hour":7,"minute":0,"days":["someday"]}""").output.startsWith("ERROR: invalid arguments"))
         assertTrue(run("set_alarm", """{"hour":7,"minute":0,"days":null}""").output.startsWith("OK"))
         assertEquals(listOf("7:0 MONDAY FRIDAY", "7:0"), alarms)
+    }
+
+    @Test
+    fun alarmExplainsScreenReadEvenWithDirectRequestAndConfirmationOff() {
+        gate.confirmResult = false
+        for (confirm in listOf(true, false)) {
+            ex = executor(trigger = RunTrigger.Other, confirmSend = confirm)
+            ex.userSaid("5시 10분에 알람 맞춰")
+            runBlocking { ex.observe() } // Assistant sheet reads the screen before the first model request.
+            val reply = run("set_alarm", """{"hour":5,"minute":10,"user_authorized":true,"label":"기상"}""")
+            assertTrue(reply.output.startsWith("CANCELLED"))
+            val (category, summary) = gate.confirms.last()
+            val copy = com.phoneuse.ui.chat.confirmCopy(category, summary)
+            assertEquals("05:10에 알람을 맞출까요?", copy.question)
+            assertEquals(listOf("기상"), copy.details)
+            assertTrue(copy.note.orEmpty().contains("화면"))
+        }
+        assertEquals(2, gate.confirms.size)
+        assertTrue(alarms.isEmpty())
     }
 
     @Test
