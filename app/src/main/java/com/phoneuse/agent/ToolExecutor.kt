@@ -432,16 +432,29 @@ class ToolExecutor(
 
     /** GPT has already spent a turn observing this page. Read live and probe capture permission
      * without a second idle wait or rendering a marked image immediately before the live tap check. */
-    internal suspend fun resumeObservation(): ToolResult {
+    internal suspend fun resumeObservation(): ToolResult = withVerificationHandoff {
         stablePlanScreen = null
         watch = null
         markThirdParty()
-        return screenResult("", readNow(), probeOnly = true)
+        screenResult("", readNow(), probeOnly = true)
     }
 
-    suspend fun observe(): ToolResult {
+    suspend fun observe(): ToolResult = withVerificationHandoff { observeScreen() }
+
+    private suspend fun observeScreen(): ToolResult {
         markThirdParty()
         return screenResult("", refresh())
+    }
+
+    private suspend fun withVerificationHandoff(
+        record: suspend (ActionFact) -> Unit = {},
+        operation: suspend () -> ToolResult,
+    ): ToolResult = try {
+        operation()
+    } catch (stop: RoutineStop) {
+        if (stop.alert != RoutineAlert.TWO_FACTOR || !gate.handToUserForVerification(stop.reason)) throw stop
+        // Check a fresh screen outside the try block. Never retry an action or hand off twice.
+        interrupted(record)
     }
 
     /**
@@ -458,12 +471,8 @@ class ToolExecutor(
         if (call.name in DEVICE_TOOLS) actionSession = device.interruptions()
         return try {
             val result = withActionFacts(onFact) { record ->
-                try {
+                withVerificationHandoff(record) {
                     executeInner(call, current, record, targetCheck)
-                } catch (stop: RoutineStop) {
-                    if (stop.alert != RoutineAlert.TWO_FACTOR || !gate.handToUserForVerification(stop.reason)) throw stop
-                    // Discard the pending action. A fresh read must clear the challenge before the model resumes.
-                    interrupted(record)
                 }
             }
             // Any output but the user's own answer, a memory tool's echo or the user's own contacts and alarms is text the user did not write.
@@ -598,7 +607,7 @@ class ToolExecutor(
             return when (name) {
                 "list_apps" -> listApps(args.str("query"))
                 "screenshot" -> screenshotTool()
-                "get_screen" -> observe()
+                "get_screen" -> observeScreen()
                 "batch" -> batch(args, current ?: return error("no screen"), context)
                 in BATCH_TOOLS -> {
                     // The settle compares against the live screen the step acted on, when it read one.

@@ -176,6 +176,55 @@ class AgentLoopTest {
         }
     }
 
+    @Test fun standaloneVerificationTimeoutStopsEvenIfThePromptDisappears() = runTest {
+        val challenge = snap.copy(roots = listOf(button("Enter your verification code", 100)))
+        val device = FakeDeviceController(listOf(challenge, snap))
+        val gate = object : UserGate by FakeUserGate() {
+            override suspend fun handToUserForVerification(reason: String) = false
+        }
+        val model = FakeModelClient(listOf(finish()))
+        val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+        val result = loop.run(emptyList(), "test", observeFirst = true).toList().last()
+        assertTrue(result is AgentEvent.Failed)
+        assertEquals(0, model.calls)
+    }
+
+    @Test fun getScreenDoesNotNestVerificationHandoffs() = runTest {
+        val device = FakeDeviceController(listOf(snap.copy(roots = listOf(button("Enter your verification code", 100)))))
+        val gate = FakeUserGate()
+        val model = FakeModelClient(listOf(turn(call("get_screen"))))
+        val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+        val result = loop.run(emptyList(), "test", observeFirst = false).toList().last()
+        assertTrue(result is AgentEvent.Failed)
+        assertEquals(1, gate.handoffs.size)
+    }
+
+    @Test fun verificationDuringWatchRefreshHandsOffOnceAndDiscardsPendingTap() = runTest {
+        val challenge = snap.copy(roots = listOf(button("Enter your verification code", 100)))
+        val cleared = snap.copy(roots = listOf(button("After verification", 100)))
+        for (next in listOf(cleared, challenge, snap.copy(roots = listOf(button("Account locked", 100))))) {
+            val gate = FakeUserGate()
+            var changed = false
+            val device = FakeDeviceController(listOf(snap)).apply {
+                quickWindowMs = 1000
+                liveHash = { changed = true; 42 }
+                snapshotHook = { if (!changed) snap else if (gate.handoffs.isEmpty()) challenge else next }
+            }
+            val model = FakeModelClient(listOf(turn(call("get_screen")), tap(), finish()), delayMs = 500)
+            val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+            val result = loop.run(emptyList(), "test", observeFirst = false).toList().last()
+            assertEquals(1, gate.handoffs.size)
+            assertEquals(1, device.calls.count { it.startsWith("tap(") })
+            if (next === cleared) {
+                assertTrue(result is AgentEvent.Finished)
+                assertTrue(model.inputs.last().filterIsInstance<InputItem.UserText>().last().text.contains("After verification"))
+            } else {
+                assertTrue(result is AgentEvent.Failed)
+                assertEquals(3, model.calls)
+            }
+        }
+    }
+
     @Test fun modelCallRestartsWhenScreenChangesWhileItThinks() = runTest {
         val changed = ScreenSnapshot("com.app", 1080, 2400, listOf(button("New page", 100)))
         var polled = false
