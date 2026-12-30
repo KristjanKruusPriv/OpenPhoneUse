@@ -549,6 +549,7 @@ class AgentRunner(
                     confirmSend = settings.confirmSend.first() || source == Source.ROUTINE,
                     screenshots = images,
                     fixedSend = routine?.fixedSend,
+                    routineSafety = routine?.safety,
                     appContext = context,
                     vision = vision,
                 ).also {

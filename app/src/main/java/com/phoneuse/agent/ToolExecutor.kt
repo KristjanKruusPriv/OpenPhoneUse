@@ -12,6 +12,7 @@ import com.phoneuse.model.VisionProfile
 import com.phoneuse.phone.ContactAdder
 import com.phoneuse.phone.SmsTool
 import com.phoneuse.risk.RiskCategory
+import com.phoneuse.routine.RoutineSafety
 import com.phoneuse.service.AccessibilityTreeReader
 import com.phoneuse.screen.Bounds
 import com.phoneuse.screen.CompressedScreen
@@ -129,6 +130,7 @@ class ToolExecutor(
     /** How this run's model takes screenshots and names points on them. */
     private val vision: VisionProfile = VisionProfile.UNSCALED,
     internal val visionOnly: Boolean = false,
+    private val routineSafety: RoutineSafety? = null,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
@@ -455,7 +457,15 @@ class ToolExecutor(
         if (call.name in DEVICE_TOOLS && call.name !in setOf("open_app", "tap", "get_screen", "screenshot")) trail?.reset()
         if (call.name in DEVICE_TOOLS) actionSession = device.interruptions()
         return try {
-            val result = withActionFacts(onFact) { record -> executeInner(call, current, record, targetCheck) }
+            val result = withActionFacts(onFact) { record ->
+                try {
+                    executeInner(call, current, record, targetCheck)
+                } catch (stop: RoutineStop) {
+                    if (stop.alert != RoutineAlert.TWO_FACTOR || !gate.handToUserForVerification(stop.reason)) throw stop
+                    // Discard the pending action. A fresh read must clear the challenge before the model resumes.
+                    interrupted(record)
+                }
+            }
             // Any output but the user's own answer, a memory tool's echo or the user's own contacts and alarms is text the user did not write.
             if (call.name !in userText) markThirdParty()
             result.copy(deviceTool = call.name in DEVICE_TOOLS)
@@ -720,6 +730,11 @@ class ToolExecutor(
         actedOn = null
         tappedIndex = null
         clickFallback = null
+        // Other gestures already read a live tree. Navigation can otherwise dismiss an alert unseen.
+        if (routineSafety != null && routineSafety != RoutineSafety.OFF &&
+            (tool == "press_key" || tool == "open_app" || tool == "open_uri")) {
+            checkRoutineAlert(device.snapshot())
+        }
         when (tool) {
             "tap", "long_press" -> {
                 val seen = need(screenOrNull)
@@ -1723,9 +1738,15 @@ class ToolExecutor(
         return screen
     }
 
+    private fun checkRoutineAlert(tree: ScreenSnapshot) {
+        val safety = routineSafety ?: return
+        RoutineAlert.detect(tree, safety)?.let { throw RoutineStop(it, tree.packageName) }
+    }
+
     /** Reuse a checked read only while the complete tree, including window IDs and bounds, still matches. */
     private suspend fun readTree(independent: Boolean = false): CompressedScreen {
         val tree = if (independent) device.confirmationSnapshot() else device.snapshot()
+        checkRoutineAlert(tree)
         val previous = lastRead
         if (previous != null && previous.session == seenInterruptions && !tree.truncated &&
             tree.packageName != null && tree.roots.isNotEmpty() && previous.tree == tree

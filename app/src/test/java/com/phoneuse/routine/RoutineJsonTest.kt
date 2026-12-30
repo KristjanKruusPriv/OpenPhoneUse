@@ -54,6 +54,20 @@ class RoutineJsonTest {
         )
     }
 
+    @Test fun safetyIsSavedButCannotBeDisabledByTheModel() {
+        val json = """{"title":"Test","trigger":{"type":"device","kind":"charger"},"safety":"OFF",$ask}"""
+        assertEquals(RoutineSafety.STANDARD, ok(json).safety)
+        val saved = ok(json, fromModel = false)
+        assertEquals(RoutineSafety.OFF, saved.safety)
+        for (mode in RoutineSafety.entries) {
+            val routine = saved.copy(safety = mode)
+            assertEquals(mode, RoutineRun.of(routine, RoutineEvent.Manual).safety)
+            assertEquals(mode, ok(RoutineJson.encode(routine).toString(), fromModel = false).safety)
+            assertEquals(mode, (RoutineDraft.from(routine).toRoutine() as RoutineParse.Ok).routine.safety)
+            assertFalse("safety" in RoutineJson.encode(routine, forModel = true))
+        }
+    }
+
     @Test
     fun parsesConditionsAndActions() {
         val r = ok(

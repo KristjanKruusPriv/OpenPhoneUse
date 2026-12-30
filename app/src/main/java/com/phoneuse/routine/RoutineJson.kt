@@ -84,6 +84,7 @@ object RoutineJson {
             lastResult = o.str("last_result"),
             conversationId = o.long("conversation_id"),
             sendWithoutConfirm = o.bool("send_without_confirm") ?: false,
+            safety = RoutineSafety.entries.firstOrNull { it.name == o.str("safety") } ?: RoutineSafety.STANDARD,
             sendTo = o.str("send_to")?.take(MAX_TEXT),
             sendBody = o.str("send_body")?.take(Routine.MAX_PROMPT),
             cardKey = o.str("card_key"),
@@ -217,6 +218,7 @@ object RoutineJson {
         r.lastResult?.let { put("last_result", it) }
         r.conversationId?.let { put("conversation_id", it) }
         put("send_without_confirm", r.sendWithoutConfirm)
+        put("safety", r.safety.name)
         r.sendTo?.let { put("send_to", it) }
         r.sendBody?.let { put("send_body", it) }
         r.cardKey?.let { put("card_key", it) }

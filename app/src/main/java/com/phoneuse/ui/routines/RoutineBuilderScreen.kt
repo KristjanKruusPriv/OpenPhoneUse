@@ -63,6 +63,7 @@ import com.phoneuse.phone.LocationReply
 import com.phoneuse.phone.LocationTool
 import com.phoneuse.phone.Recipient
 import com.phoneuse.routine.ActionKind
+import com.phoneuse.routine.RoutineSafety
 import com.phoneuse.routine.Conditions
 import com.phoneuse.routine.DeviceKind
 import com.phoneuse.routine.PlaceEdge
@@ -435,6 +436,17 @@ fun RoutineBuilderScreen(
                     if (d.steps.isNotEmpty()) Steps(d.steps)
                     ToggleRow(tr("Needs phone control (opens and operates other apps)", "폰 조작 필요 (다른 앱을 열어 조작)"), d.needsDevice) { d = d.copy(needsDevice = it) }
                     if (d.needsDevice) Text(tr("If the phone is locked, it doesn't run and sends a 'Run after unlocking' notification instead.", "폰이 잠겨 있으면 실행하지 않고 '잠금 해제 후 실행' 알림을 보내요."), fontSize = 13.5.sp, lineHeight = 19.sp, color = c.textSub)
+                    ToggleRow(tr("Stop on account or verification alerts", "계정 경고나 인증 요청 시 중지"), d.safety != RoutineSafety.OFF) {
+                        d = d.copy(safety = if (it) RoutineSafety.STANDARD else RoutineSafety.OFF)
+                    }
+                    if (d.safety != RoutineSafety.OFF) {
+                        Text(tr("Checks visible English and Korean screen text. Two-step verification pauses for you. Other alerts and rate limits stop the run.",
+                            "화면에 표시된 한국어와 영어를 확인해요. 2단계 인증은 직접 처리하도록 기다리고 다른 경고나 사용 제한이 나타나면 중지해요."),
+                            fontSize = 13.5.sp, lineHeight = 19.sp, color = c.textSub)
+                        ToggleRow(tr("Also stop on sensitive content warnings", "민감한 콘텐츠 경고에도 중지"), d.safety == RoutineSafety.STRICT) {
+                            d = d.copy(safety = if (it) RoutineSafety.STRICT else RoutineSafety.STANDARD)
+                        }
+                    }
                     ToggleRow(tr("Send without confirming", "확인 없이 보내기"), d.sendWithoutConfirm) { d = d.copy(sendWithoutConfirm = it) }
                     if (d.sendWithoutConfirm) {
                         Field(d.sendTo, { d = d.copy(sendTo = it) }, tr("Recipient (exactly as shown on screen)", "받는 사람 (화면에 보이는 이름 그대로)"), Modifier.fillMaxWidth())

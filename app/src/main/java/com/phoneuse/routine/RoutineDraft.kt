@@ -66,6 +66,7 @@ data class RoutineDraft(
     val sendBody: String = "",
     val sentence: String? = null,
     val base: Routine? = null,
+    val safety: RoutineSafety = RoutineSafety.STANDARD,
 ) {
     val hasPlace: Boolean get() = lat != null && lng != null
 
@@ -108,6 +109,7 @@ data class RoutineDraft(
             conditions = conditions,
             action = a,
             sendWithoutConfirm = skipConfirm,
+            safety = safety,
             sendTo = sendTo.trim().takeIf { skipConfirm },
             sendBody = sendBody.trim().takeIf { skipConfirm },
             sentence = sentence ?: base?.sentence,
@@ -199,6 +201,7 @@ data class RoutineDraft(
                 cooldownMin = r.conditions.cooldownMin,
                 onlyUnlocked = r.conditions.onlyWhenUnlocked,
                 sendWithoutConfirm = r.sendWithoutConfirm,
+                safety = r.safety,
                 sendTo = r.sendTo.orEmpty(),
                 sendBody = r.sendBody.orEmpty(),
                 sentence = r.sentence,
