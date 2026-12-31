@@ -41,6 +41,7 @@ import java.util.Base64
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal const val DEFAULT_STEP_LIMIT = 150
+internal const val INPUT_BUDGET_CHARS = 300_000
 
 sealed interface AgentEvent {
     data object Thinking : AgentEvent
@@ -996,9 +997,6 @@ class AgentLoop(
             val action = calls.firstOrNull { it.name in SINGLE }
             return calls.filter { it.name !in SINGLE || it === action }
         }
-
-        /** Default [inputBudgetChars]. */
-        const val INPUT_BUDGET_CHARS = 300_000
 
         /** A trim goes down to this share of the budget, so the next one is many steps away. */
         const val TRIM_TARGET = 0.6

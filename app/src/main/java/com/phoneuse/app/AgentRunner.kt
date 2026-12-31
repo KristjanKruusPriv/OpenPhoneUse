@@ -10,6 +10,7 @@ import android.util.Log
 import android.widget.Toast
 import com.phoneuse.agent.AgentEvent
 import com.phoneuse.agent.AgentLoop
+import com.phoneuse.agent.INPUT_BUDGET_CHARS
 import com.phoneuse.agent.ToolExecutor
 import com.phoneuse.agent.AgentPrompt
 import com.phoneuse.agent.RoutineAccess
@@ -495,7 +496,8 @@ class AgentRunner(
             // or a connector failing still changes them, and costs that message its cache hit.
             // The model always gets the whole screen: screenshots as well as its text and structure.
             val images = true
-            val vision = ModelProviders.vision(backend.mode, options.model)
+            val profile = ModelProviders.vision(backend.mode, options.model)
+            val vision = if (source == Source.ROUTINE) profile.copy(limits = profile.limits.forRoutine()) else profile
             val instructions = AgentPrompt.build(
                 personalization, policy.inject, policy.offerRemember, webSearch,
                 AgentPrompt.instructions(vision.format, images),
@@ -572,6 +574,7 @@ class AgentRunner(
                     st.runExecutor = it
                 },
                 updates.queue,
+                inputBudgetChars = if (source == Source.ROUTINE) 160_000 else INPUT_BUDGET_CHARS,
                 instructions = instructions,
                 onTimings = { Log.i(TAG, "timing ${it.format()}") },
                 helperModel = helperModel,

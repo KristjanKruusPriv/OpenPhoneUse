@@ -22,7 +22,10 @@ data class ImageLimits(
     val maxShortEdge: Int = Int.MAX_VALUE,
     val maxPatches: Int = Int.MAX_VALUE,
     val patch: Int = 28,
+    val compactPixels: Boolean = false,
 ) {
+    internal fun forRoutine() = copy(maxEdge = minOf(maxEdge, 1024), compactPixels = true)
+
     /** [width] x [height] scaled down, keeping its shape, until it is inside every limit; never enlarged. */
     fun fit(width: Int, height: Int): ImageSize {
         val long = maxOf(width, height)

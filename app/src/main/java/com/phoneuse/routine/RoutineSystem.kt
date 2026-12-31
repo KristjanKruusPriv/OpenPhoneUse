@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.location.LocationManager
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import com.phoneuse.R
 import com.phoneuse.app.AppGraph
@@ -305,7 +306,9 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
 
     private suspend fun handle(event: RoutineEvent) = eventLock.withLock {
         val stateBefore = store.inside
-        for (r in store.all()) decide(r, event)
+        // Routines on the same alarm share one reconnect wait.
+        val deadline = SystemClock.elapsedRealtime() + RECONNECT_WAIT_MS
+        for (r in store.all()) decide(r, event, deadline = deadline)
         if (event is RoutineEvent.PlaceCrossed) store.inside = RoutineEngine.afterCrossing(stateBefore, event.routineId, event.edge)
     }
 
@@ -317,8 +320,32 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
     )
 
     /** [checkAs] is what the decision looks at; the run itself (its prompt, its trust) always uses [event]. */
-    private suspend fun decide(r: Routine, event: RoutineEvent, checkAs: RoutineEvent = event) {
-        when (RoutineEngine.shouldRun(r, checkAs, ZonedDateTime.now(), state())) {
+    private suspend fun decide(
+        r: Routine,
+        event: RoutineEvent,
+        checkAs: RoutineEvent = event,
+        deadline: Long = SystemClock.elapsedRealtime() + RECONNECT_WAIT_MS,
+    ) {
+        fun evaluate() = RoutineEngine.shouldRun(r, checkAs, ZonedDateTime.now(), state())
+        var decision = evaluate()
+        // A cold-started alarm can race Android rebinding the service after memory pressure.
+        if (decision == Decision.RUN && r.needsDevice) {
+            val ready = awaitRoutineService(PhoneUseAccessibilityService.connected, deadline - SystemClock.elapsedRealtime()) {
+                PhoneUseAccessibilityService.instance?.isConnectionLive() == true
+            }
+            if (!ready) {
+                val reason = tr(
+                    "Accessibility did not reconnect. Check Accessibility and Background autostart.",
+                    "접근성 서비스가 다시 연결되지 않았어요. 접근성과 백그라운드 자동 시작 설정을 확인하세요.",
+                )
+                post(r, reason)
+                record(r, reason)
+                return
+            }
+            // The device may have locked or the runner become busy while waiting.
+            decision = evaluate()
+        }
+        when (decision) {
             Decision.RUN -> execute(r, event)
             Decision.DEFER -> defer(r, event)
             Decision.NOTIFY_LOCKED -> {

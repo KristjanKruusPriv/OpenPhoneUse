@@ -8,6 +8,13 @@ import org.junit.Test
 import kotlin.math.abs
 
 class CoordinateSpaceTest {
+    @Test fun routineCaptureKeepsStricterProviderLimits() {
+        val limits = ImageLimits(maxEdge = 900, maxShortEdge = 400)
+        assertEquals(limits.copy(compactPixels = true), limits.forRoutine())
+        assertEquals(1024, ImageLimits().forRoutine().fit(1080, 2404).height)
+        assertTrue(!ImageLimits().compactPixels)
+    }
+
     /** Portrait, landscape, the near-square inside of a foldable in both turns, its narrow cover, a small phone. */
     private val displays = listOf(
         ImageSize(1080, 2400), ImageSize(2400, 1080), ImageSize(1856, 2160), ImageSize(2160, 1856), ImageSize(904, 2316), ImageSize(720, 1280),

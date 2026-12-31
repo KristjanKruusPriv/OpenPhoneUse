@@ -230,10 +230,11 @@ class AccessibilityDeviceController(
         return InFlight(start, budget, result)
     }
 
-    override suspend fun canCaptureScreen(): Boolean = capture(copyPixels = false) == ShotResult.Allowed
+    override suspend fun canCaptureScreen(): Boolean = capture(null) == ShotResult.Allowed
 
     override suspend fun screenshot(limits: ImageLimits): Screenshot? {
-        val bitmap = (capture(copyPixels = true) as? ShotResult.Ok)?.bitmap ?: return null
+        val config = if (limits.compactPixels) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
+        val bitmap = (capture(config) as? ShotResult.Ok)?.bitmap ?: return null
         val size = limits.fit(bitmap.width, bitmap.height)
         val scaled = Bitmap.createScaledBitmap(bitmap, size.width, size.height, true)
         val out = ByteArrayOutputStream()
@@ -251,21 +252,21 @@ class AccessibilityDeviceController(
 
     @Volatile private var lastCaptureAt = 0L
 
-    private suspend fun capture(copyPixels: Boolean): ShotResult {
+    private suspend fun capture(config: Bitmap.Config?): ShotResult {
         val s = service()
         val run: suspend () -> ShotResult = {
             var requested = SystemClock.uptimeMillis()
-            val first = takeScreenshotOnce(s, copyPixels)
+            val first = takeScreenshotOnce(s, config)
             val result = if (first is ShotResult.Error && first.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT) {
                 // Only wait the remaining interval. A fresh, successful capture is still mandatory.
                 val elapsed = SystemClock.uptimeMillis() - lastCaptureAt
                 delay((345L - elapsed).coerceIn(12L, 345L))
                 requested = SystemClock.uptimeMillis()
-                val retry = takeScreenshotOnce(s, copyPixels)
+                val retry = takeScreenshotOnce(s, config)
                 if (retry is ShotResult.Error && retry.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT) {
                     delay(350L)
                     requested = SystemClock.uptimeMillis()
-                    takeScreenshotOnce(s, copyPixels)
+                    takeScreenshotOnce(s, config)
                 } else retry
             } else first
             if (result !is ShotResult.Error) lastCaptureAt = requested
@@ -276,10 +277,10 @@ class AccessibilityDeviceController(
     }
 
     /** The GPU readback and copy run off the main thread, so the overlay and event delivery do not stall. */
-    private suspend fun takeScreenshotOnce(s: PhoneUseAccessibilityService, copyPixels: Boolean): ShotResult =
-        withTimeoutOrNull(SCREENSHOT_TIMEOUT_MS) { takeScreenshotUnbounded(s, copyPixels) } ?: ShotResult.Error(-2)
+    private suspend fun takeScreenshotOnce(s: PhoneUseAccessibilityService, config: Bitmap.Config?): ShotResult =
+        withTimeoutOrNull(SCREENSHOT_TIMEOUT_MS) { takeScreenshotUnbounded(s, config) } ?: ShotResult.Error(-2)
 
-    private suspend fun takeScreenshotUnbounded(s: PhoneUseAccessibilityService, copyPixels: Boolean): ShotResult =
+    private suspend fun takeScreenshotUnbounded(s: PhoneUseAccessibilityService, config: Bitmap.Config?): ShotResult =
         suspendCancellableCoroutine { cont ->
             s.takeScreenshot(
                 Display.DEFAULT_DISPLAY,
@@ -287,15 +288,19 @@ class AccessibilityDeviceController(
                 object : AccessibilityService.TakeScreenshotCallback {
                     override fun onSuccess(screenshot: AccessibilityService.ScreenshotResult) {
                         val buffer = screenshot.hardwareBuffer
-                        if (!copyPixels) {
+                        if (config == null) {
                             buffer.close()
                             if (cont.isActive) cont.resume(ShotResult.Allowed)
                             return
                         }
                         val r: ShotResult = try {
                             val hw = Bitmap.wrapHardwareBuffer(buffer, screenshot.colorSpace)
-                            val copy = hw?.copy(Bitmap.Config.ARGB_8888, true)
-                            hw?.recycle()
+                            // The opaque display copy is short-lived but full resolution even for a small JPEG.
+                            val copy = try {
+                                hw?.copy(config, false)
+                            } finally {
+                                hw?.recycle()
+                            }
                             if (copy != null) ShotResult.Ok(copy) else ShotResult.Error(-1)
                         } catch (_: Throwable) {
                             ShotResult.Error(-1)
