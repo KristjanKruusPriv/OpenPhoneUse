@@ -12,6 +12,7 @@ import com.phoneuse.model.VisionProfile
 import com.phoneuse.phone.ContactAdder
 import com.phoneuse.phone.SmsTool
 import com.phoneuse.risk.RiskCategory
+import com.phoneuse.routine.RoutineSafety
 import com.phoneuse.service.AccessibilityTreeReader
 import com.phoneuse.screen.Bounds
 import com.phoneuse.screen.CompressedScreen
@@ -129,6 +130,7 @@ class ToolExecutor(
     /** How this run's model takes screenshots and names points on them. */
     private val vision: VisionProfile = VisionProfile.UNSCALED,
     internal val visionOnly: Boolean = false,
+    private val routineSafety: RoutineSafety? = null,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
@@ -430,16 +432,29 @@ class ToolExecutor(
 
     /** GPT has already spent a turn observing this page. Read live and probe capture permission
      * without a second idle wait or rendering a marked image immediately before the live tap check. */
-    internal suspend fun resumeObservation(): ToolResult {
+    internal suspend fun resumeObservation(): ToolResult = withVerificationHandoff {
         stablePlanScreen = null
         watch = null
         markThirdParty()
-        return screenResult("", readNow(), probeOnly = true)
+        screenResult("", readNow(), probeOnly = true)
     }
 
-    suspend fun observe(): ToolResult {
+    suspend fun observe(): ToolResult = withVerificationHandoff { observeScreen() }
+
+    private suspend fun observeScreen(): ToolResult {
         markThirdParty()
         return screenResult("", refresh())
+    }
+
+    private suspend fun withVerificationHandoff(
+        record: suspend (ActionFact) -> Unit = {},
+        operation: suspend () -> ToolResult,
+    ): ToolResult = try {
+        operation()
+    } catch (stop: RoutineStop) {
+        if (stop.alert != RoutineAlert.TWO_FACTOR || !gate.handToUserForVerification(stop.reason)) throw stop
+        // Check a fresh screen outside the try block. Never retry an action or hand off twice.
+        interrupted(record)
     }
 
     /**
@@ -455,7 +470,11 @@ class ToolExecutor(
         if (call.name in DEVICE_TOOLS && call.name !in setOf("open_app", "tap", "get_screen", "screenshot")) trail?.reset()
         if (call.name in DEVICE_TOOLS) actionSession = device.interruptions()
         return try {
-            val result = withActionFacts(onFact) { record -> executeInner(call, current, record, targetCheck) }
+            val result = withActionFacts(onFact) { record ->
+                withVerificationHandoff(record) {
+                    executeInner(call, current, record, targetCheck)
+                }
+            }
             // Any output but the user's own answer, a memory tool's echo or the user's own contacts and alarms is text the user did not write.
             if (call.name !in userText) markThirdParty()
             result.copy(deviceTool = call.name in DEVICE_TOOLS)
@@ -588,7 +607,7 @@ class ToolExecutor(
             return when (name) {
                 "list_apps" -> listApps(args.str("query"))
                 "screenshot" -> screenshotTool()
-                "get_screen" -> observe()
+                "get_screen" -> observeScreen()
                 "batch" -> batch(args, current ?: return error("no screen"), context)
                 in BATCH_TOOLS -> {
                     // The settle compares against the live screen the step acted on, when it read one.
@@ -720,6 +739,11 @@ class ToolExecutor(
         actedOn = null
         tappedIndex = null
         clickFallback = null
+        // Other gestures already read a live tree. Navigation can otherwise dismiss an alert unseen.
+        if (routineSafety != null && routineSafety != RoutineSafety.OFF &&
+            (tool == "press_key" || tool == "open_app" || tool == "open_uri")) {
+            checkRoutineAlert(device.snapshot())
+        }
         when (tool) {
             "tap", "long_press" -> {
                 val seen = need(screenOrNull)
@@ -1723,9 +1747,15 @@ class ToolExecutor(
         return screen
     }
 
+    private fun checkRoutineAlert(tree: ScreenSnapshot) {
+        val safety = routineSafety ?: return
+        RoutineAlert.detect(tree, safety)?.let { throw RoutineStop(it, tree.packageName) }
+    }
+
     /** Reuse a checked read only while the complete tree, including window IDs and bounds, still matches. */
     private suspend fun readTree(independent: Boolean = false): CompressedScreen {
         val tree = if (independent) device.confirmationSnapshot() else device.snapshot()
+        checkRoutineAlert(tree)
         val previous = lastRead
         if (previous != null && previous.session == seenInterruptions && !tree.truncated &&
             tree.packageName != null && tree.roots.isNotEmpty() && previous.tree == tree

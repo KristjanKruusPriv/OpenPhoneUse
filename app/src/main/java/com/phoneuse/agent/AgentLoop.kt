@@ -217,6 +217,8 @@ class AgentLoop(
             if (!attached) executor.userSaid(message)
             loop(history, message, observeFirst, images, note, attached, stepLimit)
             return@flow
+        } catch (e: RoutineStop) {
+            AgentEvent.Failed(tr("Routine stopped. ", "루틴을 중지했어요. ") + e.reason)
         } catch (e: CancellationException) {
             throw e
         } catch (e: ServiceUnavailableException) {
