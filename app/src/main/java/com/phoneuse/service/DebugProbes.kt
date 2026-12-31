@@ -97,7 +97,7 @@ class DebugProbes(private val service: AccessibilityService) {
             log("vd[$label] read ${texts.size} texts: ${texts.take(12)}")
             val target = findClickable(root)
             if (target != null) {
-                val label2 = target.text ?: target.contentDescription
+                val label2 = target.snapshotText() ?: target.snapshotDescription()
                 val ok = target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 log("vd[$label] ACTION_CLICK on '$label2': $ok")
                 delay(1500)
@@ -144,7 +144,7 @@ class DebugProbes(private val service: AccessibilityService) {
         }
         val target = findClickable(root)
         val ok = target?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-        log("adjacent: ACTION_CLICK on '${target?.text ?: target?.contentDescription}' in $pkg = $ok")
+        log("adjacent: ACTION_CLICK on '${target?.snapshotText() ?: target?.snapshotDescription()}' in $pkg = $ok")
         delay(1500)
         logWindows("adjacent after click")
     }
@@ -205,7 +205,7 @@ class DebugProbes(private val service: AccessibilityService) {
     }
 
     private fun collectTexts(n: AccessibilityNodeInfo, out: MutableList<String>) {
-        n.text?.toString()?.takeIf { it.isNotBlank() }?.let { out.add(it) }
+        n.snapshotText()?.takeIf { it.isNotBlank() }?.let { out.add(it) }
         for (i in 0 until n.childCount) n.getChild(i)?.let { collectTexts(it, out) }
     }
 

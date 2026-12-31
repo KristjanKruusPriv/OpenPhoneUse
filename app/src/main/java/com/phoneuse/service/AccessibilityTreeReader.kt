@@ -163,8 +163,8 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
             windowId = windowId,
             path = path,
             className = n.className?.toString(),
-            text = n.text?.toString(),
-            contentDescription = n.contentDescription?.toString(),
+            text = n.snapshotText(),
+            contentDescription = n.snapshotDescription(),
             hint = n.hintText?.toString(),
             showingHint = n.isShowingHintText,
             heading = n.isHeading,
@@ -218,8 +218,8 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
             node,
             live.className?.toString(),
             live.viewIdResourceName,
-            live.text?.toString(),
-            live.contentDescription?.toString(),
+            live.snapshotText(),
+            live.snapshotDescription(),
             boundsOf(live),
         )
 
@@ -249,3 +249,13 @@ class AccessibilityTreeReader(private val service: PhoneUseAccessibilityService)
         private const val MAX_SEARCH_DEPTH = 60
     }
 }
+
+// Sanitize before any snapshot, label, diagnostic or live comparison can retain a field value.
+internal fun snapshotText(value: CharSequence?, password: Boolean, showingHint: Boolean): String? = when {
+    !password || showingHint || value.isNullOrEmpty() -> value?.toString()
+    else -> "••••"
+}
+
+internal fun AccessibilityNodeInfo.snapshotText() = snapshotText(text, isPassword, isShowingHintText)
+
+internal fun AccessibilityNodeInfo.snapshotDescription() = if (isPassword) null else contentDescription?.toString()
