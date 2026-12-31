@@ -40,6 +40,8 @@ import java.net.URISyntaxException
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicBoolean
 
+internal const val DEFAULT_STEP_LIMIT = 150
+
 sealed interface AgentEvent {
     data object Thinking : AgentEvent
     data class Acting(val description: String, val stepId: Int? = null, val diagnostic: String? = null) : AgentEvent
@@ -144,7 +146,7 @@ class AgentLoop(
     private val model: ModelClient,
     private val executor: ToolExecutor,
     private val steering: SteeringQueue,
-    private val maxSteps: Int = 150,
+    private val maxSteps: Int = DEFAULT_STEP_LIMIT,
     private val instructions: String = AgentPrompt.INSTRUCTIONS,
     private val appTips: (suspend (packageName: String) -> String?)? = null,
     /** Receives each step's [StepTimings] (logged to logcat by the app); null = not measured. */
@@ -205,6 +207,7 @@ class AgentLoop(
         images: List<InputItem.UserImage> = emptyList(),
         attached: Boolean = images.isNotEmpty(),
         note: String? = null,
+        stepLimit: Int = maxSteps,
     ): Flow<AgentEvent> = flow {
         val failure = try {
             executor.steering = steering
@@ -212,7 +215,7 @@ class AgentLoop(
             // The user's own words, which a send's user_authorized is checked against once the run read other text.
             // A message with attachments may carry file text the user did not write, so it does not count.
             if (!attached) executor.userSaid(message)
-            loop(history, message, observeFirst, images, note, attached)
+            loop(history, message, observeFirst, images, note, attached, stepLimit)
             return@flow
         } catch (e: CancellationException) {
             throw e
@@ -240,6 +243,7 @@ class AgentLoop(
         images: List<InputItem.UserImage>,
         note: String?,
         attached: Boolean,
+        stepLimit: Int,
     ) {
         val input = ArrayList<InputItem>(history)
         val progress = StepProgress { emit(it) }
@@ -368,7 +372,7 @@ class AgentLoop(
                 planner = null
                 plans?.discardCorrection()
             }
-            if (step >= maxSteps) throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
+            if (step >= stepLimit) throw Fail(tr("Step limit exceeded", "단계 한도 초과"))
             step++
             emit(AgentEvent.Thinking)
             trimToBudget()

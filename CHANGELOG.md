@@ -4,6 +4,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Phone control → Step limit lets you choose 1–1,000 model steps per new task or routine. The default remains 150.
+
 ### Fixed
 
 - Alarm cards now explain why a direct request can still need confirmation, including when the assistant checked the screen on launch. (#126)
