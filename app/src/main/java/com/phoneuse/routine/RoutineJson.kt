@@ -84,7 +84,9 @@ object RoutineJson {
             lastResult = o.str("last_result"),
             conversationId = o.long("conversation_id"),
             sendWithoutConfirm = o.bool("send_without_confirm") ?: false,
-            safety = RoutineSafety.entries.firstOrNull { it.name == o.str("safety") } ?: RoutineSafety.STANDARD,
+            // Stored routines predating this option keep their behavior until the user opts in.
+            safety = if ("safety" !in o) RoutineSafety.OFF
+                else RoutineSafety.entries.firstOrNull { it.name == o.str("safety") } ?: RoutineSafety.STANDARD,
             sendTo = o.str("send_to")?.take(MAX_TEXT),
             sendBody = o.str("send_body")?.take(Routine.MAX_PROMPT),
             cardKey = o.str("card_key"),

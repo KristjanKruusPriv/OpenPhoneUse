@@ -54,6 +54,17 @@ class RoutineJsonTest {
         )
     }
 
+    @Test fun onlyNewRoutinesDefaultToStandardSafety() {
+        val json = """{"title":"Test","trigger":{"type":"device","kind":"charger"},$ask}"""
+        assertEquals(RoutineSafety.STANDARD, ok(json).safety)
+        assertEquals(RoutineSafety.STANDARD, RoutineDraft().safety)
+        val legacy = ok(json, fromModel = false)
+        assertEquals(RoutineSafety.OFF, legacy.safety)
+        assertEquals(RoutineSafety.OFF, RoutineDraft.from(legacy).safety)
+        val optedIn = legacy.copy(safety = RoutineSafety.STANDARD)
+        assertEquals(RoutineSafety.STANDARD, ok(RoutineJson.encode(optedIn).toString(), fromModel = false).safety)
+    }
+
     @Test fun safetyIsSavedButCannotBeDisabledByTheModel() {
         val json = """{"title":"Test","trigger":{"type":"device","kind":"charger"},"safety":"OFF",$ask}"""
         assertEquals(RoutineSafety.STANDARD, ok(json).safety)
