@@ -37,9 +37,12 @@ object RoutinePlan {
 
     /**
      * For each enabled BeforeEvent routine, the events with a location (not all-day) whose "minutes before"
-     * point is still ahead of [now] and within [EVENT_HORIZON_MS].
+     * point is within [EVENT_HORIZON_MS]. Only a matching, still-pending fire may survive past its due time.
      */
-    fun eventFires(routines: List<Routine>, events: List<UpcomingEvent>, now: Long): List<EventFire> = buildList {
+    fun eventFires(
+        routines: List<Routine>, events: List<UpcomingEvent>, now: Long, pending: List<EventFire> = emptyList(),
+    ): List<EventFire> = buildList {
+        val due = pending.filter { it.at <= now && now - it.at <= LATE_MAX_MS && it.startsAt > now }.toMutableList()
         for (r in routines) {
             if (!r.enabled) continue
             val t = r.trigger as? Trigger.BeforeEvent ?: continue
@@ -47,8 +50,9 @@ object RoutinePlan {
                 val place = e.location?.trim()?.takeIf { it.isNotEmpty() } ?: continue
                 if (e.allDay) continue
                 val at = e.startsAt - t.minutes * 60_000L
-                if (at <= now || at > now + EVENT_HORIZON_MS) continue
-                add(EventFire(r.id, at, e.title, place, e.startsAt))
+                if (at > now + EVENT_HORIZON_MS) continue
+                val fire = EventFire(r.id, at, e.title, place, e.startsAt)
+                if (at > now || due.remove(fire)) add(fire)
             }
         }
     }.sortedBy { it.at }

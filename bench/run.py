@@ -709,11 +709,6 @@ def main():
         print("skipped (needs not met):", ", ".join(skipped))
     out_dir = os.path.abspath(a.out) if a.out else os.path.join(ROOT, "results", dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
     dirs = {m: os.path.join(out_dir, m) if a.models else out_dir for m in models}
-    for m, d in dirs.items():
-        os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "run.json"), "w", encoding="utf-8") as f:
-            json.dump({"suite": a.suite or "v1", "model": m, "snapshot": a.snapshot, "interleaved": bool(a.models),
-                       "skip_chrome_reset": a.skip_chrome_reset, "started": dt.datetime.now().isoformat()}, f)
     results = {m: [] for m in models}
     if a.resume:
         for m, d in dirs.items():
@@ -721,6 +716,20 @@ def main():
             if os.path.exists(p):
                 with open(p, encoding="utf-8") as f:
                     results[m] = [r for r in json.load(f)["results"] if r["verdict"] != "env-crash"]
+                if results[m]:
+                    try:
+                        with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
+                            previous = json.load(f)["model"]
+                    except (FileNotFoundError, KeyError, ValueError, TypeError):
+                        ap.error(f"Cannot verify the previous model in {d}. Use a new --out directory.")
+                    if previous != m:
+                        ap.error(f"Cannot resume {d} with model {m!r} (previously {previous!r}). Use a new --out directory.")
+    # Validate every model directory before rewriting any metadata.
+    for m, d in dirs.items():
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "run.json"), "w", encoding="utf-8") as f:
+            json.dump({"suite": a.suite or "v1", "model": m, "snapshot": a.snapshot, "interleaved": bool(a.models),
+                       "skip_chrome_reset": a.skip_chrome_reset, "started": dt.datetime.now().isoformat()}, f)
     for i, t in enumerate(chosen):
         k = i % len(models)
         for m in models[k:] + models[:k]:  # rotate who goes first

@@ -6,6 +6,14 @@ import org.junit.Test
 
 class AgentUiStateTest {
     @Test
+    fun dockOnlyIgnoresVirtualTapsDuringAgentGestures() {
+        assertEquals(true, interceptDockTap(passDepth = 1, deviceId = -1))
+        assertEquals(false, interceptDockTap(passDepth = 0, deviceId = -1))
+        assertEquals(false, interceptDockTap(passDepth = 1, deviceId = 4))
+        assertEquals(false, interceptDockTap(passDepth = 0, deviceId = 4))
+    }
+
+    @Test
     fun koreanNamesCoverEveryCategory() {
         val names = RiskCategory.entries.associateWith { it.koreanName() }
         assertEquals(

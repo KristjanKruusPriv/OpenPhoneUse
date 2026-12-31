@@ -7,9 +7,15 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 ### Added
 
 - Developers can use `assembleDebug -PcompactDev=true` to build a non-debuggable Dev APK with code and resource shrinking and uncompressed DEX for low-memory phones.
+- Settings → Phone control → Step limit lets you choose 1–1,000 model steps per new task or routine. The default remains 150.
 
 ### Fixed
 
+- Alarm cards now explain why a direct request can still need confirmation, including when the assistant checked the screen on launch. (#126)
+
+- ChatGPT sign-in no longer resends a one-time code if the connection drops after the app starts sending it. The app asks you to start a fresh sign-in. (#122)
+- With Grok, Gemini or your own server, an answer stopped by a content filter was shown as complete, and a helper whose answer ran out of tokens before it began was reported as done. Both now end with the reason the model stopped.
+- While reading a settings page for a task, the quick helper could tap a switch and change it without telling you. It can no longer touch switches, or options and checkboxes in the phone's Settings. When your task calls for such a change, the main model makes it. (#118)
 - If a form replaced a field just before typing, OpenPhoneUse could overwrite the new field. It now rechecks the field and its contents before writing.
 - The Dev build now excludes its own windows from screen reads so the agent cannot mistake old chat messages for live prompts.
 - A reminder set for a time like 02:30 on the day the clocks go forward could come an hour late the next morning. It now comes at the time you asked for. (#93)

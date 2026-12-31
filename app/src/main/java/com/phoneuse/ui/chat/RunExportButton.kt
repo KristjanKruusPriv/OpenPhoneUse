@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun RunExportButton(messages: List<ChatMessage>, reply: ChatMessage) {
+internal fun RunExportButton(reply: ChatMessage) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by remember(reply.id) { mutableStateOf(false) }
@@ -59,6 +59,21 @@ internal fun RunExportButton(messages: List<ChatMessage>, reply: ChatMessage) {
     }
     LinkText(tr("Export this run", "이 작업만 내보내기")) { include = false; open = true }
     if (!open) return
+    val pair by produceState<List<ChatMessage>?>(null, reply.id) {
+        value = try {
+            com.phoneuse.app.AppGraph.chats.runPair(reply)
+        } catch (_: android.database.SQLException) {
+            emptyList()
+        }
+    }
+    val messages = pair ?: return
+    if (messages.lastOrNull()?.id != reply.id) {
+        LaunchedEffect(reply.id) {
+            open = false
+            Toast.makeText(context, tr("Couldn’t load this run", "작업을 불러오지 못했어요"), Toast.LENGTH_SHORT).show()
+        }
+        return
+    }
     val preview = remember(messages, reply, include) { runReport(messages, reply, include) }
     val close = { open = false; include = false }
     PuDialog(

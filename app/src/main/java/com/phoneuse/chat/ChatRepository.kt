@@ -21,6 +21,11 @@ interface ChatRepository {
     /** Live display window, including one older page before the given anchor. */
     fun timeline(before: TimelineCursor? = null): Flow<Timeline>
     fun messages(conversationId: Long): Flow<List<ChatMessage>>
+    suspend fun runPair(reply: ChatMessage): List<ChatMessage> =
+        messages(reply.conversationId).first().filter { it.createdAt < reply.createdAt ||
+            (it.createdAt == reply.createdAt && it.id <= reply.id) }
+            .sortedWith(compareBy({ it.createdAt }, { it.id })).takeLast(2)
+
     /** Bounded companion to the timeline. Explicit topic details and exports retain every row. */
     fun preview(conversationId: Long): Flow<List<ChatMessage>> =
         messages(conversationId).map { messages ->

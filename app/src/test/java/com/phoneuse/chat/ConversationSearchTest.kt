@@ -8,6 +8,11 @@ import java.sql.DriverManager
 import java.time.ZoneId
 
 class ConversationSearchTest {
+    @Test fun snippetPrefersTheWordPrefixOverAnEarlierSubstring() {
+        val text = "chair " + "desk ".repeat(40) + "Air France AF123"
+        assertTrue(Snippets.around(text, listOf("air")).contains("Air France AF123"))
+    }
+
     @Test fun queryPrefersCoverageThenRecencyAndSkipsCurrent() {
         DriverManager.getConnection("jdbc:sqlite::memory:").use { c ->
             c.createStatement().use { s ->

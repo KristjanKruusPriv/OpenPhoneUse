@@ -14,6 +14,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.FrameLayout
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -75,7 +76,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
 
     private var blocker: View? = null
     private var border: ComposeView? = null
-    private var dock: ComposeView? = null
+    private var dock: View? = null
     private var blockerParams: WindowManager.LayoutParams? = null
     private var borderParams: WindowManager.LayoutParams? = null
     private var dockParams: WindowManager.LayoutParams? = null
@@ -160,6 +161,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             if (live == null) BorderGlow(s.phase) else LiveMarker(live)
             TouchMarks(marks)
         }
+        borderView.installWindowOwners()
         wm.addView(borderView, gp)
         border = borderView
         borderParams = gp
@@ -178,7 +180,7 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         }
         val draft = PanelDraft()
         panelDraft = draft
-        val dockView = composeView {
+        val dockContent = composeView {
             if (live != null) {
                 LiveDock(live, dockAtTop, stop = { onStop() }, focus = ::setInputFocusable) {
                     dockAtTop = !dockAtTop
@@ -221,6 +223,18 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
                 },
             )
         }
+        // A delayed window flag update can route our own tap to Stop. Never replay a lost tap.
+        val dockView = object : FrameLayout(service) {
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                if (event.actionMasked == MotionEvent.ACTION_DOWN && interceptDockTap(passDepth, event.deviceId)) {
+                    Log.w(TAG, "Agent gesture landed on dock")
+                    return true
+                }
+                return super.dispatchTouchEvent(event)
+            }
+        }
+        dockView.addView(dockContent, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+        dockView.installWindowOwners()
         wm.addView(dockView, dp)
         dock = dockView
         dockParams = dp
@@ -582,11 +596,15 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
             title = if (touchable) "PhoneUse blocker" else "PhoneUse border"
         }
 
+    // Compose looks up the window recomposer's lifecycle from the root, even for a nested ComposeView.
+    private fun View.installWindowOwners() {
+        setViewTreeLifecycleOwner(owner)
+        setViewTreeSavedStateRegistryOwner(owner)
+        setViewTreeViewModelStoreOwner(owner)
+    }
+
     private fun composeView(content: @androidx.compose.runtime.Composable () -> Unit): ComposeView =
         ComposeView(service).apply {
-            setViewTreeLifecycleOwner(owner)
-            setViewTreeSavedStateRegistryOwner(owner)
-            setViewTreeViewModelStoreOwner(owner)
             setContent {
                 // Loaded at process start, long before an overlay can come up; SYSTEM only covers a cold read.
                 val mode by AppGraph.themeMode.collectAsState()
@@ -612,3 +630,5 @@ class OverlayManager(private val service: PhoneUseAccessibilityService) : Overla
         val NonCancellableMain = Dispatchers.Main + kotlinx.coroutines.NonCancellable
     }
 }
+
+internal fun interceptDockTap(passDepth: Int, deviceId: Int): Boolean = passDepth > 0 && deviceId == -1

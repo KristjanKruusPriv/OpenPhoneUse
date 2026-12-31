@@ -51,6 +51,12 @@ class SqliteChatRepository(private val helper: ChatDb, private val attachmentsDi
         rows(conversationId, "id ASC").use { cursor -> cursor.decoded().toList() }
     }.flowOn(Dispatchers.IO)
 
+    override suspend fun runPair(reply: ChatMessage): List<ChatMessage> = withContext(Dispatchers.IO) {
+        helper.readableDatabase.rawQuery(
+            TimelineSql.RUN_PAIR, arrayOf(reply.conversationId.toString(), reply.createdAt.toString(), reply.id.toString()),
+        ).use { it.decoded().toList().asReversed() }
+    }
+
     override fun preview(conversationId: Long): Flow<List<ChatMessage>> = version.map {
         rows(conversationId, "id DESC", TimelineSql.SIZE).use { it.decoded().toList().asReversed() }
     }.flowOn(Dispatchers.IO)
