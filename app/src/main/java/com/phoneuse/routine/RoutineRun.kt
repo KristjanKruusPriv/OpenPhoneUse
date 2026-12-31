@@ -22,6 +22,7 @@ data class RoutineRun(
     /** With [trustSend]: the only recipient and text that skip the card; every other send confirms. */
     val fixedSend: FixedSend? = null,
     val routineMail: FixedSend? = null,
+    val safety: RoutineSafety = RoutineSafety.STANDARD,
 ) {
     companion object {
         /**
@@ -33,7 +34,7 @@ data class RoutineRun(
             val fixed = routine.fixedSend?.takeIf { !third }
             return RoutineRun(
                 routine.id, routine.title, trustSend = fixed != null, thirdParty = third, onDone = onDone,
-                fixedSend = fixed,
+                fixedSend = fixed, safety = routine.safety,
                 routineMail = if (!third && routine.allowCleanSend && !routine.sendWithoutConfirm &&
                     routine.action is RoutineAction.Ask && !routine.sendTo.isNullOrBlank() && !routine.sendBody.isNullOrBlank()
                 ) FixedSend(routine.sendTo, routine.sendBody) else null,

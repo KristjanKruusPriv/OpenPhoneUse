@@ -5,10 +5,10 @@ export const APK = REPO + '/releases/latest/download/OpenPhoneUse.apk'
 export const RELEASED = '0.0.10'
 export const NEXT = '1.0.0'
 /** The pre-release the site leads with: the app it shows. Drop it once 1.0.0 is released. */
-export const BETA = '1.0.0-beta.1'
+export const BETA = '1.0.0-beta.2'
 export const BETA_APK = `${REPO}/releases/download/v${BETA}/OpenPhoneUse-v${BETA}.apk`
-export const BETA_MB = '21.7'
-export const UPDATED = '2026-12-22'
+export const BETA_MB = '57.8'
+export const UPDATED = '2026-12-31'
 
 /** Pages: path under the site, html lang, og locale, and the README for that language. */
 export const LANGS = {

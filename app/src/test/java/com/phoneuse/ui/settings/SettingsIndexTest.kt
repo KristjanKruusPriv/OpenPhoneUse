@@ -3,8 +3,24 @@ package com.phoneuse.ui.settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.phoneuse.i18n.Lang
 
 class SettingsIndexTest {
+    @Test fun arabicTitlesAreSearchableAlongsideEnglishAndKorean() {
+        val korean = Lang.korean
+        val arabic = Lang.arabic
+        try {
+            Lang.korean = false
+            Lang.arabic = true
+            val photos = SettingsIndex.search("Photos").first { it.title == "الصور" }
+            assertTrue(photos in SettingsIndex.search(photos.title))
+            assertTrue(photos in SettingsIndex.search(photos.ko))
+        } finally {
+            Lang.korean = korean
+            Lang.arabic = arabic
+        }
+    }
+
     @Test fun findsBothLanguagesWhateverTheAppShows() {
         assertTrue(SettingsIndex.search("theme").any { it.id == "display.theme" })
         assertTrue(SettingsIndex.search("테마").any { it.id == "display.theme" })

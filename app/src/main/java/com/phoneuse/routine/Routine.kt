@@ -67,6 +67,8 @@ data class Conditions(
 /** One line of the builder's "할 일" list; [device] shows the "폰 조작" tag. */
 data class RoutineStep(val text: String, val device: Boolean = false)
 
+enum class RoutineSafety { OFF, STANDARD, STRICT }
+
 /** What a routine does. */
 sealed interface RoutineAction {
     /** An agent run with [prompt]; [needsDevice] when it operates other apps (so it cannot run while locked). */
@@ -104,6 +106,7 @@ data class Routine(
     val sentence: String? = null,
     /** Set when saved from a make_routine preview card, so the card can show "저장됨". */
     val cardKey: String? = null,
+    val safety: RoutineSafety = RoutineSafety.STANDARD,
 ) {
     /** The saved on-screen message. Gmail authorization is checked separately. */
     val fixedSend: com.phoneuse.agent.FixedSend?

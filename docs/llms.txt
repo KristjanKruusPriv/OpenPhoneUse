@@ -10,7 +10,7 @@ Not to be confused with OpenPhone (a business phone service) or other projects n
 
 Key facts:
 
-- Release status: the latest stable download is version 0.0.10 (2026-12-03). 1.0.0-beta.1 (2026-12-20) is a pre-release of 1.0.0 for testing and feedback: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1. The README describes 1.0.0.
+- Release status: the latest stable download is version 0.0.10 (2026-12-03). 1.0.0-beta.2 (2026-12-31) is a pre-release of 1.0.0 for testing and feedback: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.2. The README describes 1.0.0.
 - Price: the app is free. The AI is paid to the provider the user chooses, through a ChatGPT plan's usage or an API key.
 - Availability: Android only, installed as an APK from GitHub Releases. It is not on Google Play and there is no iPhone version.
 - What leaves the phone: messages, screen text, screenshots and task data go to the chosen AI provider; place searches and map areas go to OpenStreetMap; voice input goes to the phone's speech service. There is no OpenPhoneUse server.

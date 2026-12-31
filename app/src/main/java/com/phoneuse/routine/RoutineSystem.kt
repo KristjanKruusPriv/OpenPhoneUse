@@ -259,7 +259,7 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
             Log.w(TAG, "calendar read failed: ${e.javaClass.simpleName}")
             null
         }
-        store.fires = if (events == null) emptyList() else RoutinePlan.eventFires(routines, events, nowMs)
+        store.fires = if (events == null) emptyList() else RoutinePlan.eventFires(routines, events, nowMs, store.fires)
         store.calendarAt = RoutinePlan.nextCalendarRefresh(now).toInstant().toEpochMilli()
         setNextAlarm()
     }

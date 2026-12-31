@@ -13,6 +13,10 @@ internal object TimelineSql {
     private const val ORDER = " ORDER BY created_at DESC,id DESC"
     private const val NEWER = "SELECT $COLUMNS FROM messages WHERE (created_at,id) >= (?,?)$ORDER"
 
+    // The selected reply and its predecessor, independent of the loaded timeline window.
+    const val RUN_PAIR = "SELECT $COLUMNS FROM messages WHERE conversation_id=? AND (created_at,id) <= (?,?)" +
+        ORDER + " LIMIT 2"
+
     fun page(before: TimelineCursor?) = "SELECT $COLUMNS FROM messages" +
         (if (before == null) "" else " WHERE (created_at,id) < (?,?)") + ORDER + " LIMIT ${SIZE + 1}"
 

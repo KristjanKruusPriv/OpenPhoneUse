@@ -35,6 +35,12 @@ class TimedUserGateTest {
     }
 
     @Test
+    fun verificationRequiresAnAnswerBeforeTheTimeout() = runTest {
+        assertFalse(TimedUserGate(Never, 60_000).handToUserForVerification("2FA"))
+        assertTrue(TimedUserGate(FakeUserGate(), 60_000).handToUserForVerification("2FA"))
+    }
+
+    @Test
     fun answersPassThrough() = runTest {
         val inner = FakeUserGate().apply { askResult = "a" }
         val gate = TimedUserGate(inner, 60_000)

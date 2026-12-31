@@ -11,8 +11,8 @@ abstract: >-
   that one recoverable item, and before sending unless the user gave the recipient and the exact text.
   It never types passwords, handing that step to the user.
 type: software
-version: "0.0.10"
-date-released: "2026-12-03"
+version: "1.0.0-beta.2"
+date-released: "2026-12-31"
 authors:
   - alias: joungminsung
 repository-code: "https://github.com/joungminsung/OpenPhoneUse"

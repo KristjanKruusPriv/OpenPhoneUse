@@ -18,11 +18,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-zh-dark.webp"><img src="docs/media/readme/download-zh-light.webp" alt="下载 Android 版 OpenPhoneUse" height="56"></picture></a>
+  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-zh-dark.webp"><img src="docs/media/readme/download-zh-light.webp" alt="下载 Android 版 OpenPhoneUse" height="56"></picture></a>
 </p>
 
 <!-- RELEASE 1.0.0: 发布 1.0.0 后，请删除这一行以及“安装”中的版本说明。 -->
-<p align="center"><sub>按钮下载的是预发布版 <b>1.0.0 Beta 1</b>（OpenPhoneUse-v1.0.0-beta.1.apk）。需要之前的稳定版？<a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">下载 0.0.10</a>。</sub></p>
+<p align="center"><sub>按钮下载的是预发布版 <b>1.0.0 Beta 2</b>（OpenPhoneUse-v1.0.0-beta.2.apk）。需要之前的稳定版？<a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">下载 0.0.10</a>。</sub></p>
 
 <p align="center"><sub>Android 11 及以上 · 免费，MIT 许可证 · <a href="#安装">安装方法</a> · <a href="https://joungminsung.github.io/OpenPhoneUse/">网站</a></sub></p>
 
@@ -114,12 +114,12 @@ AI 仍然可能出错，任何检查都无法做到万无一失。在重要账�
 ## 安装
 
 <!-- RELEASE 1.0.0 -->
-本页介绍的是 **1.0.0**。它的第一个测试版 **1.0.0 Beta 1** 已作为预发布版发布：[下载 OpenPhoneUse-v1.0.0-beta.1.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk)（[校验和](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256)、[发布说明](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)）。它带有 Skydive 和新设计。这是测试版本，可能还有不完善的地方。
+本页介绍的是 **1.0.0**。它的第二个测试版 **1.0.0 Beta 2** 已作为预发布版发布：[下载 OpenPhoneUse-v1.0.0-beta.2.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk)（[校验和](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk.sha256)、[发布说明](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.2)）。它带有 Skydive 和新设计。这是测试版本，可能还有不完善的地方。
 
 <table>
 <tr>
-<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="下载 OpenPhoneUse APK 的二维码" width="130"></a></td>
-<td><b>在手机上：</b><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk">下载 APK</a>。<br><b>在电脑上：</b>用手机扫描二维码。<br><sub>1.0.0 Beta 1（预发布版）。<a href="https://github.com/joungminsung/OpenPhoneUse/releases">所有版本与校验和</a></sub></td>
+<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><img src="docs/media/download-qr-beta.png" alt="下载 OpenPhoneUse APK 的二维码" width="130"></a></td>
+<td><b>在手机上：</b><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk">下载 APK</a>。<br><b>在电脑上：</b>用手机扫描二维码。<br><sub>1.0.0 Beta 2（预发布版）。<a href="https://github.com/joungminsung/OpenPhoneUse/releases">所有版本与校验和</a></sub></td>
 </tr>
 </table>
 
@@ -135,13 +135,13 @@ AI 仍然可能出错，任何检查都无法做到万无一失。在重要账�
 > 3. 重新打开 APK 并安装。
 > 4. 安装完成后，立即重新打开 **使用 Play 保护机制扫描应用**。
 >
-> 如果有电脑，也可以运行 `adb install OpenPhoneUse-v1.0.0-beta.1.apk`。我们正在寻找去掉这一步的方法。
+> 如果有电脑，也可以运行 `adb install OpenPhoneUse-v1.0.0-beta.2.apk`。我们正在寻找去掉这一步的方法。
 
 <details>
 <summary><b>开关是灰色的，或者出现了警告</b></summary>
 
 - **无障碍开关是灰色的。** 对于不是从 Play 商店安装的应用，Android 13 及以上版本经常会这样限制。前往 **设置 → 应用 → OpenPhoneUse → ⋮ → 允许受限制的设置**，然后重新开启。
-- **提示建议扫描应用，或已拦截有害应用。** Google Play 保护机制可能会显示这类提示。Google 没有说明原因，但 OpenPhoneUse 确实需要较高的权限。你可以用与所下载 APK 同一发布中的 `.sha256` 文件（测试版为 `OpenPhoneUse-v1.0.0-beta.1.apk.sha256`）核对文件、阅读源代码，或[自行构建](CONTRIBUTING.md#set-up-your-machine)，再决定是否安装。如果继续，请选择仍要安装，并保持 Play 保护机制开启。
+- **提示建议扫描应用，或已拦截有害应用。** Google Play 保护机制可能会显示这类提示。Google 没有说明原因，但 OpenPhoneUse 确实需要较高的权限。你可以用与所下载 APK 同一发布中的 `.sha256` 文件（测试版为 `OpenPhoneUse-v1.0.0-beta.2.apk.sha256`）核对文件、阅读源代码，或[自行构建](CONTRIBUTING.md#set-up-your-machine)，再决定是否安装。如果继续，请选择仍要安装，并保持 Play 保护机制开启。
 - **提示应用未安装。** 如果装过旧的测试版，请先卸载。
 
 </details>

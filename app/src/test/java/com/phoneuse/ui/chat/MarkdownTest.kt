@@ -5,6 +5,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkdownTest {
+    @Test fun escapedPipesStayInTheirCell() {
+        val table = Markdown.parse("""
+            | Name \| label | Qty |
+            | --- | --- |
+            | A \| B | 12 |
+            | C | end\|
+            | D\\| 14 |
+        """.trimIndent()).single() as MdBlock.Table
+        assertEquals(listOf(plain("Name | label")), table.header.first())
+        assertEquals(listOf(listOf(plain("A | B")), listOf(plain("12"))), table.rows[0])
+        assertEquals(listOf(plain("end|")), table.rows[1].last())
+        assertEquals(listOf(listOf(plain("D\\\\")), listOf(plain("14"))), table.rows[2])
+    }
+
     private fun plain(t: String) = MdSpan(t)
     private fun bold(t: String) = MdSpan(t, bold = true)
 

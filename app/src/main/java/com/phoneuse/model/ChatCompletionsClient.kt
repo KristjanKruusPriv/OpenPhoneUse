@@ -293,6 +293,7 @@ class ChatCompletionsClient(
         private var firstOutputNs = 0L
         var finished = false
             private set
+        private var finishReason: String? = null
 
         /** Returns true on `[DONE]`. */
         fun chunk(data: String): Boolean {
@@ -324,7 +325,10 @@ class ChatCompletionsClient(
                 }
             }
             // Some backends end with finish_reason and usage but no [DONE].
-            if (choice.string("finish_reason") != null) finished = true
+            choice.string("finish_reason")?.let {
+                finished = true
+                finishReason = it
+            }
             return false
         }
 
@@ -351,6 +355,15 @@ class ChatCompletionsClient(
         private fun ms(ns: Long): Long? = if (ns == 0L) null else (ns - startedNs) / 1_000_000
 
         fun turn(): ModelTurn {
+            // As in OpenAiResponsesClient: a filtered answer, or a token limit that left nothing usable, is a final
+            // error. Asking again would stop the same way.
+            val nothingUsable = text.isBlank() && calls.values.none { it.name != null }
+            if (finishReason == "content_filter" || finishReason == "length" && nothingUsable) {
+                throw ModelException(
+                    200, "The model stopped early ($finishReason)",
+                    code = "incomplete:$finishReason", retryable = false, failure = ModelFailure.STOPPED_EARLY,
+                )
+            }
             val turn = turns.incrementAndGet()
             val out = calls.values.filter { it.name != null }.map { p ->
                 val id = p.id ?: "call_" + UUID.randomUUID().toString().replace("-", "").take(24)

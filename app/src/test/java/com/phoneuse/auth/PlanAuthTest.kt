@@ -82,8 +82,8 @@ class PlanAuthTest {
         issuer.shutdown()
     }
 
-    private fun tokenClient() = PlanTokenClient(
-        http, server.url("/token").toString(), issuer.url("/jwks").toString(), issuer.url("/discovery").toString(), listOf(0, 0),
+    private fun tokenClient(client: OkHttpClient = http) = PlanTokenClient(
+        client, server.url("/token").toString(), issuer.url("/jwks").toString(), issuer.url("/discovery").toString(), listOf(0, 0),
         exchangeRetryMs = listOf(0, 0),
     ) { now }
 
@@ -299,25 +299,46 @@ class PlanAuthTest {
 
     // The exchange runs while the browser is in front, where some phones cut an app's network off (issue #34).
 
+    // A socket disconnect can race the body write. Fail before sending any bytes deterministically.
+    private fun failBeforeSend(count: Int): OkHttpClient {
+        var attempts = 0
+        return http.newBuilder().addInterceptor { chain ->
+            if (attempts++ < count) throw java.net.UnknownHostException()
+            chain.proceed(chain.request())
+        }.build()
+    }
+
     @Test fun aNetworkFailureAtTheCodeExchangeIsTriedAgain() = runBlocking {
-        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
         server.enqueue(tokenAnswer("N1"))
-        val t = tokenClient().exchange("oaiapp_1", "CODE", "VERIFIER", "r", "N1")
+        val t = tokenClient(failBeforeSend(1)).exchange("oaiapp_1", "CODE", "VERIFIER", "r", "N1")
         assertEquals("AT", t.accessToken)
         assertEquals("RT", t.refreshToken)
     }
 
     @Test fun aCodeExchangeThatNeverGetsThroughNamesTheFailure() = runBlocking {
         // One first try and the two repeats of the test client; a fourth would have worked.
-        repeat(3) { server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START)) }
         server.enqueue(tokenAnswer("N1"))
         try {
-            tokenClient().exchange("oaiapp_1", "CODE", "VERIFIER", "r", "N1")
+            tokenClient(failBeforeSend(3)).exchange("oaiapp_1", "CODE", "VERIFIER", "r", "N1")
             fail("expected AuthException")
         } catch (e: AuthException) {
             assertNull(e.status)
             assertTrue(e.message, e.message!!.startsWith("네트워크 오류로 로그인 서버에 연결할 수 없어요 ("))
             assertTrue(e.message, e.message!!.endsWith("Exception)"))
+        }
+    }
+
+    @Test fun aLostResponseDoesNotReplayTheAuthorizationCode() = runBlocking {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant"}"""))
+        try {
+            tokenClient().exchange("oaiapp_1", "CODE", "VERIFIER", "r", "N1")
+            fail("expected AuthException")
+        } catch (e: AuthException) {
+            assertEquals(1, server.requestCount)
+            assertNull(e.status)
+            assertFalse(e.network)
+            assertFalse(e.message!!.contains("VERIFIER"))
         }
     }
 

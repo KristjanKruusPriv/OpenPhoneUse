@@ -85,6 +85,9 @@ object RoutineJson {
             conversationId = o.long("conversation_id"),
             allowCleanSend = o.bool("allow_clean_send") ?: false,
             sendWithoutConfirm = o.bool("send_without_confirm") ?: false,
+            // Stored routines predating this option keep their behavior until the user opts in.
+            safety = if ("safety" !in o) RoutineSafety.OFF
+                else RoutineSafety.entries.firstOrNull { it.name == o.str("safety") } ?: RoutineSafety.STANDARD,
             sendTo = o.str("send_to")?.take(MAX_TEXT),
             sendBody = o.str("send_body")?.take(Routine.MAX_PROMPT),
             cardKey = o.str("card_key"),
@@ -219,6 +222,7 @@ object RoutineJson {
         r.conversationId?.let { put("conversation_id", it) }
         if (r.allowCleanSend) put("allow_clean_send", true)
         put("send_without_confirm", r.sendWithoutConfirm)
+        put("safety", r.safety.name)
         r.sendTo?.let { put("send_to", it) }
         r.sendBody?.let { put("send_body", it) }
         r.cardKey?.let { put("card_key", it) }

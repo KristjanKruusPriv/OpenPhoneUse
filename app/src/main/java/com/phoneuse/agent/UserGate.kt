@@ -8,4 +8,10 @@ interface UserGate {
 
     /** Returns once the user presses the done button. */
     suspend fun handToUser(reason: String)
+
+    /** A verification handoff must distinguish Done from a timeout. */
+    suspend fun handToUserForVerification(reason: String): Boolean {
+        handToUser(reason)
+        return true
+    }
 }

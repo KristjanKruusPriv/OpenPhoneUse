@@ -7,6 +7,9 @@ plugins {
     alias(libs.plugins.aboutlibraries)
 }
 
+// Build with assembleDebug -PcompactDev=true for memory-constrained phones.
+val compactDev = providers.gradleProperty("compactDev").map(String::toBoolean).getOrElse(false)
+
 android {
     namespace = "com.phoneuse"
     compileSdk = 37
@@ -17,8 +20,8 @@ android {
         testInstrumentationRunner = "com.phoneuse.bench.OfflineNavigationBench"
         minSdk = 30
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.0.0-beta.1"
+        versionCode = 15
+        versionName = "1.0.0-beta.2"
     }
 
     // The release key stays outside the repository: in ~/.openphoneuse/keystore.properties on the maintainer's
@@ -45,6 +48,12 @@ android {
         debug {
             // Installs beside the released app.
             applicationIdSuffix = ".skydive"
+            if (compactDev) {
+                isDebuggable = false
+                isMinifyEnabled = true
+                isShrinkResources = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
         }
         release {
             isMinifyEnabled = true
@@ -73,6 +82,13 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+if (compactDev) {
+    androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
+        // Map uncompressed DEX directly from the APK so Android can reclaim clean pages.
+        variant.packaging.dex.useLegacyPackaging.set(false)
     }
 }
 

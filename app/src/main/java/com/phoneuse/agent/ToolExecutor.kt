@@ -12,6 +12,7 @@ import com.phoneuse.model.VisionProfile
 import com.phoneuse.phone.ContactAdder
 import com.phoneuse.phone.SmsTool
 import com.phoneuse.risk.RiskCategory
+import com.phoneuse.routine.RoutineSafety
 import com.phoneuse.service.AccessibilityTreeReader
 import com.phoneuse.screen.Bounds
 import com.phoneuse.screen.CompressedScreen
@@ -28,6 +29,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.math.abs
 import kotlin.math.hypot
 
 data class ToolResult(
@@ -129,6 +131,7 @@ class ToolExecutor(
     /** How this run's model takes screenshots and names points on them. */
     private val vision: VisionProfile = VisionProfile.UNSCALED,
     internal val visionOnly: Boolean = false,
+    private val routineSafety: RoutineSafety? = null,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
@@ -432,16 +435,29 @@ class ToolExecutor(
 
     /** GPT has already spent a turn observing this page. Read live and probe capture permission
      * without a second idle wait or rendering a marked image immediately before the live tap check. */
-    internal suspend fun resumeObservation(): ToolResult {
+    internal suspend fun resumeObservation(): ToolResult = withVerificationHandoff {
         stablePlanScreen = null
         watch = null
         markThirdParty()
-        return screenResult("", readNow(), probeOnly = true)
+        screenResult("", readNow(), probeOnly = true)
     }
 
-    suspend fun observe(): ToolResult {
+    suspend fun observe(): ToolResult = withVerificationHandoff { observeScreen() }
+
+    private suspend fun observeScreen(): ToolResult {
         markThirdParty()
         return screenResult("", refresh())
+    }
+
+    private suspend fun withVerificationHandoff(
+        record: suspend (ActionFact) -> Unit = {},
+        operation: suspend () -> ToolResult,
+    ): ToolResult = try {
+        operation()
+    } catch (stop: RoutineStop) {
+        if (stop.alert != RoutineAlert.TWO_FACTOR || !gate.handToUserForVerification(stop.reason)) throw stop
+        // Check a fresh screen outside the try block. Never retry an action or hand off twice.
+        interrupted(record)
     }
 
     /**
@@ -457,7 +473,11 @@ class ToolExecutor(
         if (call.name in DEVICE_TOOLS && call.name !in setOf("open_app", "tap", "get_screen", "screenshot")) trail?.reset()
         if (call.name in DEVICE_TOOLS) actionSession = device.interruptions()
         return try {
-            val result = withActionFacts(onFact) { record -> executeInner(call, current, record, targetCheck) }
+            val result = withActionFacts(onFact) { record ->
+                withVerificationHandoff(record) {
+                    executeInner(call, current, record, targetCheck)
+                }
+            }
             // Any output but the user's own answer, a memory tool's echo or the user's own contacts and alarms is text the user did not write.
             if (call.name !in userText) markThirdParty()
             result.copy(deviceTool = call.name in DEVICE_TOOLS)
@@ -590,7 +610,7 @@ class ToolExecutor(
             return when (name) {
                 "list_apps" -> listApps(args.str("query"))
                 "screenshot" -> screenshotTool()
-                "get_screen" -> observe()
+                "get_screen" -> observeScreen()
                 "batch" -> batch(args, current ?: return error("no screen"), context)
                 in BATCH_TOOLS -> {
                     // The settle compares against the live screen the step acted on, when it read one.
@@ -722,6 +742,11 @@ class ToolExecutor(
         actedOn = null
         tappedIndex = null
         clickFallback = null
+        // Other gestures already read a live tree. Navigation can otherwise dismiss an alert unseen.
+        if (routineSafety != null && routineSafety != RoutineSafety.OFF &&
+            (tool == "press_key" || tool == "open_app" || tool == "open_uri")) {
+            checkRoutineAlert(device.snapshot())
+        }
         when (tool) {
             "tap", "long_press" -> {
                 val seen = need(screenOrNull)
@@ -730,6 +755,7 @@ class ToolExecutor(
                 if (targetCheck != null && (initial.index == null || targetCheck(before) != initial.index)) throw StaleTarget(before)
                 val atPoint = args.int("index") == null
                 if (atPoint) checkPoint(initial.x, initial.y, need(aimed), before, harmless = RiskDeclaration.parse(args).category == null)
+                keepSettings(initial, before)
                 val gate = allowed(tool, initial.index, before, args)
                 if (gate == Gate.DENIED) return null
                 // A confirmation already re-read the screen. A change while the card was up precedes the tap.
@@ -749,6 +775,8 @@ class ToolExecutor(
                 if (guard != null && (!guardMatches(guard, now) || now.elements[t.index]?.visibleToUser != true ||
                         findLabel(args.requireStr("target"), now, exact = true) != t.index)) throw StaleTarget(now)
                 if (targetCheck != null && (t.index == null || targetCheck(now) != t.index)) throw StaleTarget(now)
+                // The row can look the same and still have become a switch while the card was up.
+                if (now !== before) keepSettings(t, now)
                 learnableTap = trail != null && gate == Gate.PASSED && args.str("risk").let { it == null || it == "none" } &&
                     args.bool("user_authorized") != true && t.index?.let { now.elements[it] }?.let { !containsPrivateField(it) && !systemWindow(it.windowId) } == true
                 actedOn = now
@@ -832,12 +860,21 @@ class ToolExecutor(
                 val harmless = RiskDeclaration.parse(args).category == null
                 if (asTap || !harmless) checkPoint(x1, y1, need(aimed), now, harmless)
                 else if (!sameView(need(aimed), now)) throw StaleTarget(now)
-                val gate = allowed(tool, pointTarget(x1, y1, now).index, now, args)
+                val start = pointTarget(x1, y1, now)
+                fun keepSettingsOn(screen: CompressedScreen) {
+                    val from = pointTarget(x1, y1, screen)
+                    // A sideways one drags the switch it starts on.
+                    val drags = abs(x2 - x1) > abs(y2 - y1) && screen.elements[from.index]?.checkable == true
+                    if (asTap || drags) keepSettings(from, screen)
+                }
+                keepSettingsOn(now)
+                val gate = allowed(tool, start.index, now, args)
                 if (gate == Gate.DENIED) return null
                 if (gate != Gate.PASSED && !sameContact(x1, y1, now, checkNotNull(lastRead).screen)) throw StaleTarget(checkNotNull(lastRead).screen)
                 // Even after a confirmation, validate the exact frame used to choose a sequence.
                 if (targetCheck != null && targetCheck(lastRead?.screen ?: now) == null)
                     throw StaleTarget(lastRead?.screen ?: now)
+                if (gate != Gate.PASSED) keepSettingsOn(checkNotNull(lastRead).screen)
                 checkInstruction()
                 if (!device.swipe(x1, y1, x2, y2, duration)) throw StepFail("$tool failed")
             }
@@ -1133,6 +1170,17 @@ class ToolExecutor(
 
     /** The smallest element containing (x, y), if any. */
     private fun pointTarget(x: Int, y: Int, screen: CompressedScreen): Target = Target(x, y, screen.elementAt(x, y))
+
+    /**
+     * The helper reads, collects and repeats taps; changing a setting is the main model's to do. The helper's prompt
+     * says so, but a light model still taps a switch to look into it, and the touch has flipped it by then.
+     */
+    private fun keepSettings(target: Target, screen: CompressedScreen) {
+        if (!helperCall) return
+        // An element that cannot be clicked as itself is touched at its middle, whatever is there.
+        val touched = listOfNotNull(target.index, screen.elementAt(target.x, target.y))
+        if (touched.any(screen::changesSetting)) throw StepFail(SETTING, ActionFact.SettingKept)
+    }
 
     /** The same app on a display of the same shape: less than that, and the model's coordinates mean nothing here. */
     private fun sameView(seen: CompressedScreen, now: CompressedScreen): Boolean =
@@ -1702,9 +1750,15 @@ class ToolExecutor(
         return screen
     }
 
+    private fun checkRoutineAlert(tree: ScreenSnapshot) {
+        val safety = routineSafety ?: return
+        RoutineAlert.detect(tree, safety)?.let { throw RoutineStop(it, tree.packageName) }
+    }
+
     /** Reuse a checked read only while the complete tree, including window IDs and bounds, still matches. */
     private suspend fun readTree(independent: Boolean = false): CompressedScreen {
         val tree = if (independent) device.confirmationSnapshot() else device.snapshot()
+        checkRoutineAlert(tree)
         val previous = lastRead
         if (previous != null && previous.session == seenInterruptions && !tree.truncated &&
             tree.packageName != null && tree.roots.isNotEmpty() && previous.tree == tree
@@ -1895,6 +1949,8 @@ class ToolExecutor(
 
         /** Swipes shorter than this land as taps, and the risk gate judges them as taps. */
         private const val TAP_SLOP_PX = 24.0
+        private const val SETTING = "touching that can change a setting, and the helper leaves settings as they are. " +
+            "Nothing was done. The screen already shows its state (checked or unchecked); if the task needs it changed, say so in your report."
         private const val INTERRUPTED = "the user used voice input, so the screen may have changed and element numbers are stale."
         private val DIRECTIONS = setOf("up", "down", "left", "right")
         private val KEYS = mapOf(
