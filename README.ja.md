@@ -18,11 +18,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-ja-dark.webp"><img src="docs/media/readme/download-ja-light.webp" alt="Android 版 OpenPhoneUse をダウンロード" height="56"></picture></a>
+  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-ja-dark.webp"><img src="docs/media/readme/download-ja-light.webp" alt="Android 版 OpenPhoneUse をダウンロード" height="56"></picture></a>
 </p>
 
 <!-- RELEASE 1.0.0: 1.0.0 を公開したら、この行とインストールのバージョンの段落を削除してください。 -->
-<p align="center"><sub>ボタンからはプレリリース版の <b>1.0.0 Beta 1</b>（OpenPhoneUse-v1.0.0-beta.1.apk）をダウンロードできます。以前の安定版が必要なら <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">0.0.10 をダウンロード</a>。</sub></p>
+<p align="center"><sub>ボタンからはプレリリース版の <b>1.0.0 Beta 2</b>（OpenPhoneUse-v1.0.0-beta.2.apk）をダウンロードできます。以前の安定版が必要なら <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">0.0.10 をダウンロード</a>。</sub></p>
 
 <p align="center"><sub>Android 11 以上 · 無料、MIT ライセンス · <a href="#インストール">インストール方法</a> · <a href="https://joungminsung.github.io/OpenPhoneUse/">ウェブサイト</a></sub></p>
 
@@ -112,12 +112,12 @@ AI は間違えることがあり、どんなチェックもすべては防げ�
 ## インストール
 
 <!-- RELEASE 1.0.0 -->
-このページは **1.0.0** を紹介しています。最初のテスト版 **1.0.0 Beta 1** をプレリリースとして公開しました：[OpenPhoneUse-v1.0.0-beta.1.apk をダウンロード](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk)（[チェックサム](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256)、[リリースノート](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)）。Skydive と新しいデザインが入っています。テスト版なので、粗いところがあるかもしれません。
+このページは **1.0.0** を紹介しています。2 番目のテスト版 **1.0.0 Beta 2** をプレリリースとして公開しました：[OpenPhoneUse-v1.0.0-beta.2.apk をダウンロード](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk)（[チェックサム](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk.sha256)、[リリースノート](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.2)）。Skydive と新しいデザインが入っています。テスト版なので、粗いところがあるかもしれません。
 
 <table>
 <tr>
-<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="OpenPhoneUse の APK をダウンロードする QR コード" width="130"></a></td>
-<td><b>スマホでは：</b><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk">APK をダウンロード</a>します。<br><b>パソコンでは：</b>スマホのカメラでコードを読み取ります。<br><sub>1.0.0 Beta 1（プレリリース）。<a href="https://github.com/joungminsung/OpenPhoneUse/releases">すべてのバージョンとチェックサム</a></sub></td>
+<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><img src="docs/media/download-qr-beta.png" alt="OpenPhoneUse の APK をダウンロードする QR コード" width="130"></a></td>
+<td><b>スマホでは：</b><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk">APK をダウンロード</a>します。<br><b>パソコンでは：</b>スマホのカメラでコードを読み取ります。<br><sub>1.0.0 Beta 2（プレリリース）。<a href="https://github.com/joungminsung/OpenPhoneUse/releases">すべてのバージョンとチェックサム</a></sub></td>
 </tr>
 </table>
 
@@ -133,13 +133,13 @@ AI は間違えることがあり、どんなチェックもすべては防げ�
 > 3. APK をもう一度開いてインストールします。
 > 4. 終わったらすぐに **Play プロテクトでアプリをスキャン**をオンに戻します。
 >
-> パソコンがあれば `adb install OpenPhoneUse-v1.0.0-beta.1.apk` でもインストールできます。この手順をなくす方法を探しています。
+> パソコンがあれば `adb install OpenPhoneUse-v1.0.0-beta.2.apk` でもインストールできます。この手順をなくす方法を探しています。
 
 <details>
 <summary><b>スイッチがグレーのとき、警告が出たとき</b></summary>
 
 - **ユーザー補助のスイッチがグレーになっている。** Android 13 以降では、Play ストア以外から入れたアプリでよく起こります。**設定 → アプリ → OpenPhoneUse → ⋮ → 制限付き設定を許可** を選んでから、もう一度オンにしてください。
-- **アプリのスキャンを勧める表示や、有害なアプリをブロックしたという警告が出る。** Google Play プロテクトが表示することがあります。Google は理由を示しませんが、OpenPhoneUse が強い権限を求めるのは事実です。ダウンロードした APK と同じリリースにある `.sha256` ファイル（ベータ版なら `OpenPhoneUse-v1.0.0-beta.1.apk.sha256`）とファイルを照合する、ソースを読む、[自分でビルドする](CONTRIBUTING.md#set-up-your-machine)といった方法で確かめ、ご自身で判断してください。続ける場合はそのままインストールする項目を選び、Play プロテクトはオンのままにしてください。
+- **アプリのスキャンを勧める表示や、有害なアプリをブロックしたという警告が出る。** Google Play プロテクトが表示することがあります。Google は理由を示しませんが、OpenPhoneUse が強い権限を求めるのは事実です。ダウンロードした APK と同じリリースにある `.sha256` ファイル（ベータ版なら `OpenPhoneUse-v1.0.0-beta.2.apk.sha256`）とファイルを照合する、ソースを読む、[自分でビルドする](CONTRIBUTING.md#set-up-your-machine)といった方法で確かめ、ご自身で判断してください。続ける場合はそのままインストールする項目を選び、Play プロテクトはオンのままにしてください。
 - **アプリがインストールされなかったと表示される。** 以前のテストビルドがあれば、先に削除してください。
 
 </details>

@@ -10,7 +10,7 @@ export function home(lang) {
   const readme = `${REPO}/blob/main/${L.readme}`
   const doc = (p) => `${REPO}/blob/main/${p}`
   const privacy = doc(lang === 'ko' ? 'docs/ko/PRIVACY.md' : 'docs/PRIVACY.md')
-  const beta = '1.0.0 Beta 1'
+  const beta = '1.0.0 Beta 2'
 
   const title = t(
     'OpenPhoneUse | 안드로이드 폰을 대신 조작하는 오픈소스 AI 에이전트 앱',
@@ -204,7 +204,7 @@ ${buddyDefs}
       <input type="range" min="0" max="${media === 'ko' ? 13 : 21}" value="0" step="0.1" aria-label="${t('시연 재생 위치', 'Demo playback position', 'デモの再生位置', '演示播放进度')}">
       <time>0:${media === 'ko' ? 13 : 21}</time>
     </div>
-    <p class="cap" id="demo-note">${t(`실제 배민 앱에서 GPT-6.3 Astra로 찍었습니다. 기다리는 부분은 잘랐고, 실제로는 21초 걸렸습니다. 에뮬레이터, ${beta}.`, `A real run with GPT-6.3 Astra. The waiting is cut out; it took 45 seconds. Android emulator, ${beta}.`, `GPT-6.3 Astra による実際の動作です。待ち時間はカットしており、実際は 45 秒かかりました。Android エミュレーター、${beta}（英語表示）。`, `GPT-6.3 Astra 的真实运行。剪掉了等待部分，实际用时 45 秒。安卓模拟器，${beta}（英文界面）。`)}</p>
+    <p class="cap" id="demo-note">${t(`실제 배민 앱에서 GPT-6.3 Astra로 찍었습니다. 기다리는 부분은 잘랐고, 실제로는 21초 걸렸습니다. 에뮬레이터, 1.0.0 Beta 1.`, `A real run with GPT-6.3 Astra. The waiting is cut out; it took 45 seconds. Android emulator, 1.0.0 Beta 1.`, `GPT-6.3 Astra による実際の動作です。待ち時間はカットしており、実際は 45 秒かかりました。Android エミュレーター、1.0.0 Beta 1（英語表示）。`, `GPT-6.3 Astra 的真实运行。剪掉了等待部分，实际用时 45 秒。安卓模拟器，1.0.0 Beta 1（英文界面）。`)}</p>
   </div>
   <video id="order" controls playsinline muted preload="metadata" width="720" height="1440" poster="${base}site/app/demo-${media}.webp" src="${base}site/app/demo-${media}.mp4" aria-describedby="demo-note" aria-label="${t('배달의민족을 열고 피자를 눌러 최소주문 없는 메뉴 두 개와 가격을 찾아 답하는 화면 녹화', 'Screen recording: asked to get ready for bed, it sets a 6:40 alarm, turns on Do Not Disturb and dark mode, then reports back', '寝る前の設定を頼むと、6:40 のアラームを設定し、サイレントモードとダークモードをオンにして結果を伝える画面録画', '录屏：收到睡前设置的请求后，设好 6:40 的闹钟，打开勿扰和深色模式，然后汇报结果')}"></video>
 </section>
@@ -254,7 +254,7 @@ ${buddyDefs}
       <button type="button" aria-label="${t('다음 화면', 'Next screen', '次の画面', '下一张')}">${icon('back')}</button>
     </div>
     <ul class="shots" tabindex="0" aria-label="${t('앱 화면', 'App screens', 'アプリの画面', '应用界面')}">${shots.map(([id, h, d, alt]) => `<li><picture><source srcset="${base}site/app/${id}-${media}-dark.webp" media="(prefers-color-scheme: dark)"><img src="${base}site/app/${id}-${media}-light.webp" width="720" height="1600" loading="lazy" alt="${alt}"></picture><h3>${h}</h3><p>${d}</p></li>`).join('')}</ul>
-    <p class="note">${t(`${beta} 앱을 그대로 캡처한 화면이고, 장소와 일정은 예시입니다.`, `Unedited captures of ${beta}, with sample places and events.`, `${beta} の英語表示の画面をそのままキャプチャしたもので、場所と予定は例です。アプリの表示言語は英語と韓国語です。`, `${beta} 英文界面的原始截图，地点和日程均为示例。应用界面目前提供英文和韩文。`)}</p>
+    <p class="note">${t(`1.0.0 Beta 1 앱을 그대로 캡처한 화면이고, 장소와 일정은 예시입니다.`, `Unedited captures of 1.0.0 Beta 1, with sample places and events.`, `1.0.0 Beta 1 の英語表示の画面をそのままキャプチャしたもので、場所と予定は例です。アプリの表示言語は英語と韓国語です。`, `1.0.0 Beta 1 英文界面的原始截图，地点和日程均为示例。应用界面目前提供英文和韩文。`)}</p>
   </div>
 </section>
 
@@ -283,7 +283,7 @@ ${buddyDefs}
 <section class="sky-dive" id="skydive">
   <div class="wrap divegrid">
     <div>
-      <p class="flag">${t(`선택 기능 · ${beta}부터`, `Optional · new in ${beta}`, `オプション機能・${beta} から`, `可选功能 · ${beta} 起提供`)}</p>
+      <p class="flag">${t(`선택 기능 · 1.0.0 Beta 1부터`, `Optional · new in 1.0.0 Beta 1`, `オプション機能・1.0.0 Beta 1 から`, `可选功能 · 1.0.0 Beta 1 起提供`)}</p>
       <h2>Skydive</h2>
       <p class="lead">${t('ChatGPT 요금제에 OpenAI Skydive가 있다면, 하늘색 버디를 다른 앱 위에 띄워 두고 화면을 함께 보며 말이나 글로 시킬 수 있습니다.', 'If your ChatGPT plan includes OpenAI Skydive, float it over any app. It watches the screen with you and takes instructions by voice or typing.', 'ChatGPT のプランに OpenAI Skydive が含まれていれば、水色のバディをほかのアプリの上に浮かべ、画面を一緒に見ながら声や文字で頼めます。', '如果你的 ChatGPT 套餐包含 OpenAI Skydive，就能让天蓝色的小伙伴浮在其他应用上方，和你一起看屏幕，听你用语音或文字下指令。')}</p>
       <p class="hint">${t('버디를 끌어 보세요. 가까운 쪽 가장자리에 붙습니다.', 'Drag it. It settles on the nearer edge.', 'バディをドラッグしてみてください。近いほうの端にくっつきます。', '拖动试试，它会贴到较近的一侧。')}</p>

@@ -18,11 +18,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-en-dark.webp"><img src="docs/media/readme/download-en-light.webp" alt="Download OpenPhoneUse for Android" height="56"></picture></a>
+  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-en-dark.webp"><img src="docs/media/readme/download-en-light.webp" alt="Download OpenPhoneUse for Android" height="56"></picture></a>
 </p>
 
 <!-- RELEASE 1.0.0: delete this line and the version paragraph in Install once 1.0.0 is published. -->
-<p align="center"><sub>The button downloads <b>1.0.0 Beta 1</b> (OpenPhoneUse-v1.0.0-beta.1.apk), a pre-release. Prefer the previous stable release? <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">Download 0.0.10</a>.</sub></p>
+<p align="center"><sub>The button downloads <b>1.0.0 Beta 2</b> (OpenPhoneUse-v1.0.0-beta.2.apk), a pre-release. Prefer the previous stable release? <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">Download 0.0.10</a>.</sub></p>
 
 <p align="center"><sub>Android 11 or newer · Free and MIT-licensed · <a href="#install">How to install</a> · <a href="https://joungminsung.github.io/OpenPhoneUse/">Website</a></sub></p>
 
@@ -112,12 +112,12 @@ It is optional, and nothing connects until you sign in and give it an instructio
 ## Install
 
 <!-- RELEASE 1.0.0 -->
-This page describes **1.0.0**. Its first test version, **1.0.0 Beta 1**, is out as a pre-release: [download OpenPhoneUse-v1.0.0-beta.1.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk) ([checksum](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256), [release notes](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)). It brings Skydive and the new design. It is a test version, so expect rough edges.
+This page describes **1.0.0**. Its second test version, **1.0.0 Beta 2**, is out as a pre-release: [download OpenPhoneUse-v1.0.0-beta.2.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk) ([checksum](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk.sha256), [release notes](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.2)). It brings Skydive and the new design. It is a test version, so expect rough edges.
 
 <table>
 <tr>
-<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="QR code to download the OpenPhoneUse APK" width="130"></a></td>
-<td><b>On your phone:</b> <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk">download the APK</a>.<br><b>On a computer:</b> scan the code with your phone.<br><sub>1.0.0 Beta 1, pre-release. <a href="https://github.com/joungminsung/OpenPhoneUse/releases">All versions and checksums</a></sub></td>
+<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><img src="docs/media/download-qr-beta.png" alt="QR code to download the OpenPhoneUse APK" width="130"></a></td>
+<td><b>On your phone:</b> <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk">download the APK</a>.<br><b>On a computer:</b> scan the code with your phone.<br><sub>1.0.0 Beta 2, pre-release. <a href="https://github.com/joungminsung/OpenPhoneUse/releases">All versions and checksums</a></sub></td>
 </tr>
 </table>
 
@@ -133,13 +133,13 @@ This page describes **1.0.0**. Its first test version, **1.0.0 Beta 1**, is out 
 > 3. Open the APK again and install it.
 > 4. Turn **Scan apps with Play Protect** back on right away.
 >
-> With a computer you can also run `adb install OpenPhoneUse-v1.0.0-beta.1.apk`. We're looking for a way to remove this step.
+> With a computer you can also run `adb install OpenPhoneUse-v1.0.0-beta.2.apk`. We're looking for a way to remove this step.
 
 <details>
 <summary><b>The switch is grey, or Android shows a warning</b></summary>
 
 - **The accessibility switch is grey.** Android 13 and newer often block it for apps installed outside the Play Store. Go to **Settings → Apps → OpenPhoneUse → ⋮ → Allow restricted settings**, then turn it on again.
-- **"App scan recommended" or "Harmful app blocked".** Google Play Protect may show these. Google does not say why, but OpenPhoneUse does ask for strong access. Decide for yourself: compare the file with the matching `.sha256` file in the same release (for the beta, `OpenPhoneUse-v1.0.0-beta.1.apk.sha256`), read the source, or [build it yourself](CONTRIBUTING.md#set-up-your-machine). If you go ahead, choose to install anyway and leave Play Protect on.
+- **"App scan recommended" or "Harmful app blocked".** Google Play Protect may show these. Google does not say why, but OpenPhoneUse does ask for strong access. Decide for yourself: compare the file with the matching `.sha256` file in the same release (for the beta, `OpenPhoneUse-v1.0.0-beta.2.apk.sha256`), read the source, or [build it yourself](CONTRIBUTING.md#set-up-your-machine). If you go ahead, choose to install anyway and leave Play Protect on.
 - **"App not installed".** Uninstall any earlier test build first.
 
 </details>

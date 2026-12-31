@@ -20,8 +20,8 @@ android {
         testInstrumentationRunner = "com.phoneuse.bench.OfflineNavigationBench"
         minSdk = 30
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.0.0-beta.1"
+        versionCode = 15
+        versionName = "1.0.0-beta.2"
     }
 
     // The release key stays outside the repository: in ~/.openphoneuse/keystore.properties on the maintainer's
