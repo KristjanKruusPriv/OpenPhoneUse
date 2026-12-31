@@ -120,6 +120,7 @@ class ConfirmCopyTest {
         assertEquals("07:00에 알람을 맞출까요?", alarm.question)
         assertEquals(listOf("매주 월, 금", "기상"), alarm.details)
         assertEquals("맞추기", alarm.allowLabel)
+        assertTrue(alarm.note.orEmpty().contains("직접 요청"))
         assertTrue(confirmCopy(RiskCategory.CHANGE, AlarmTool.alarmSummary("07:00", emptyList(), "")).details.isEmpty())
 
         val timer = confirmCopy(RiskCategory.CHANGE, AlarmTool.timerSummary(180, "라면"))

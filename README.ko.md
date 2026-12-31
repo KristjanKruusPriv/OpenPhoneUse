@@ -18,11 +18,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-ko-dark.webp"><img src="docs/media/readme/download-ko-light.webp" alt="안드로이드용 OpenPhoneUse 내려받기" height="56"></picture></a>
+  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-ko-dark.webp"><img src="docs/media/readme/download-ko-light.webp" alt="안드로이드용 OpenPhoneUse 내려받기" height="56"></picture></a>
 </p>
 
 <!-- RELEASE 1.0.0: 1.0.0을 공개하면 이 줄과 설치 섹션의 버전 문단을 지우세요. -->
-<p align="center"><sub>버튼을 누르면 사전 배포판인 <b>1.0.0 베타 1</b>(OpenPhoneUse-v1.0.0-beta.1.apk)을 받아요. 이전 정식 버전이 필요하면 <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">0.0.10 내려받기</a>.</sub></p>
+<p align="center"><sub>버튼을 누르면 사전 배포판인 <b>1.0.0 베타 2</b>(OpenPhoneUse-v1.0.0-beta.2.apk)을 받아요. 이전 정식 버전이 필요하면 <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">0.0.10 내려받기</a>.</sub></p>
 
 <p align="center"><sub>안드로이드 11 이상 · 무료, MIT 라이선스 · <a href="#설치">설치 방법</a> · <a href="https://joungminsung.github.io/OpenPhoneUse/">웹사이트</a></sub></p>
 
@@ -114,12 +114,12 @@ AI는 실수할 수 있고, 어떤 검사도 모든 것을 잡아내지는 못�
 ## 설치
 
 <!-- RELEASE 1.0.0 -->
-이 페이지는 **1.0.0**을 소개해요. 첫 시험판인 **1.0.0 베타 1**이 사전 배포판으로 나왔어요: [OpenPhoneUse-v1.0.0-beta.1.apk 내려받기](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk) ([체크섬](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256), [릴리스 노트](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)). Skydive와 새 디자인이 들어 있어요. 시험용 버전이라 다듬어지지 않은 부분이 있을 수 있어요.
+이 페이지는 **1.0.0**을 소개해요. 두 번째 시험판인 **1.0.0 베타 2**이 사전 배포판으로 나왔어요: [OpenPhoneUse-v1.0.0-beta.2.apk 내려받기](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk) ([체크섬](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk.sha256), [릴리스 노트](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.2)). Skydive와 새 디자인이 들어 있어요. 시험용 버전이라 다듬어지지 않은 부분이 있을 수 있어요.
 
 <table>
 <tr>
-<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><img src="docs/media/download-qr-beta.png" alt="OpenPhoneUse APK를 내려받는 QR 코드" width="130"></a></td>
-<td><b>폰에서:</b> <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk">APK를 내려받으세요</a>.<br><b>컴퓨터에서:</b> 폰 카메라로 코드를 찍으세요.<br><sub>1.0.0 베타 1, 사전 배포판이에요. <a href="https://github.com/joungminsung/OpenPhoneUse/releases">모든 버전과 체크섬</a></sub></td>
+<td align="center" width="150"><a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk"><img src="docs/media/download-qr-beta.png" alt="OpenPhoneUse APK를 내려받는 QR 코드" width="130"></a></td>
+<td><b>폰에서:</b> <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.2/OpenPhoneUse-v1.0.0-beta.2.apk">APK를 내려받으세요</a>.<br><b>컴퓨터에서:</b> 폰 카메라로 코드를 찍으세요.<br><sub>1.0.0 베타 2, 사전 배포판이에요. <a href="https://github.com/joungminsung/OpenPhoneUse/releases">모든 버전과 체크섬</a></sub></td>
 </tr>
 </table>
 
@@ -135,13 +135,13 @@ AI는 실수할 수 있고, 어떤 검사도 모든 것을 잡아내지는 못�
 > 3. 내려받은 APK를 다시 열어 설치하세요.
 > 4. 설치가 끝나면 **Play 프로텍트로 앱 검사**를 바로 다시 켜세요.
 >
-> 컴퓨터가 있으면 `adb install OpenPhoneUse-v1.0.0-beta.1.apk`로 설치해도 돼요. 이 단계를 없앨 방법을 찾고 있어요.
+> 컴퓨터가 있으면 `adb install OpenPhoneUse-v1.0.0-beta.2.apk`로 설치해도 돼요. 이 단계를 없앨 방법을 찾고 있어요.
 
 <details>
 <summary><b>스위치가 회색이거나 경고가 뜨나요?</b></summary>
 
 - **접근성 스위치가 회색이에요.** 안드로이드 13 이상은 플레이 스토어 밖에서 설치한 앱의 이 스위치를 막아 두는 경우가 많아요. **설정 → 애플리케이션 → OpenPhoneUse → ⋮ → 제한된 설정 허용**을 누른 다음 다시 켜세요.
-- **"앱 검사 권장됨"이나 "유해한 앱 차단됨"이 떠요.** Google Play 프로텍트가 띄울 수 있는 경고예요. 구글이 이유를 알려 주지는 않지만, OpenPhoneUse가 강한 권한을 요청하는 것은 사실이에요. 받은 APK와 같은 릴리스에 있는 `.sha256` 파일(베타라면 `OpenPhoneUse-v1.0.0-beta.1.apk.sha256`)과 파일을 비교하거나, 소스를 읽거나, [직접 빌드](CONTRIBUTING.md#set-up-your-machine)해 보고 판단하세요. 계속하려면 "무시하고 설치하기"를 누르고, Play 프로텍트는 켜 두세요.
+- **"앱 검사 권장됨"이나 "유해한 앱 차단됨"이 떠요.** Google Play 프로텍트가 띄울 수 있는 경고예요. 구글이 이유를 알려 주지는 않지만, OpenPhoneUse가 강한 권한을 요청하는 것은 사실이에요. 받은 APK와 같은 릴리스에 있는 `.sha256` 파일(베타라면 `OpenPhoneUse-v1.0.0-beta.2.apk.sha256`)과 파일을 비교하거나, 소스를 읽거나, [직접 빌드](CONTRIBUTING.md#set-up-your-machine)해 보고 판단하세요. 계속하려면 "무시하고 설치하기"를 누르고, Play 프로텍트는 켜 두세요.
 - **"앱이 설치되지 않았습니다"가 떠요.** 예전 테스트 빌드가 있으면 먼저 지우세요.
 
 </details>

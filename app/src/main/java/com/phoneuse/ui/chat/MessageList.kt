@@ -194,7 +194,7 @@ fun MessageList(
                         // The runner may clear its live rows before the database publishes the saved reply.
                         val panelState = rememberSaveableStateHolder()
                         if (steps.isNotEmpty()) panelState.SaveableStateProvider("steps") { StepsPanel(steps, live = m == null, diagnosticControls) }
-                        if (diagnosticControls && m != null) RunExportButton(messages.filter { it.conversationId == m.conversationId }, m)
+                        if (diagnosticControls && m != null) RunExportButton(m)
                         if (m == null) LiveAnswer(streaming, liveWebSearch)
                         else AssistantMessage(m, actionsFor(m.conversationId), memoryIds, onForgetMemory, onOpenMemory, memoryTexts, onRestoreMemory, superseded)
                     }

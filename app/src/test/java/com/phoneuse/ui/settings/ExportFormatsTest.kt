@@ -94,4 +94,19 @@ class ExportFormatsTest {
         // Without attachments the JSON lists no paths.
         assertFalse("attachment_files" in String(ExportFormats.build(all, ExportOptions(ExportFormat.JSON), now, { null }, ZoneOffset.UTC).bytes))
     }
+
+    @Test fun skippedPhotosAreNeverLinkedInTheArchive() {
+        for (format in ExportFormat.entries) {
+            val file = ExportFormats.build(all, ExportOptions(format, attachments = true), now, { null }, ZoneOffset.UTC)
+            val entries = mutableMapOf<String, ByteArray>()
+            ZipInputStream(ByteArrayInputStream(file.bytes)).use { zip ->
+                generateSequence { zip.nextEntry }.forEach { entries[it.name] = zip.readBytes() }
+            }
+            val chat = String(entries.getValue("chats.${format.extension}"))
+            assertFalse(ExportFormats.attachmentPath(photo) in chat)
+            assertFalse(ExportFormats.attachmentPath(photo) in entries)
+            assertTrue(ExportFormats.attachmentPath(note) in chat)
+            assertEquals("file text", String(entries.getValue(ExportFormats.attachmentPath(note))))
+        }
+    }
 }

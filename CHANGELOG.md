@@ -8,8 +8,24 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 - A local HTTPS MCP server can receive append_run reports without confirmation when explicitly enabled.
 
+## [1.0.0-beta.2] - 2026-12-31
+
+This is a pre-release for Android 11 and later. Install it over Beta 1 to keep your settings. The stable download remains 0.0.10.
+
+### Added
+
+- New routines stop on account warnings and pause for two-step verification. Existing routines keep their settings. You can turn these checks on in the routine editor. Detection uses English and Korean screen text.
+- Developers can use `assembleDebug -PcompactDev=true` to build a non-debuggable Dev APK with code and resource shrinking and uncompressed DEX for low-memory phones.
+- Settings → Phone control → Step limit lets you choose 1–1,000 model steps per new task or routine. The default remains 150.
+
 ### Fixed
 
+- Improved privacy for sensitive fields during screen reading.
+- A mistimed virtual tap could press Stop on the dock during an agent gesture. Physical taps still work. (#129)
+- Alarm cards now explain why a direct request can still need confirmation, including when the assistant checked the screen on launch. (#126)
+- ChatGPT sign-in no longer resends a one-time code if the connection drops after the app starts sending it. The app asks you to start a fresh sign-in. (#122)
+- With Grok, Gemini or your own server, an answer stopped by a content filter was shown as complete, and a helper whose answer ran out of tokens before it began was reported as done. Both now end with the reason the model stopped.
+- While reading a settings page for a task, the quick helper could tap a switch and change it without telling you. It can no longer touch switches, or options and checkboxes in the phone's Settings. When your task calls for such a change, the main model makes it. (#118)
 - If a form replaced a field just before typing, OpenPhoneUse could overwrite the new field. It now rechecks the field and its contents before writing.
 - The Dev build now excludes its own windows from screen reads so the agent cannot mistake old chat messages for live prompts.
 - A reminder set for a time like 02:30 on the day the clocks go forward could come an hour late the next morning. It now comes at the time you asked for. (#93)
@@ -170,6 +186,7 @@ First release.
 
 Anyone with an earlier test build must uninstall it first: those were signed with a different key and carry a higher version code.
 
+[1.0.0-beta.2]: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1
 [0.0.3]: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v0.0.3
 [0.0.2]: https://github.com/joungminsung/OpenPhoneUse/releases/tag/v0.0.2

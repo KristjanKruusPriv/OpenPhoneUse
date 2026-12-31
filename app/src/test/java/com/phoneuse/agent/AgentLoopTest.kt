@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
+import com.phoneuse.routine.RoutineSafety
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
@@ -100,6 +101,128 @@ class AgentLoopTest {
     ): Rig {
         val steering = SteeringQueue()
         return Rig(dev, steering, AgentLoop(model, ToolExecutor(dev, gate), steering, maxSteps, helperModel = helper))
+    }
+
+    @Test fun routineChecksVisiblePromptsWithoutMatchingOrdinaryContent() {
+        fun detect(label: String, safety: RoutineSafety = RoutineSafety.STANDARD) =
+            RoutineAlert.detect(snap.copy(roots = listOf(button(label, 100))), safety)
+        for ((text, expected) in listOf(
+            "Verify you’re human" to RoutineAlert.VERIFICATION,
+            "CAPTCHA" to RoutineAlert.VERIFICATION,
+            "Account suspended" to RoutineAlert.ACCOUNT,
+            "We suspect automated behaviour" to RoutineAlert.ACTIVITY,
+            "Too many requests. Try again later." to RoutineAlert.RATE,
+            "인증 코드를 입력하세요" to RoutineAlert.TWO_FACTOR,
+            "계정이 일시적으로 제한되었습니다" to RoutineAlert.ACCOUNT,
+        )) assertEquals(expected, detect(text))
+        for (text in listOf("Without Warning", "Trigger Warning", "How to fix an account warning",
+            "Try searching for something else, or check your Search settings to see if they’re protecting you from potentially sensitive content.")) {
+            assertEquals(null, detect(text, RoutineSafety.STRICT))
+        }
+        assertEquals(null, detect("Sensitive content"))
+        assertEquals(RoutineAlert.SENSITIVE, detect("Sensitive content", RoutineSafety.STRICT))
+        assertEquals(null, detect("Your account is locked", RoutineSafety.OFF))
+        val alert = button("Your account is locked", 100)
+        val hidden = listOf(alert.copy(covered = true), alert.copy(visibleToUser = false),
+            alert.copy(password = true), alert.copy(editable = true))
+        assertEquals(null, RoutineAlert.detect(snap.copy(roots = hidden), RoutineSafety.STANDARD))
+        val prompts = listOf(button("Two-factor authentication", 100), alert)
+        assertEquals(RoutineAlert.ACCOUNT, RoutineAlert.detect(snap.copy(roots = prompts), RoutineSafety.STANDARD))
+    }
+
+    @Test fun ordinaryChatsAndDisabledRoutinesDoNotInterceptAlerts() = runTest {
+        val warning = snap.copy(roots = listOf(button("Account locked", 100)))
+        for (mode in listOf(null, RoutineSafety.OFF)) {
+            val device = FakeDeviceController(listOf(warning))
+            val model = FakeModelClient(listOf(turn(call("open_app", """{"package":"com.other"}""")), finish()))
+            val loop = AgentLoop(model, ToolExecutor(device, FakeUserGate(), routineSafety = mode), SteeringQueue())
+            assertTrue(loop.run(emptyList(), "test", observeFirst = false).toList().last() is AgentEvent.Finished)
+            assertTrue(device.calls.any { it.startsWith("launchApp") })
+        }
+    }
+
+    @Test fun routineStopsBeforeNavigationAndDoesNotEchoScreenText() = runTest {
+        val device = FakeDeviceController(listOf(snap.copy(roots = listOf(button("Account locked. private detail", 100)))))
+        val model = FakeModelClient(listOf(turn(call("open_app", """{"package":"com.other"}"""))))
+        val loop = AgentLoop(model, ToolExecutor(device, FakeUserGate(), routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+        val failure = loop.run(emptyList(), "test", observeFirst = false).toList().last() as AgentEvent.Failed
+        assertTrue(failure.message.contains("com.app"))
+        assertFalse(failure.message.contains("private detail"))
+        assertEquals(listOf("snapshot()"), device.calls)
+    }
+
+    @Test fun alertBetweenBatchStepsStopsTheSecondAction() = runTest {
+        val blocked = snap.copy(roots = listOf(button("Too many requests", 100)))
+        val device = FakeDeviceController(listOf(snap, snap, blocked))
+        val batch = call("batch", """{"actions":[{"tool":"tap","args":{"target":"A"}},{"tool":"tap","args":{"target":"B"}}]}""")
+        val model = FakeModelClient(listOf(turn(batch)))
+        val loop = AgentLoop(model, ToolExecutor(device, FakeUserGate(), routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+        val result = loop.run(emptyList(), "test", observeFirst = true).toList().last()
+        assertTrue(result is AgentEvent.Failed && result.message.contains("com.app"))
+        assertEquals(1, device.calls.count { it.startsWith("tap(") })
+    }
+
+    @Test fun routineHandsOffTwoFactorAndChecksAgainWithoutReplayingTheAction() = runTest {
+        val challenge = snap.copy(roots = listOf(button("Enter your verification code", 100)))
+        for (cleared in listOf(true, false)) {
+            val device = FakeDeviceController(listOf(challenge, if (cleared) snap else challenge))
+            val gate = FakeUserGate()
+            val model = FakeModelClient(listOf(turn(call("open_app", """{"package":"com.other"}""")), finish()))
+            val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+            val result = loop.run(emptyList(), "test", observeFirst = false).toList().last()
+            assertEquals(1, gate.handoffs.size)
+            assertEquals(cleared, result is AgentEvent.Finished)
+            assertFalse(device.calls.any { it.startsWith("launch") })
+        }
+    }
+
+    @Test fun standaloneVerificationTimeoutStopsEvenIfThePromptDisappears() = runTest {
+        val challenge = snap.copy(roots = listOf(button("Enter your verification code", 100)))
+        val device = FakeDeviceController(listOf(challenge, snap))
+        val gate = object : UserGate by FakeUserGate() {
+            override suspend fun handToUserForVerification(reason: String) = false
+        }
+        val model = FakeModelClient(listOf(finish()))
+        val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+        val result = loop.run(emptyList(), "test", observeFirst = true).toList().last()
+        assertTrue(result is AgentEvent.Failed)
+        assertEquals(0, model.calls)
+    }
+
+    @Test fun getScreenDoesNotNestVerificationHandoffs() = runTest {
+        val device = FakeDeviceController(listOf(snap.copy(roots = listOf(button("Enter your verification code", 100)))))
+        val gate = FakeUserGate()
+        val model = FakeModelClient(listOf(turn(call("get_screen"))))
+        val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+        val result = loop.run(emptyList(), "test", observeFirst = false).toList().last()
+        assertTrue(result is AgentEvent.Failed)
+        assertEquals(1, gate.handoffs.size)
+    }
+
+    @Test fun verificationDuringWatchRefreshHandsOffOnceAndDiscardsPendingTap() = runTest {
+        val challenge = snap.copy(roots = listOf(button("Enter your verification code", 100)))
+        val cleared = snap.copy(roots = listOf(button("After verification", 100)))
+        for (next in listOf(cleared, challenge, snap.copy(roots = listOf(button("Account locked", 100))))) {
+            val gate = FakeUserGate()
+            var changed = false
+            val device = FakeDeviceController(listOf(snap)).apply {
+                quickWindowMs = 1000
+                liveHash = { changed = true; 42 }
+                snapshotHook = { if (!changed) snap else if (gate.handoffs.isEmpty()) challenge else next }
+            }
+            val model = FakeModelClient(listOf(turn(call("get_screen")), tap(), finish()), delayMs = 500)
+            val loop = AgentLoop(model, ToolExecutor(device, gate, routineSafety = RoutineSafety.STANDARD), SteeringQueue())
+            val result = loop.run(emptyList(), "test", observeFirst = false).toList().last()
+            assertEquals(1, gate.handoffs.size)
+            assertEquals(1, device.calls.count { it.startsWith("tap(") })
+            if (next === cleared) {
+                assertTrue(result is AgentEvent.Finished)
+                assertTrue(model.inputs.last().filterIsInstance<InputItem.UserText>().last().text.contains("After verification"))
+            } else {
+                assertTrue(result is AgentEvent.Failed)
+                assertEquals(3, model.calls)
+            }
+        }
     }
 
     @Test fun modelCallRestartsWhenScreenChangesWhileItThinks() = runTest {
@@ -1136,6 +1259,21 @@ class AgentLoopTest {
         val withHelper = FakeModelClient(listOf(finish()))
         rig(withHelper, helper = FakeModelClient(emptyList())).loop.run(emptyList(), "t", observeFirst = true).toList()
         assertTrue(withHelper.toolNames[0].contains("delegate"))
+    }
+
+    @Test fun aHelperThatTapsASwitchIsToldToReportItAndTheMainModelMayFlipIt() = runTest {
+        val wifi = button("Wi-Fi", 100).copy(className = "android.widget.Switch", checkable = true, checked = true)
+        val main = FakeModelClient(listOf(delegate("Read the switch states"), tap(), finish()))
+        val helper = FakeModelClient(listOf(tap(), turn(call("report", """{"result":"Wi-Fi: on","ok":true}"""))))
+        val r = rig(main, dev = FakeDeviceController(listOf(snap.copy(roots = listOf(wifi)))), helper = helper)
+        val events = r.loop.run(emptyList(), "t", observeFirst = true).toList()
+
+        val refusal = helper.inputs[1].filterIsInstance<InputItem.FunctionOutput>().single().output
+        assertTrue(refusal, refusal.startsWith("ERROR: touching that can change a setting") && "checked or unchecked" in refusal)
+        assertTrue(events.filterIsInstance<AgentEvent.StepDetail>().any { it.direct == ActionFact.SettingKept.detail() })
+        val back = main.inputs[1].last() as InputItem.FunctionOutput
+        assertTrue(back.output, back.output.startsWith("DELEGATE DONE (helper steps: 2, scrolls: 0)\nWi-Fi: on"))
+        assertEquals("only the main model's own tap", 1, r.dev.calls.count { it.startsWith("tap(") })
     }
 
     @Test fun aPlainTextHelperReplyShowsAHandoffEvenWhenTheControlWasNotFound() = runTest {

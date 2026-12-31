@@ -30,6 +30,8 @@ import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
+import okio.BufferedSink
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -192,7 +194,7 @@ class PlanTokenClient(
     /** The waits before each repeat of a revocation that met a network failure or a 5xx. */
     private val revokeBackoffMs: List<Long> = listOf(1_000, 3_000),
     /**
-     * The waits before each repeat of a code exchange call that never got an answer. The exchange runs while the
+     * Retry delays for pre-send exchange failures and signing-key lookups. The exchange runs while the
      * browser is in front, and some phones cut a background app off the network until it is back in front (#34):
      * about 90 s, so the user has time to come back, and the code is still valid.
      */
@@ -209,6 +211,7 @@ class PlanTokenClient(
             post(
                 "grant_type" to "authorization_code", "client_id" to clientId, "code" to code,
                 "code_verifier" to verifier, "redirect_uri" to redirectUri, "resource" to PlanConfig.RESOURCE,
+                singleUse = true,
             )
         }
         val idToken = res.str("id_token") ?: throw AuthException(tr("The sign-in response has no id_token", "로그인 응답에 id_token이 없어요"))
@@ -307,9 +310,23 @@ class PlanTokenClient(
         return call()
     }
 
-    private suspend fun post(vararg fields: Pair<String, String>): JsonObject {
+    // Once the body starts leaving the client, a lost response cannot tell us whether the server spent the code.
+    private class CodeBody(private val form: FormBody) : RequestBody() {
+        @Volatile var started = false
+            private set
+        override fun isOneShot() = true
+        override fun contentType() = form.contentType()
+        override fun contentLength() = form.contentLength()
+        override fun writeTo(sink: BufferedSink) {
+            started = true
+            form.writeTo(sink)
+        }
+    }
+
+    private suspend fun post(vararg fields: Pair<String, String>, singleUse: Boolean = false): JsonObject {
         val form = FormBody.Builder().apply { fields.forEach { (k, v) -> add(k, v) } }.build()
-        return fetch(http, Request.Builder().url(tokenUrl).post(form).header("Accept", "application/json").build())
+        val body = if (singleUse) CodeBody(form) else form
+        return fetch(http, Request.Builder().url(tokenUrl).post(body).header("Accept", "application/json").build())
     }
 
     private fun get(url: String) = Request.Builder().url(url).header("Accept", "application/json").build()
@@ -329,6 +346,12 @@ class PlanTokenClient(
                 }
             }
         } catch (e: IOException) {
+            if ((request.body as? CodeBody)?.started == true) {
+                throw AuthException(tr(
+                    "The connection dropped during sign-in. Start a new sign-in from the app.",
+                    "로그인 도중 연결이 끊어졌어요. 앱에서 로그인을 다시 시작해 주세요.",
+                ))
+            }
             // Its kind only (UnknownHostException, SocketTimeoutException...), never its message: enough to tell a
             // blocked network from a missing one in a report, and nothing of the request can leak through it.
             val kind = e.javaClass.simpleName.ifEmpty { "IOException" }

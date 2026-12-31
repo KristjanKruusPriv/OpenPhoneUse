@@ -29,6 +29,11 @@ class TimedUserGate(
         withTimeoutOrNull(timeoutMs) { inner.handToUser(reason) }
     }
 
+    override suspend fun handToUserForVerification(reason: String): Boolean {
+        onWaiting(reason)
+        return withTimeoutOrNull(timeoutMs) { inner.handToUserForVerification(reason) } ?: false
+    }
+
     companion object {
         const val NO_ANSWER = "(The user did not answer. Do not ask again: do what you can without them, then call finish.)"
 

@@ -20,11 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.phoneuse.BuildConfig
 import com.phoneuse.agent.AnswerLength
+import com.phoneuse.agent.DEFAULT_STEP_LIMIT
 import com.phoneuse.agent.Personalization
 import com.phoneuse.app.ControlSpeed
 import com.phoneuse.app.FontSize
@@ -71,6 +73,8 @@ internal fun PhoneControlPage(settings: SettingsStore, onBack: () -> Unit, modif
     val confirmSend by settings.confirmSend.collectAsState(true)
     val assistAction by settings.assistAction.collectAsState(SettingsStore.DEFAULT_ASSIST_ACTION)
     val speed by settings.controlSpeed.collectAsState(ControlSpeed.NORMAL)
+    val stepLimit by settings.stepLimit.collectAsState(DEFAULT_STEP_LIMIT)
+    var editingLimit by rememberSaveable { mutableStateOf(false) }
     var choice by remember { mutableStateOf<Choice?>(null) }
     SettingsPage(tr("Phone control", "폰 조작"), onBack, modifier) {
         Section(tr("Always protected", "항상 보호"))
@@ -84,14 +88,31 @@ internal fun PhoneControlPage(settings: SettingsStore, onBack: () -> Unit, modif
         Group {
             SwitchRow(
                 PuIcons.Plane, tr("Confirm before sending messages", "메시지 보내기 전 확인"),
-                tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. A call, alarm or timer you asked for yourself, or a text you dictated word for word, goes ahead without asking. Off: still confirms in tasks that read SMS or outside content", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화·알람·타이머와 내용까지 그대로 불러 준 문자는 묻지 않고 진행해요. 꺼도 문자(SMS)나 외부 내용을 읽은 작업에서는 확인해요"),
+                tr("Asks before sending messages or mail, calling, posting, or changing alarms and wallpaper. Direct calls and word-for-word texts can skip confirmation. Direct alarm and timer requests can skip it before the task reads the screen or other outside content. The side button checks the screen first. Even when off, tasks that read outside content still ask.", "메시지·메일·전화·게시, 알람·배경화면을 바꾸기 전에 물어봐요. 직접 요청한 전화와 그대로 불러 준 문자는 확인을 생략할 수 있어요. 직접 요청한 알람·타이머는 화면이나 외부 내용을 읽기 전에만 확인을 생략할 수 있어요. 측면 버튼으로 시작하면 화면을 먼저 확인해요. 이 설정을 꺼도 외부 내용을 읽은 작업에서는 물어봐요."),
                 confirmSend, first = true, anchor = "control.confirmSend",
             ) { v -> scope.launch { settings.setConfirmSend(v) } }
         }
         Section(tr("Control", "조작"))
         Group {
             NavRow(PuIcons.Bolt, tr("Control speed", "조작 속도"), label(SPEED_LABELS, speed), onClick = { choice = Choice.SPEED }, first = true, anchor = "control.speed")
+            NavRow(PuIcons.Gear, tr("Step limit", "단계 한도"), stepLimit.toString(), onClick = { editingLimit = true }, anchor = "control.steps")
             NavRow(PuIcons.Phone, tr("Press and hold side button", "측면 버튼 길게 누르기"), label(ASSIST_LABELS, assistAction), onClick = { choice = Choice.ASSIST }, anchor = "control.assist")
+        }
+    }
+    if (editingLimit) {
+        var text by rememberSaveable { mutableStateOf(stepLimit.toString()) }
+        val limit = text.toIntOrNull()?.takeIf { it in SettingsStore.STEP_LIMIT_RANGE }
+        val title = tr("Step limit", "단계 한도")
+        val range = SettingsStore.STEP_LIMIT_RANGE
+        PuDialog(title, { editingLimit = false }, tr("Save", "저장"), {
+            if (limit != null) scope.launch { settings.setStepLimit(limit) }
+            editingLimit = false
+        }, confirmEnabled = limit != null) {
+            BodyText(tr(
+                "Maximum model steps per new task or routine (${range.first}–${range.last}). Default $DEFAULT_STEP_LIMIT. Higher limits can use more of your plan.",
+                "새 작업이나 루틴 한 번당 최대 모델 단계 수(${range.first}~${range.last})예요. 기본값은 ${DEFAULT_STEP_LIMIT}이며, 높일수록 사용량이 늘어날 수 있어요.",
+            ), Modifier.padding(bottom = 12.dp), pu.textSub)
+            FieldBox(text, { text = it }, DEFAULT_STEP_LIMIT.toString(), title, keyboard = KeyboardType.Number, fill = pu.sunken)
         }
     }
     when (choice) {

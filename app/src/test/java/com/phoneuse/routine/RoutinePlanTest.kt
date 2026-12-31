@@ -127,4 +127,20 @@ class RoutinePlanTest {
         assertEquals(listOf(1L, 2L, 3L, 5L, 4L), again.map { it.routineId })
         assertEquals(RoutineEvent.Manual, again.last().event)
     }
+
+    @Test fun refreshOnlyRetainsUnconsumedUnchangedFiresWithinGrace() {
+        val routines = listOf(r(1, Trigger.BeforeEvent(60)))
+        val event = UpcomingEvent("Meeting", ms(now.plusHours(1)), "Hall")
+        val queue = RoutinePlan.eventFires(routines, listOf(event), ms(now.minusMinutes(15)))
+        assertEquals(1, queue.size)
+        fun refresh(minutes: Long, events: List<UpcomingEvent> = listOf(event), pending: List<EventFire> = queue) =
+            RoutinePlan.eventFires(routines, events, ms(now.plusMinutes(minutes)), pending)
+        assertEquals(queue, refresh(5))
+        assertEquals(queue, refresh(30, listOf(event, event)))
+        assertTrue(refresh(31).isEmpty())
+        assertTrue(refresh(5, pending = emptyList()).isEmpty())
+        assertTrue(refresh(5, listOf(event.copy(location = "Office"))).isEmpty())
+        assertTrue(refresh(5, emptyList()).isEmpty())
+        assertTrue(refresh(60).isEmpty())
+    }
 }
