@@ -32,21 +32,31 @@ internal suspend fun routineDecision(
     deferred: Boolean,
     now: () -> ZonedDateTime,
     state: () -> EngineState,
+    saved: (Long) -> Routine?,
     awaitService: suspend () -> Boolean,
 ): Decision? {
-    fun evaluate(): Decision {
+    fun evaluate(candidate: Routine): Decision {
         val time = now()
         val current = state()
         // Deferred runs already passed the trigger and cooldown checks, but their window can expire.
-        if (deferred && event != RoutineEvent.Manual && !RoutineEngine.conditionsStillHold(r, time, current)) {
+        if (deferred && event != RoutineEvent.Manual && !RoutineEngine.conditionsStillHold(candidate, time, current)) {
             return Decision.SKIP_CONDITION
         }
-        return RoutineEngine.shouldRun(r, if (deferred) RoutineEvent.Manual else event, time, current)
+        return RoutineEngine.shouldRun(candidate, if (deferred) RoutineEvent.Manual else event, time, current)
     }
-    val decision = evaluate()
+    val decision = evaluate(r)
     if (decision != Decision.RUN || !r.needsDevice) return decision
-    if (!awaitService()) return null
-    return evaluate()
+    val ready = awaitService()
+    // A user edit can complete during reconnection. Never apply the old event to a replacement action.
+    val latest = if (deferred || event != RoutineEvent.Manual) {
+        val current = saved(r.id) ?: return Decision.SKIP_CONDITION
+        if (!current.enabled || current.trigger != r.trigger || current.conditions != r.conditions ||
+            current.action != r.action || current.safety != r.safety || current.sendWithoutConfirm != r.sendWithoutConfirm ||
+            current.sendTo != r.sendTo || current.sendBody != r.sendBody
+        ) return Decision.SKIP_CONDITION
+        current
+    } else r
+    return if (ready) evaluate(latest) else null
 }
 
 /** Leave time for the rest of the alarm receiver. Never launch on a stale connection. */

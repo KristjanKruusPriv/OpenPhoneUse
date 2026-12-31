@@ -326,7 +326,7 @@ class RoutineSystem private constructor(private val app: Context) : RoutineHost 
         deferred: Boolean = false,
         deadline: Long = SystemClock.elapsedRealtime() + RECONNECT_WAIT_MS,
     ) {
-        val decision = routineDecision(r, checkAs, deferred, ZonedDateTime::now, ::state) {
+        val decision = routineDecision(r, checkAs, deferred, ZonedDateTime::now, ::state, store::get) {
             awaitRoutineService(PhoneUseAccessibilityService.connected, deadline - SystemClock.elapsedRealtime()) {
                 PhoneUseAccessibilityService.instance?.isConnectionLive() == true
             }
