@@ -6,6 +6,7 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ### Added
 
+- Developers can use `assembleDebug -PcompactDev=true` to build a non-debuggable Dev APK with code and resource shrinking and uncompressed DEX for low-memory phones.
 - Settings → Phone control → Step limit lets you choose 1–1,000 model steps per new task or routine. The default remains 150.
 
 ### Fixed
